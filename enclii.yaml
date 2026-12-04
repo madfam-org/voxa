@@ -60,15 +60,3 @@ spec:
         group: Voxa
         family: AAC Platform
         description: Cloud sync and AI API
-      - name: Voxa Staging
-        url: https://voxa-staging.madfam.io/api/health
-        href: https://voxa-staging.madfam.io
-        group: Voxa
-        family: AAC Platform
-        description: Staging web (AAC communicator)
-      - name: Voxa API Staging
-        url: https://voxa-api-staging.madfam.io/health/ready
-        href: https://voxa-api-staging.madfam.io
-        group: Voxa
-        family: AAC Platform
-        description: Staging cloud sync and AI API
