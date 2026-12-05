@@ -204,6 +204,7 @@ Service status: [status.madfam.io](https://status.madfam.io) does not list Voxa 
 - [Accessibility](./docs/accessibility.md): standards, access methods, speech, testing
 - [Linguistic framework](./docs/linguistic-framework.md): motor planning, GLP, Fitzgerald Key, Spanish morphology
 - [Migration guide](./docs/launch/MIGRATION.md): Open Board Format and beta imports
+- [Local board-interchange MCP tool](./scripts/mcp-server/README.md): look up Open Board Format compatibility
 - [Architecture](./docs/architecture.md) · [Data model](./docs/data-model.md) · [AI roadmap](./docs/ai-roadmap.md)
 - [Janua authentication](./docs/auth/JANUA.md) · [Enclii deployment](./docs/deploy/ENCLII.md) · [On-call runbook](./docs/ops/RUNBOOK.md)
 - [Legal summaries](./docs/legal/) (full pages at `/legal/*`) · [Symbol credits](./NOTICE)
