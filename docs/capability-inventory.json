@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "product": "voxa",
+  "service": "voxa",
+  "owner": "voxa",
+  "coverage": "partial",
+  "source_revision": "85ed544912caab701aa3085c8808f49a5deb653b",
+  "observed_at": "2026-12-09T13:17:36+00:00",
+  "capabilities": [
+    {
+      "id": "create-board",
+      "label": "Crear un tablero de comunicación",
+      "job": "Crear un tablero propio para organizar vocabulario de comunicación aumentativa y alternativa.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/boards.ts",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "POST https://voxa-api.madfam.io/v1/boards",
+          "action": "write",
+          "access": "authenticated",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/boards.ts"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "edit-board",
+      "label": "Editar un tablero",
+      "job": "Abrir el editor del tablero para cambiar su contenido.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/edit/page.tsx",
+      "surfaces": [
+        {
+          "kind": "browser",
+          "entry": "https://voxa-app.madfam.io/es/app/edit",
+          "action": "write",
+          "access": "board_owner",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/edit/page.tsx"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "play-board",
+      "label": "Usar un tablero de comunicación",
+      "job": "Acceder al tablero para componer un mensaje con sus botones.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/page.tsx",
+      "surfaces": [
+        {
+          "kind": "browser",
+          "entry": "https://voxa-app.madfam.io/es/app",
+          "action": "read",
+          "access": "board_user",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/page.tsx"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "symbols",
+      "label": "Buscar símbolos",
+      "job": "Buscar símbolos del catálogo Mulberry por texto e idioma para un tablero.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/symbols.ts",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET https://voxa-api.madfam.io/v1/symbols/search",
+          "action": "read",
+          "access": "authenticated",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/symbols.ts"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "export-obf",
+      "label": "Exportar un tablero a OBF",
+      "job": "Convertir el tablero a Open Board Format para intercambiarlo.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/packages/obf/src/export.ts",
+      "surfaces": [
+        {
+          "kind": "sdk",
+          "entry": "voxaBoardToObf",
+          "action": "read",
+          "access": "local_sdk",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/packages/obf/src/export.ts"
+        }
+      ],
+      "offers": []
+    }
+  ]
+}
