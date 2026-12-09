@@ -249,3 +249,7 @@ Symbols and the symbol keyword index are CC BY-SA 4.0 ([NOTICE](./NOTICE)).
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md). Accessibility and clinical accuracy
 are first-class review criteria. Security reports: [SECURITY.md](./SECURITY.md).
+
+## Capability inventory
+
+[Capability inventory](docs/capability-inventory.json) lists source-reviewed user tasks, entry points and supporting implementation. Coverage is partial.
