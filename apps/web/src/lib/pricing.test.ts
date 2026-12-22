@@ -26,6 +26,10 @@ describe('pricing', () => {
   it('adds 16% IVA for consumer display', () => {
     assert.equal(withMxnIva(199), 231);
     assert.equal(withMxnIva(1899), 2203);
+    // Ruled with IVA included, so the net has centavos; one more would show 130.
+    assert.equal(withMxnIva(111.2), 129);
+    assert.equal(withMxnIva(111.21), 130);
+    assert.equal(withMxnIva(1112), 1290);
     assert.equal(withMxnIva(2546), 2954);
   });
 
