@@ -678,6 +678,7 @@ export function useSyncedBoard(role: TeamRole) {
     forgetBoard,
     setBoard,
     syncStatus,
+    accessNotice,
     error,
     warnings,
     pendingSave,
