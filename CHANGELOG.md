@@ -8,7 +8,7 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 ### Clinical review
 
 - The landing says, after the plans, that the clinical review is pending and what is waiting for it. No review has happened (ruling R89).
-- `@voxa/clinical-review` writes the packet a credentialed speech-language pathologist would review: every core word, tapped message, suggestion and Spanish symbol keyword as it ships, with room for a decision on each.
+- `@voxa/clinical-review` writes the packet a credentialed speech-language pathologist would review: every core word, tapped message, suggestion and Spanish symbol keyword as it ships, and the words that sit twice on one board, with room for a decision on each.
 
 ### Operations docs and tests
 

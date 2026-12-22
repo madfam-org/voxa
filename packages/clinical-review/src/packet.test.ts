@@ -34,6 +34,19 @@ describe('clinical review packet', () => {
     );
   });
 
+  it('asks about every word that sits twice on one board, and only about those', () => {
+    const twice = (['core-60', 'core-47', 'core-100'] as const).flatMap((templateId) => {
+      const words = createStarterBoard(templateId, { locale: 'es-MX' }).grid.buttons.map((button) =>
+        button.kind === 'analytic' ? button.label : button.phrase,
+      );
+      return [...new Set(words.filter((word, i) => words.indexOf(word) !== i))].map((word) => `${templateId}/${word}`);
+    });
+    assert.ok(twice.length > 0);
+    assert.deepEqual(section('repetidas').items.map((item) => item.id.replace('repetidas/', '')).sort(), twice.sort());
+    const pronoun = section('repetidas').items.find((item) => item.id === 'repetidas/core-47/yo');
+    assert.equal(pronoun?.cells.at(-1), 'I; me');
+  });
+
   it('shows what the app really says for a tapped message', () => {
     const said = new Map(section('concordancia').items.map((item) => [item.id, item.cells[1]]));
     assert.equal(said.get('concordancia/yo+querer+beber'), 'yo quiero beber');
