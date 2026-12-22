@@ -144,7 +144,10 @@
         "title": "Identité Janua",
         "body": "Une connexion MADFAM pour Voxa et les outils partenaires — moins de mots de passe pour aidants et personnel."
       }
-    }
+    },
+    "clinicalTitle": "Révision clinique : en attente",
+    "clinicalBody": "Le projet a écrit le vocabulaire espagnol, l’ordre des tableaux, les suggestions et les règles d’accord à partir de l’usage courant au Mexique. Aucune orthophoniste diplômée ne les a encore révisés. Nous le dirons ici quand ce sera fait, avec son nom et ce qui a changé.",
+    "clinicalLink": "Ce qui reste à réviser"
   },
   "demo": {
     "visitorLabel": "Démo visiteur",

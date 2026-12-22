@@ -144,7 +144,10 @@
         "title": "Janua identity",
         "body": "One MADFAM sign-in across Voxa and partner tools — fewer passwords for caregivers and staff."
       }
-    }
+    },
+    "clinicalTitle": "Clinical review: pending",
+    "clinicalBody": "The project wrote the Spanish vocabulary, the board order, the suggestions and the agreement rules from common Mexican usage. No credentialed speech-language pathologist has reviewed them yet. We will say so here when one does, with their name and what changed.",
+    "clinicalLink": "What is waiting for review"
   },
   "demo": {
     "visitorLabel": "Visitor demo",

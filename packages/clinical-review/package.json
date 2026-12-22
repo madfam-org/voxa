@@ -1,0 +1,22 @@
+{
+  "name": "@voxa/clinical-review",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The packet a credentialed speech-language pathologist reviews, built from the vocabulary in the code",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node ../../scripts/run-unit-tests.mjs",
+    "packet": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@voxa/ai": "workspace:*",
+    "@voxa/core": "workspace:*",
+    "@voxa/symbols": "workspace:*",
+    "@voxa/vocabulary": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -281,6 +281,31 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/clinical-review:
+    dependencies:
+      '@voxa/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@voxa/core':
+        specifier: workspace:*
+        version: link:../core
+      '@voxa/symbols':
+        specifier: workspace:*
+        version: link:../symbols
+      '@voxa/vocabulary':
+        specifier: workspace:*
+        version: link:../vocabulary
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.19.20
+      tsx:
+        specifier: ^4.19.2
+        version: 4.22.4
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/core:
     devDependencies:
       tsx:

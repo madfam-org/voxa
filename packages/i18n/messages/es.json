@@ -145,7 +145,10 @@
         "title": "Identidad Janua",
         "body": "Un solo inicio MADFAM en Voxa y herramientas asociadas — menos contraseñas para cuidadores y personal."
       }
-    }
+    },
+    "clinicalTitle": "Revisión clínica: pendiente",
+    "clinicalBody": "El proyecto escribió el vocabulario en español, el orden de los tableros, las sugerencias y las reglas de concordancia a partir del uso común en México. Ninguna terapeuta de lenguaje con cédula los ha revisado todavía. Lo diremos aquí cuando ocurra, con su nombre y lo que cambió.",
+    "clinicalLink": "Qué falta revisar"
   },
   "demo": {
     "visitorLabel": "Demo para visitantes",
