@@ -32,7 +32,8 @@
     "terms": "Terms",
     "accessibility": "Accessibility",
     "footerTagline": "Voxa is augmentative and alternative communication (AAC) built for real families, therapists, and classrooms — motor planning, CVI-friendly design, and cloud sync when you are ready.",
-    "symbolCredits": "Symbol credits"
+    "symbolCredits": "Symbol credits",
+    "organizations": "For organizations"
   },
   "consent": {
     "ariaLabel": "Privacy choices",
@@ -453,84 +454,152 @@
       "lastUpdatedLabel": "Last updated: {date}"
     },
     "privacy": {
-      "title": "Privacy Policy",
-      "lastUpdated": "June 7, 2026",
-      "intro": "Voxa is an augmentative and alternative communication (AAC) platform operated by MADFAM. This policy describes how we collect, use, and protect information when you use voxa.madfam.io and related services.",
+      "title": "Privacy notice",
+      "lastUpdated": "22 December 2026",
+      "intro": "This notice explains which personal data Voxa handles, why, who it is shared with and how to exercise your rights, under Mexico’s Federal Law on the Protection of Personal Data Held by Private Parties. Voxa is an augmentative and alternative communication tool: it is not a clinical record and does not replace one.",
       "sections": [
         {
-          "title": "Information we collect",
-          "content": "We collect account information from Janua SSO (name, email, user id), communication board data you create or sync, optional usage telemetry if you opt in, and standard service logs (IP address, user agent, request timestamps) for security and reliability."
+          "title": "Who is responsible for your data",
+          "content": "The controller is Innovaciones MADFAM S.A.S. de C.V. (“MADFAM”), a Mexican company with its address at Río Pánuco 101, Col. Vista Hermosa, C.P. 62290, Cuernavaca, Morelos, Mexico, which operates Voxa. Our personal data department answers your requests at privacy@madfam.io. When a school, clinic or centre contracts Voxa for its team, that organization is the controller of the data of the people it serves, and MADFAM handles it on its behalf: the organization’s own privacy notice applies too, and the rules that bind us are in the Terms for organizations."
         },
         {
-          "title": "How we use information",
-          "content": "We use your data to provide AAC board sync, team collaboration, accessibility features, and optional AI-assisted predictions. We do not sell utterance or board data to third parties. AI features send only the minimum context required and only when you have opted in."
+          "title": "Which data we handle",
+          "content": "Only what Voxa needs to work and what you decide to share:",
+          "subsections": [
+            {
+              "title": "Account",
+              "content": "Your name, email and identifier, which we receive from Janua, MADFAM’s identity service, and the permissions and organization of your account."
+            },
+            {
+              "title": "Boards",
+              "content": "Their names, words and phrases, and the photos, voice recordings and videos you upload or import."
+            },
+            {
+              "title": "Communication and access settings",
+              "content": "For example, switch scanning or pointer dwell. They are kept on your device; on our server, only if you turn settings sync on."
+            },
+            {
+              "title": "Usage counts, only if you allow them",
+              "content": "Which button was pressed and when. Never what was said."
+            },
+            {
+              "title": "Shared boards",
+              "content": "Which accounts can open a board, with which permission, and the word you write to recognise them. We do not ask for the email of the people you share with."
+            },
+            {
+              "title": "Your privacy decisions",
+              "content": "What you allowed or withdrew and when, so we can show that we respect it."
+            },
+            {
+              "title": "Payment and invoice, if you buy a plan",
+              "content": "Your plan, your payment history and the tax details you give us for your invoice. Your card details go straight to the payment processor."
+            },
+            {
+              "title": "Technical data",
+              "content": "IP address, browser type, and operating and security logs of the service."
+            }
+          ]
         },
         {
-          "title": "Children and guardians",
-          "content": "Voxa may be used by minors with guardian or clinician oversight. Account creation and billing are managed by adults. We do not knowingly collect marketing profiles on children. Guardians may request access, correction, or deletion of a dependent’s board data by contacting us."
+          "title": "Sensitive data, and children’s data",
+          "content": "Using a communicator, the access settings or the words on a board can reveal a disability or a person’s health. They are sensitive personal data: we handle them only to provide the service and with express consent. If the person who communicates is a minor, or cannot consent for themselves, the parent or guardian gives it. Do not write diagnoses, medication or clinical notes on boards: Voxa does not need them. We build no advertising profile of anyone."
         },
         {
-          "title": "Data storage and retention",
-          "content": "Board data is stored in encrypted PostgreSQL in our cloud infrastructure. You may export boards in Open Board Format (OBF). We retain data while your account is active and for a limited period after closure for backup integrity, unless law requires longer retention."
+          "title": "What we use it for",
+          "content": "We separate what is necessary from what you choose:",
+          "subsections": [
+            {
+              "title": "Necessary for the service",
+              "content": "Creating and protecting your account; storing your boards and opening them on your devices; showing them to the people you share them with; charging for your plan and issuing your invoice; supporting you; keeping the service secure; and meeting legal obligations."
+            },
+            {
+              "title": "Only if you allow it",
+              "content": "Suggesting words while you build a message; counting which buttons are used, for the board’s owner and their therapist; and carrying your settings from one device to another. Each is a separate choice, all start off, and Voxa works without any of them. Change them any time in Settings, under Privacy."
+            },
+            {
+              "title": "The text of what is said",
+              "content": "We do not keep it. The only possible exception is an organization with a contract and a data-processing agreement, with a separate authorisation from the person or their representative; it is then deleted after 90 days. No organization has it on today."
+            }
+          ]
         },
         {
-          "title": "Sharing",
-          "content": "We share data only with infrastructure providers (hosting, identity, payment when applicable) under contract, or when required by law. Clinical records belong in your healthcare provider’s systems — Voxa is a communication tool, not an electronic health record."
+          "title": "Word suggestions",
+          "content": "Voxa’s own server works them out with rules written by the project. The message you build is not stored or sent to any external artificial intelligence service. If that changed, we would tell you first and ask for your permission."
         },
         {
-          "title": "Your choices",
-          "content": "You can opt out of AI telemetry in Settings. You can export or delete boards where your role permits. You may sign out at any time to end your browser session."
+          "title": "Who we share it with",
+          "content": "We do not sell personal data. These processors handle it for us, on our instructions: Hetzner Online GmbH (servers in Germany and Finland), Cloudflare, Inc. (site delivery and security, United States and worldwide), Stripe (payments), Facturapi, by Wandu Technologies S.A.P.I. de C.V. (tax invoice stamping, Mexico), and Resend, Inc. (service email, United States). Identity (Janua), billing (Dhanam) and invoicing (Karafiel) are MADFAM’s own services. Beyond that, we disclose data to third parties only where the law allows it or a competent authority requires it."
+        },
+        {
+          "title": "How long we keep it",
+          "content": "Your boards and their files, until you delete them or close your account. Usage counts, until the owner deletes that history or the board. Synced settings, until you turn sync off: they are then deleted from the server. A sharing link, seven days or until it is used. Payment and tax records, for as long as the law requires, at least five years. Backups are renewed in cycles: what you delete disappears from them when the cycle ends."
+        },
+        {
+          "title": "Your rights",
+          "content": "You can access, correct and cancel your data and object to its use (ARCO rights), and withdraw your consent. You can do much of it without asking: export your boards in Open Board Format, delete them, stop sharing them and change your privacy choices. For the rest, write to privacy@madfam.io from your account’s email, or otherwise prove your identity or your authority (for example, as a parent), and tell us which right you want to exercise and over which data. We answer within 20 business days and, where it applies, act within the following 15 business days. It is free. If you disagree, you can go to Mexico’s Secretaría Anticorrupción y Buen Gobierno. If an organization handles your data, send the request to it; we help it answer you."
+        },
+        {
+          "title": "Cookies and storage on your device",
+          "content": "We use an encrypted cookie to keep you signed in and those that signing in needs. We use no advertising or analytics cookies. To work offline, Voxa keeps on your device the boards you opened, pending changes and your settings; signing out or switching accounts deletes the boards and the pending changes."
         },
         {
           "title": "Security",
-          "content": "We use TLS in transit, access controls, and MADFAM platform security practices. No method is 100% secure; report concerns to hola@madfam.io."
+          "content": "We encrypt data in transit and limit who can see each board to its owner, the people it is shared with and the owner’s organization team. If a breach significantly affects your rights, we will tell you at once so you can act. To report a security problem, write to security@madfam.io."
         },
         {
-          "title": "Changes",
-          "content": "We will post updates on this page with a revised “Last updated” date. Material changes may be notified by email or in-product notice."
+          "title": "Changes to this notice",
+          "content": "We publish every version here with its date. If a change matters, such as a new purpose, we tell you by email or inside Voxa before it applies and, where the law requires it, ask for your consent again."
         }
       ]
     },
     "terms": {
-      "title": "Terms of Service",
-      "lastUpdated": "June 7, 2026",
-      "intro": "These terms govern your use of Voxa at voxa.madfam.io and related MADFAM services. By using Voxa, you agree to these terms.",
+      "title": "Terms of service",
+      "lastUpdated": "22 December 2026",
+      "intro": "These terms govern the use of Voxa, operated by Innovaciones MADFAM S.A.S. de C.V. (“MADFAM”). By creating an account or using Voxa you accept them. If you contract for a school, clinic or centre, the Terms for organizations also apply.",
       "sections": [
         {
-          "title": "Service description",
-          "content": "Voxa provides cloud-synced AAC communication boards, team editing for caregivers and SLPs, accessibility modes, and optional AI-assisted features. The service is provided on an “as available” basis during preview and general availability phases."
+          "title": "What Voxa is",
+          "content": "An augmentative and alternative communication board that turns touch, switches or pointer dwell into speech. It includes sync, shared boards, accessibility options and optional word suggestions. What exists today, and what does not yet, is in the project’s public capability list."
         },
         {
-          "title": "Accounts",
-          "content": "You sign in through Janua (auth.madfam.io). You are responsible for activity under your account and for maintaining the confidentiality of your session. Notify us promptly of unauthorized access."
+          "title": "Your account",
+          "content": "You sign in with your MADFAM account. Look after your access and tell us as soon as you suspect someone else is using it. Adults create accounts and make purchases; a minor uses Voxa with the permission and guidance of a parent or guardian."
+        },
+        {
+          "title": "Your content",
+          "content": "Your boards, photos and recordings are yours. You allow us to store them, sync them and show them to whoever you decide, and nothing else. Upload only content you may use, and photos of other people with their permission. You can take your boards with you in Open Board Format whenever you want."
         },
         {
           "title": "Acceptable use",
-          "content": "Do not misuse Voxa to harass others, upload illegal content, attempt to bypass security, or interfere with service operation. Do not use generated symbols or speech output to impersonate others or violate applicable law."
+          "content": "Do not use Voxa to harm, harass or impersonate anyone, to upload illegal content or to get around the service’s security."
         },
         {
-          "title": "Content and ownership",
-          "content": "You retain ownership of boards and media you upload. You grant MADFAM a limited license to host, sync, and display that content solely to operate the service. Open Board Format export remains available to avoid lock-in."
+          "title": "Voxa is not clinical care",
+          "content": "Voxa is not a medical device, does not diagnose and does not replace a speech-language pathologist. The project wrote the Spanish vocabulary, the order of the core boards, the symbol keywords, the suggestions and the agreement rules: no credentialed speech-language pathologist has reviewed them yet. We say so here and in the app until that review exists. Do not rely on Voxa as the only way to ask for help in an emergency."
         },
         {
-          "title": "Clinical disclaimer",
-          "content": "Voxa is not a medical device unless explicitly labeled and cleared as such. It does not provide diagnosis or treatment. Clinicians remain responsible for assessment and therapy decisions."
+          "title": "Plans and payments",
+          "content": "The free plan needs no card. Prices, what each plan includes and its limits are on the pricing page, in Mexican pesos with VAT included; you see the total before you pay. Dhanam, MADFAM’s billing service, takes the payment through a payment processor, and we issue a tax invoice for each payment. A subscription renews by itself at the end of each period until you cancel it; when you cancel you keep the plan until the end of the period you paid for and are not charged again. Your account then moves to the free plan: you keep all your boards and can use and export them, but not create more than the plan’s limit. The plan for organizations is quoted and invoiced separately."
         },
         {
-          "title": "Paid plans",
-          "content": "When billing is enabled through MADFAM (Dhanam), subscription terms, refunds, and taxes will be presented at checkout. Free tiers may have usage limits."
+          "title": "Availability and support",
+          "content": "We do what is reasonable to keep Voxa working, and boards you have opened keep working offline, but we promise no availability percentage. The state of the service is published at status.madfam.io. Support is by email, at hola@madfam.io."
         },
         {
-          "title": "Termination",
-          "content": "You may stop using Voxa at any time. We may suspend access for violations of these terms or to protect the platform. Upon termination, export your boards where possible before account closure."
+          "title": "Ending",
+          "content": "You can stop using Voxa and ask us to close your account whenever you want; cancel your plan first. We may suspend an account that breaks these terms or puts others at risk, and will tell you why. If we close your account without a breach on your side, or stop offering Voxa, we will tell you first, you will be able to export your boards, and we will refund the unused part of the period you paid for."
         },
         {
-          "title": "Limitation of liability",
-          "content": "To the maximum extent permitted by law, MADFAM is not liable for indirect or consequential damages. Our aggregate liability is limited to fees paid in the twelve months before the claim, or fifty US dollars if no fees were paid."
+          "title": "Liability",
+          "content": "We offer Voxa as it is. We are not responsible for third-party services we do not control or for damage caused by events beyond our control. Nothing in these terms limits the rights that Mexico’s Federal Consumer Protection Law gives you, or our liability for wilful misconduct or gross negligence."
         },
         {
           "title": "Governing law",
-          "content": "These terms are governed by the laws of the State of Delaware, USA, without regard to conflict-of-law rules, except where mandatory consumer protections apply in your jurisdiction."
+          "content": "The laws of Mexico apply. If something is wrong, write to us first at hola@madfam.io. If we cannot resolve it, the courts of Cuernavaca, Morelos, are competent, without prejudice to your right to go to Mexico’s consumer protection agency (PROFECO). If the languages differ, the Spanish text prevails."
+        },
+        {
+          "title": "Changes",
+          "content": "We publish every version with its date. If a change matters, such as the price or what your plan includes, we tell you by email at least 30 days before, and you can cancel without penalty."
         }
       ]
     },
@@ -609,6 +678,69 @@
               "href": "https://github.com/madfam-org/voxa"
             }
           ]
+        }
+      ]
+    },
+    "organizations": {
+      "title": "Terms for organizations",
+      "lastUpdated": "22 December 2026",
+      "intro": "For schools, clinics and centres that contract Voxa’s institutional plan. They complete the Terms of service and include the agreement under which MADFAM handles personal data on the organization’s behalf. They are accepted by signing the quote or service order that refers to them.",
+      "sections": [
+        {
+          "title": "What you contract",
+          "content": "A monthly plan for your organization, with unlimited boards and the usage report per board. The price is a base per organization plus an amount per seat, with the minimum number of seats in your quote. It is invoiced each month."
+        },
+        {
+          "title": "What a seat is",
+          "content": "Each person on your team with a Voxa permission: editing, speech therapy or administration. Children, the people you serve and their families take no seat, even with their own account or a shared board. You can change who holds a seat whenever you want. If your team grows, the amount changes from the next invoice."
+        },
+        {
+          "title": "Your team and its permissions",
+          "content": "The organization names at least one administrator. They give and withdraw their team’s permissions, and make sure each account is used by one person only. Whoever edits sees all the organization’s boards; whoever has no permission sees only those shared with them. Withdraw the permissions of anyone who leaves your team the same day."
+        },
+        {
+          "title": "Data processing: who is who",
+          "content": "The organization is the controller of the personal data of the people it serves, and MADFAM is the processor: it handles the data on the organization’s behalf, only to host, sync, back up and show its boards, and following its instructions. The data includes children’s data and may be sensitive, because using a communicator or its access settings can reveal a disability."
+        },
+        {
+          "title": "What the organization does",
+          "content": "Have a privacy notice that covers this use. Obtain and keep express written consent to handle sensitive data, from the person or their parent or guardian. Give us lawful instructions. Answer requests about ARCO rights. Name boards with a code or a first name and write no diagnoses, medication or clinical notes on them: Voxa is not a clinical record."
+        },
+        {
+          "title": "What MADFAM does",
+          "content": "Handle the data only on the organization’s instructions and use it for nothing else, including training artificial intelligence models. Not transfer it to third parties, except on the organization’s instruction or a competent authority’s demand, which we will tell it about if the law allows. Keep it confidential, also after the relationship ends. Help answer an ARCO request within 5 business days of being asked, at no cost."
+        },
+        {
+          "title": "Security",
+          "content": "We maintain at least: encryption in transit and at rest; role-based access with the least privilege needed; a record of changes to boards; regular backups with verified restores; logical separation between organizations’ data; and vulnerability management. We will not reduce these measures while we handle your data."
+        },
+        {
+          "title": "If there is a breach",
+          "content": "If a security breach affects the organization’s data, we tell it without delay and in any case within 48 hours of knowing, with the information it needs to inform the people affected."
+        },
+        {
+          "title": "Sub-processors",
+          "content": "The organization authorises us to rely on: Hetzner Online GmbH (servers, Germany and Finland), Cloudflare, Inc. (network and security, United States and worldwide), Facturapi, by Wandu Technologies S.A.P.I. de C.V. (tax invoice stamping, Mexico), and Resend, Inc. (service email, United States). We answer for them as if we had acted ourselves. We announce a new one at least 30 days ahead, and the organization may object for good cause."
+        },
+        {
+          "title": "When it ends",
+          "content": "We hand the organization all its boards in Open Board Format, an open format other apps read, within the next 15 days and with no payment as a condition. 30 days after handing them over we delete the data from our systems, backups included as their cycles rotate, except what the law makes us keep, and confirm it in writing."
+        },
+        {
+          "title": "Verification",
+          "content": "The organization may check compliance with these terms once a year, with a request for information or an audit announced 10 business days ahead, in working hours."
+        },
+        {
+          "title": "Recording spoken text",
+          "content": "It is off. Voxa stores what is said only if the organization asks for it in writing and each person, or whoever represents them, also authorises it separately. It is then deleted after 90 days."
+        },
+        {
+          "title": "Clinical review",
+          "content": "No credentialed speech-language pathologist has yet reviewed Voxa’s vocabulary, board order, keywords, suggestions or agreement rules. Your team decides what to use with each person. We will tell organizations when that review exists and what changed because of it."
+        },
+        {
+          "title": "Term",
+          "content": "The plan is monthly and you can cancel it before the next invoice. The obligations about personal data stay in force until we finish deleting it."
         }
       ]
     }

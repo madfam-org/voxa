@@ -32,7 +32,8 @@
     "terms": "Conditions",
     "accessibility": "Accessibilité",
     "footerTagline": "Voxa est une communication augmentative et alternative (CAA) pour les familles, les thérapeutes et les classes — planification motrice, design adapté au CVI et synchronisation cloud quand vous êtes prêt.",
-    "symbolCredits": "Crédits des symboles"
+    "symbolCredits": "Crédits des symboles",
+    "organizations": "Pour les organisations"
   },
   "consent": {
     "ariaLabel": "Choix de confidentialité",
@@ -453,84 +454,152 @@
       "lastUpdatedLabel": "Dernière mise à jour : {date}"
     },
     "privacy": {
-      "title": "Politique de confidentialité",
-      "lastUpdated": "7 juin 2026",
-      "intro": "Voxa est une plateforme de communication augmentative et alternative (CAA) exploitée par MADFAM. Cette politique décrit comment nous collectons, utilisons et protégeons les informations lorsque vous utilisez voxa.madfam.io et les services associés.",
+      "title": "Avis de confidentialité",
+      "lastUpdated": "22 décembre 2026",
+      "intro": "Cet avis explique quelles données personnelles Voxa traite, pourquoi, avec qui elles sont partagées et comment exercer vos droits, selon la loi fédérale mexicaine sur la protection des données personnelles détenues par les particuliers. Voxa est un outil de communication alternative et améliorée : ce n’est pas un dossier clinique et il ne le remplace pas.",
       "sections": [
         {
-          "title": "Informations collectées",
-          "content": "Nous collectons les informations de compte Janua SSO (nom, e-mail, identifiant), les données de tableaux de communication que vous créez ou synchronisez, la télémétrie d'usage optionnelle si vous y consentez, et les journaux standard (adresse IP, agent utilisateur, horodatages) pour la sécurité et la fiabilité."
+          "title": "Qui répond de vos données",
+          "content": "Le responsable est Innovaciones MADFAM S.A.S. de C.V. (« MADFAM »), société mexicaine établie à Río Pánuco 101, Col. Vista Hermosa, C.P. 62290, Cuernavaca, Morelos, Mexique, qui exploite Voxa. Notre service des données personnelles répond à vos demandes à privacy@madfam.io. Quand une école, une clinique ou un centre souscrit Voxa pour son équipe, cette organisation est responsable des données des personnes qu’elle accompagne, et MADFAM les traite pour son compte : l’avis de l’organisation s’applique aussi, et les règles qui nous obligent figurent dans les Conditions pour les organisations."
         },
         {
-          "title": "Utilisation des informations",
-          "content": "Nous utilisons vos données pour la synchronisation des tableaux CAA, la collaboration d'équipe, l'accessibilité et les prédictions IA optionnelles. Nous ne vendons pas les énoncés ni les données de tableaux à des tiers. Les fonctions IA n'envoient que le contexte minimal requis et uniquement avec votre consentement."
+          "title": "Quelles données nous traitons",
+          "content": "Seulement celles dont Voxa a besoin et celles que vous décidez de partager :",
+          "subsections": [
+            {
+              "title": "Compte",
+              "content": "Votre nom, votre courriel et votre identifiant, reçus de Janua, le service d’identité de MADFAM, ainsi que les droits et l’organisation de votre compte."
+            },
+            {
+              "title": "Tableaux",
+              "content": "Leurs noms, mots et phrases, et les photos, enregistrements vocaux et vidéos que vous ajoutez ou importez."
+            },
+            {
+              "title": "Réglages de communication et d’accès",
+              "content": "Par exemple, le balayage par contacteur ou le maintien du pointeur. Ils restent sur votre appareil ; sur notre serveur, seulement si vous activez la synchronisation des réglages."
+            },
+            {
+              "title": "Comptage d’usage, seulement si vous l’autorisez",
+              "content": "Quel bouton a été pressé et quand. Jamais ce qui a été dit."
+            },
+            {
+              "title": "Tableaux partagés",
+              "content": "Quels comptes peuvent ouvrir un tableau, avec quel droit, et le mot que vous écrivez pour les reconnaître. Nous ne demandons pas le courriel des personnes avec qui vous partagez."
+            },
+            {
+              "title": "Vos décisions de confidentialité",
+              "content": "Ce que vous avez autorisé ou retiré et à quelle date, pour pouvoir montrer que nous le respectons."
+            },
+            {
+              "title": "Paiement et facture, si vous prenez un forfait",
+              "content": "Votre forfait, l’historique de vos paiements et les données fiscales que vous nous donnez pour votre facture. Les données de votre carte vont directement au prestataire de paiement."
+            },
+            {
+              "title": "Données techniques",
+              "content": "Adresse IP, type de navigateur et journaux de fonctionnement et de sécurité du service."
+            }
+          ]
         },
         {
-          "title": "Enfants et tuteurs",
-          "content": "Voxa peut être utilisé par des mineurs sous la supervision d'un tuteur ou d'un clinicien. La création de compte et la facturation sont gérées par des adultes. Nous ne collectons pas sciemment de profils marketing sur les enfants. Les tuteurs peuvent demander l'accès, la correction ou la suppression des données d'un dépendant en nous contactant."
+          "title": "Données sensibles et données des mineurs",
+          "content": "Utiliser un communicateur, les réglages d’accès ou les mots d’un tableau peuvent révéler un handicap ou l’état de santé d’une personne. Ce sont des données personnelles sensibles : nous les traitons seulement pour fournir le service et avec un consentement exprès. Si la personne qui communique est mineure, ou ne peut pas consentir elle-même, il est donné par le titulaire de l’autorité parentale ou le tuteur. N’écrivez ni diagnostics, ni médicaments, ni notes cliniques dans les tableaux : Voxa n’en a pas besoin. Nous n’établissons aucun profil publicitaire."
         },
         {
-          "title": "Stockage et conservation",
-          "content": "Les données de tableaux sont stockées dans PostgreSQL chiffré dans notre cloud. Vous pouvez exporter en Open Board Format (OBF). Nous conservons les données tant que votre compte est actif et pour une période limitée après fermeture, sauf obligation légale contraire."
+          "title": "Pourquoi nous les utilisons",
+          "content": "Nous distinguons le nécessaire de ce que vous choisissez :",
+          "subsections": [
+            {
+              "title": "Nécessaire au service",
+              "content": "Créer et protéger votre compte ; garder vos tableaux et les ouvrir sur vos appareils ; les montrer aux personnes avec qui vous les partagez ; facturer votre forfait ; vous aider ; assurer la sécurité du service et respecter les obligations légales."
+            },
+            {
+              "title": "Seulement si vous l’autorisez",
+              "content": "Suggérer des mots pendant que vous composez un message ; compter les boutons utilisés, pour la personne propriétaire du tableau et son orthophoniste ; et porter vos réglages d’un appareil à l’autre. Chaque choix est séparé, tous sont désactivés au départ et Voxa fonctionne sans aucun. Modifiez-les quand vous voulez dans Réglages, rubrique Confidentialité."
+            },
+            {
+              "title": "Le texte de ce qui est dit",
+              "content": "Nous ne le conservons pas. La seule exception possible est une organisation ayant un contrat et un accord de traitement des données, avec une autorisation séparée de la personne ou de son représentant ; il est alors effacé après 90 jours. Aujourd’hui, aucune organisation ne l’a activé."
+            }
+          ]
         },
         {
-          "title": "Partage",
-          "content": "Nous partageons les données uniquement avec des fournisseurs d'infrastructure (hébergement, identité, paiement le cas échéant) sous contrat, ou lorsque la loi l'exige. Les dossiers cliniques appartiennent aux systèmes de votre prestataire de santé — Voxa est un outil de communication, pas un dossier médical électronique."
+          "title": "Suggestions de mots",
+          "content": "Le serveur de Voxa les calcule avec des règles écrites par le projet. Le message que vous composez n’est ni conservé ni envoyé à un service d’intelligence artificielle externe. Si cela changeait, nous vous préviendrions avant et vous demanderions la permission."
         },
         {
-          "title": "Vos choix",
-          "content": "Vous pouvez refuser la télémétrie IA dans Réglages. Vous pouvez exporter ou supprimer des tableaux selon votre rôle. Vous pouvez vous déconnecter à tout moment."
+          "title": "Avec qui nous les partageons",
+          "content": "Nous ne vendons pas de données personnelles. Ces sous-traitants les traitent pour nous, selon nos instructions : Hetzner Online GmbH (serveurs en Allemagne et en Finlande), Cloudflare, Inc. (diffusion du site et sécurité, États-Unis et monde entier), Stripe (paiements), Facturapi, de Wandu Technologies S.A.P.I. de C.V. (certification des factures, Mexique), et Resend, Inc. (courriels du service, États-Unis). L’identité (Janua), l’encaissement (Dhanam) et la facturation (Karafiel) sont des services de MADFAM. En dehors de cela, nous ne communiquons des données à des tiers que dans les cas permis par la loi ou lorsqu’une autorité compétente l’exige."
+        },
+        {
+          "title": "Combien de temps nous les gardons",
+          "content": "Vos tableaux et leurs fichiers, jusqu’à ce que vous les supprimiez ou fermiez votre compte. Le comptage d’usage, jusqu’à ce que la personne propriétaire efface cet historique ou le tableau. Les réglages synchronisés, jusqu’à ce que vous désactiviez la synchronisation : ils sont alors effacés du serveur. Un lien de partage, sept jours ou jusqu’à son utilisation. Les registres de paiement et fiscaux, le temps exigé par la loi, au moins cinq ans. Les sauvegardes sont renouvelées par cycles : ce que vous supprimez en disparaît à la fin du cycle."
+        },
+        {
+          "title": "Vos droits",
+          "content": "Vous pouvez accéder à vos données, les corriger, les annuler et vous opposer à leur traitement (droits ARCO), et retirer votre consentement. Vous pouvez faire beaucoup sans rien demander : exporter vos tableaux en Open Board Format, les supprimer, cesser de les partager et changer vos choix de confidentialité. Pour le reste, écrivez à privacy@madfam.io depuis le courriel de votre compte, ou justifiez autrement votre identité ou votre qualité (par exemple, l’autorité parentale), et dites-nous quel droit vous voulez exercer et sur quelles données. Nous répondons dans un délai de 20 jours ouvrables et, le cas échéant, agissons dans les 15 jours ouvrables suivants. C’est gratuit. En cas de désaccord, vous pouvez saisir la Secretaría Anticorrupción y Buen Gobierno du Mexique. Si une organisation traite vos données, adressez-lui la demande ; nous l’aidons à vous répondre."
+        },
+        {
+          "title": "Cookies et stockage sur votre appareil",
+          "content": "Nous utilisons un cookie chiffré pour garder votre session et ceux qu’exige la connexion. Nous n’utilisons aucun cookie publicitaire ni d’analyse. Pour fonctionner hors ligne, Voxa garde sur votre appareil les tableaux ouverts, les changements en attente et vos réglages ; en fermant la session ou en changeant de compte, il efface les tableaux et les changements en attente."
         },
         {
           "title": "Sécurité",
-          "content": "Nous utilisons TLS en transit, des contrôles d'accès et les pratiques de sécurité MADFAM. Aucune méthode n'est 100 % sûre ; signalez les problèmes à hola@madfam.io."
+          "content": "Nous chiffrons les données en transit et limitons l’accès à chaque tableau à la personne propriétaire, aux personnes avec qui il est partagé et à l’équipe de son organisation. Si une violation affecte vos droits de façon importante, nous vous informerons immédiatement pour que vous puissiez agir. Pour signaler un problème de sécurité, écrivez à security@madfam.io."
         },
         {
-          "title": "Modifications",
-          "content": "Nous publierons les mises à jour sur cette page avec une date révisée. Les changements importants peuvent être notifiés par e-mail ou dans le produit."
+          "title": "Modifications de cet avis",
+          "content": "Nous publions ici chaque version avec sa date. Si le changement est important, comme une nouvelle finalité, nous vous prévenons par courriel ou dans Voxa avant son application et, quand la loi l’exige, vous demandons de nouveau votre consentement."
         }
       ]
     },
     "terms": {
-      "title": "Conditions d'utilisation",
-      "lastUpdated": "7 juin 2026",
-      "intro": "Ces conditions régissent votre utilisation de Voxa sur voxa.madfam.io et les services MADFAM associés. En utilisant Voxa, vous acceptez ces conditions.",
+      "title": "Conditions d’utilisation",
+      "lastUpdated": "22 décembre 2026",
+      "intro": "Ces conditions régissent l’utilisation de Voxa, exploité par Innovaciones MADFAM S.A.S. de C.V. (« MADFAM »). En créant un compte ou en utilisant Voxa, vous les acceptez. Si vous souscrivez pour une école, une clinique ou un centre, les Conditions pour les organisations s’appliquent aussi.",
       "sections": [
         {
-          "title": "Description du service",
-          "content": "Voxa fournit des tableaux CAA synchronisés dans le cloud, l'édition d'équipe pour aidants et orthophonistes, des modes d'accessibilité et des fonctions IA optionnelles. Le service est fourni « selon disponibilité » pendant les phases d'aperçu et de disponibilité générale."
+          "title": "Ce qu’est Voxa",
+          "content": "Un tableau de communication alternative et améliorée qui transforme le toucher, les contacteurs ou le maintien du pointeur en parole. Il comprend la synchronisation, les tableaux partagés, des options d’accessibilité et des suggestions de mots facultatives. Ce qui existe aujourd’hui, et ce qui n’existe pas encore, figure dans la liste publique des capacités du projet."
         },
         {
-          "title": "Comptes",
-          "content": "Vous vous connectez via Janua (auth.madfam.io). Vous êtes responsable de l'activité sous votre compte et de la confidentialité de votre session. Signalez rapidement tout accès non autorisé."
+          "title": "Votre compte",
+          "content": "Vous vous connectez avec votre compte MADFAM. Protégez votre accès et prévenez-nous dès que vous soupçonnez qu’une autre personne l’utilise. Les comptes et les achats sont faits par des adultes ; une personne mineure utilise Voxa avec la permission et l’aide du titulaire de l’autorité parentale ou du tuteur."
+        },
+        {
+          "title": "Votre contenu",
+          "content": "Vos tableaux, photos et enregistrements vous appartiennent. Vous nous permettez de les garder, de les synchroniser et de les montrer à qui vous décidez, et rien d’autre. N’ajoutez que du contenu que vous pouvez utiliser, et des photos d’autres personnes avec leur accord. Vous pouvez emporter vos tableaux en Open Board Format quand vous voulez."
         },
         {
           "title": "Usage acceptable",
-          "content": "N'utilisez pas Voxa pour harceler, téléverser du contenu illégal, contourner la sécurité ou perturber le service. N'utilisez pas symboles ou voix générés pour usurper une identité ou violer la loi."
+          "content": "N’utilisez pas Voxa pour nuire, harceler ou vous faire passer pour quelqu’un, pour ajouter du contenu illégal ni pour contourner la sécurité du service."
         },
         {
-          "title": "Contenu et propriété",
-          "content": "Vous conservez la propriété des tableaux et médias que vous téléversez. Vous accordez à MADFAM une licence limitée pour héberger, synchroniser et afficher ce contenu uniquement pour exploiter le service. L'export OBF reste disponible pour éviter l'enfermement."
+          "title": "Voxa n’est pas un soin clinique",
+          "content": "Voxa n’est pas un dispositif médical, ne pose pas de diagnostic et ne remplace pas une orthophoniste. Le projet a écrit le vocabulaire espagnol, l’ordre des tableaux noyau, les mots-clés des symboles, les suggestions et les règles d’accord : aucune orthophoniste diplômée ne les a encore révisés. Nous le disons ici et dans l’application jusqu’à ce que cette révision existe. Ne comptez pas sur Voxa comme seul moyen de demander de l’aide en cas d’urgence."
         },
         {
-          "title": "Avertissement clinique",
-          "content": "Voxa n'est pas un dispositif médical sauf indication et autorisation explicites. Il ne fournit ni diagnostic ni traitement. Les cliniciens restent responsables de l'évaluation et des décisions thérapeutiques."
+          "title": "Forfaits et paiements",
+          "content": "Le forfait gratuit ne demande pas de carte. Les prix, ce que comprend chaque forfait et ses limites sont sur la page des prix, en pesos mexicains, TVA incluse ; vous voyez le total avant de payer. Dhanam, le service d’encaissement de MADFAM, prélève le paiement par un prestataire de paiement, et nous émettons une facture pour chaque paiement. Un abonnement se renouvelle seul à la fin de chaque période jusqu’à son annulation ; en l’annulant, vous gardez le forfait jusqu’à la fin de la période payée et rien d’autre n’est prélevé. Votre compte passe ensuite au forfait gratuit : vous gardez tous vos tableaux et pouvez les utiliser et les exporter, mais pas en créer au-delà de la limite du forfait. Le forfait pour les organisations fait l’objet d’un devis et d’une facture séparés."
         },
         {
-          "title": "Offres payantes",
-          "content": "Lorsque la facturation est activée via MADFAM (Dhanam), les conditions d'abonnement, remboursements et taxes seront présentés au paiement. Les niveaux gratuits peuvent avoir des limites d'usage."
+          "title": "Disponibilité et assistance",
+          "content": "Nous faisons le raisonnable pour que Voxa fonctionne toujours, et les tableaux déjà ouverts fonctionnent hors ligne, mais nous ne promettons aucun pourcentage de disponibilité. L’état du service est publié sur status.madfam.io. L’assistance se fait par courriel, à hola@madfam.io."
         },
         {
-          "title": "Résiliation",
-          "content": "Vous pouvez cesser d'utiliser Voxa à tout moment. Nous pouvons suspendre l'accès en cas de violation ou pour protéger la plateforme. À la résiliation, exportez vos tableaux lorsque possible avant la fermeture du compte."
+          "title": "Fin",
+          "content": "Vous pouvez cesser d’utiliser Voxa et demander la fermeture de votre compte quand vous voulez ; annulez d’abord votre forfait. Nous pouvons suspendre un compte qui enfreint ces conditions ou met d’autres personnes en danger, et nous vous dirons pourquoi. Si nous fermons votre compte sans manquement de votre part, ou cessons d’offrir Voxa, nous vous préviendrons avant, vous pourrez exporter vos tableaux et nous vous rembourserons la partie non utilisée de la période payée."
         },
         {
-          "title": "Limitation de responsabilité",
-          "content": "Dans la mesure permise par la loi, MADFAM n'est pas responsable des dommages indirects ou consécutifs. Notre responsabilité globale est limitée aux frais payés dans les douze mois précédant la réclamation, ou cinquante dollars US si aucun frais n'a été payé."
+          "title": "Responsabilité",
+          "content": "Nous offrons Voxa tel quel. Nous ne répondons pas des services de tiers que nous ne contrôlons pas ni des dommages dus à un cas fortuit ou de force majeure. Rien dans ces conditions ne limite les droits que vous donne la loi fédérale mexicaine de protection des consommateurs ni notre responsabilité pour dol ou négligence grave."
         },
         {
           "title": "Droit applicable",
-          "content": "Ces conditions sont régies par les lois de l'État du Delaware, États-Unis, sans égard aux règles de conflit de lois, sauf protections obligatoires du consommateur dans votre juridiction."
+          "content": "Les lois du Mexique s’appliquent. En cas de problème, écrivez-nous d’abord à hola@madfam.io. Si nous ne le résolvons pas, les tribunaux de Cuernavaca, Morelos, sont compétents, sans préjudice de votre droit de saisir l’agence mexicaine des consommateurs (PROFECO). En cas de différence entre les langues, le texte espagnol prévaut."
+        },
+        {
+          "title": "Modifications",
+          "content": "Nous publions chaque version avec sa date. Si le changement est important, comme le prix ou ce que comprend votre forfait, nous vous prévenons par courriel au moins 30 jours avant, et vous pouvez annuler sans pénalité."
         }
       ]
     },
@@ -609,6 +678,69 @@
               "href": "https://github.com/madfam-org/voxa"
             }
           ]
+        }
+      ]
+    },
+    "organizations": {
+      "title": "Conditions pour les organisations",
+      "lastUpdated": "22 décembre 2026",
+      "intro": "Pour les écoles, cliniques et centres qui souscrivent le forfait institutionnel de Voxa. Elles complètent les Conditions d’utilisation et comprennent l’accord par lequel MADFAM traite des données personnelles pour le compte de l’organisation. Elles sont acceptées en signant le devis ou le bon de commande qui les mentionne.",
+      "sections": [
+        {
+          "title": "Ce que vous souscrivez",
+          "content": "Un forfait mensuel pour votre organisation, avec des tableaux illimités et le rapport d’usage par tableau. Le prix est une base par organisation plus un montant par place, avec le nombre minimal de places indiqué dans votre devis. Il est facturé chaque mois."
+        },
+        {
+          "title": "Ce qu’est une place",
+          "content": "Chaque personne de votre équipe ayant un droit dans Voxa : modification, orthophonie ou administration. Les enfants, les personnes accompagnées et leurs familles ne prennent pas de place, même avec leur propre compte ou un tableau partagé. Vous changez quand vous voulez à qui vous donnez une place. Si votre équipe grandit, le montant change à partir de la facture suivante."
+        },
+        {
+          "title": "Votre équipe et ses droits",
+          "content": "L’organisation désigne au moins une personne administratrice. Elle donne et retire les droits de son équipe, et veille à ce que chaque compte soit utilisé par une seule personne. Qui modifie voit tous les tableaux de l’organisation ; qui n’a pas de droit ne voit que ceux qu’on partage avec lui. Retirez le jour même les droits de toute personne qui quitte votre équipe."
+        },
+        {
+          "title": "Traitement des données : qui est qui",
+          "content": "L’organisation est responsable des données personnelles des personnes qu’elle accompagne, et MADFAM est le sous-traitant : il les traite pour le compte de l’organisation, seulement pour héberger, synchroniser, sauvegarder et afficher ses tableaux, et selon ses instructions. Les données comprennent celles de mineurs et peuvent être sensibles, car utiliser un communicateur ou ses réglages d’accès peut révéler un handicap."
+        },
+        {
+          "title": "Ce que fait l’organisation",
+          "content": "Avoir un avis de confidentialité qui couvre cet usage. Obtenir et garder le consentement exprès et écrit pour traiter des données sensibles, de la personne ou du titulaire de l’autorité parentale ou du tuteur. Nous donner des instructions licites. Répondre aux demandes de droits ARCO. Nommer les tableaux par un code ou un prénom et n’y écrire ni diagnostics, ni médicaments, ni notes cliniques : Voxa n’est pas un dossier clinique."
+        },
+        {
+          "title": "Ce que fait MADFAM",
+          "content": "Traiter les données seulement selon les instructions de l’organisation et ne les utiliser pour rien d’autre, pas même pour entraîner des modèles d’intelligence artificielle. Ne pas les transférer à des tiers, sauf instruction de l’organisation ou demande d’une autorité compétente, dont nous l’informerons si la loi le permet. Garder la confidentialité, même après la fin de la relation. Aider à répondre à une demande ARCO dans les 5 jours ouvrables suivant sa demande, sans frais."
+        },
+        {
+          "title": "Sécurité",
+          "content": "Nous maintenons au minimum : le chiffrement en transit et au repos ; un accès par rôles avec le moindre privilège nécessaire ; un registre des changements des tableaux ; des sauvegardes périodiques avec vérification de restauration ; une séparation logique entre les données de chaque organisation ; et la gestion des vulnérabilités. Nous ne réduirons pas ces mesures tant que nous traitons vos données."
+        },
+        {
+          "title": "En cas de violation",
+          "content": "Si une violation de sécurité touche les données de l’organisation, nous la prévenons sans délai et, dans tous les cas, dans les 48 heures après en avoir eu connaissance, avec les informations nécessaires pour informer les personnes touchées."
+        },
+        {
+          "title": "Sous-traitants ultérieurs",
+          "content": "L’organisation nous autorise à nous appuyer sur : Hetzner Online GmbH (serveurs, Allemagne et Finlande), Cloudflare, Inc. (réseau et sécurité, États-Unis et monde entier), Facturapi, de Wandu Technologies S.A.P.I. de C.V. (certification des factures, Mexique), et Resend, Inc. (courriels du service, États-Unis). Nous répondons d’eux comme si nous avions agi nous-mêmes. Nous annonçons un nouveau au moins 30 jours à l’avance, et l’organisation peut s’y opposer pour un motif justifié."
+        },
+        {
+          "title": "À la fin",
+          "content": "Nous remettons à l’organisation tous ses tableaux en Open Board Format, un format ouvert que lisent d’autres applications, dans les 15 jours suivants et sans condition de paiement. 30 jours après la remise, nous effaçons les données de nos systèmes, sauvegardes comprises selon leurs cycles, sauf ce que la loi nous oblige à garder, et nous le confirmons par écrit."
+        },
+        {
+          "title": "Vérification",
+          "content": "L’organisation peut vérifier le respect de ces conditions une fois par an, par une demande d’information ou un audit annoncé 10 jours ouvrables à l’avance, pendant les heures de travail."
+        },
+        {
+          "title": "Enregistrement du texte dit",
+          "content": "Il est désactivé. Voxa ne garde ce qui est dit que si l’organisation le demande par écrit et si chaque personne, ou son représentant, l’autorise aussi séparément. Il est alors effacé après 90 jours."
+        },
+        {
+          "title": "Révision clinique",
+          "content": "Aucune orthophoniste diplômée n’a encore révisé le vocabulaire, l’ordre des tableaux, les mots-clés, les suggestions ni les règles d’accord de Voxa. Votre équipe décide quoi utiliser avec chaque personne. Nous préviendrons les organisations quand cette révision existera et de ce qu’elle a changé."
+        },
+        {
+          "title": "Durée",
+          "content": "Le forfait est mensuel et vous pouvez l’annuler avant la facture suivante. Les obligations sur les données personnelles restent en vigueur jusqu’à ce que nous ayons fini de les effacer."
         }
       ]
     }

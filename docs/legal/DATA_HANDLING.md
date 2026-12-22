@@ -13,6 +13,6 @@
 | Uploaded photos, recordings and videos | PostgreSQL | Until deleted with the board | None |
 | Service logs | Enclii / cluster | Platform retention policy | Infrastructure providers |
 
-Do not put diagnoses, medications, or other PHI in board labels unless your organization has a BAA with MADFAM.
+Do not write diagnoses, medication or clinical notes on boards, with or without an agreement: Voxa is not a clinical record. An organization's agreement with MADFAM about the personal data of the people it serves is the [terms for organizations](https://voxa.madfam.io/legal/organizations), accepted with its quote.
 
 AAC test fixtures must use synthetic names only (see CONTRIBUTING.md).

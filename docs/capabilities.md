@@ -139,7 +139,7 @@ of clinical review until one has happened.
 | Spoken text is kept only for an organization with a data-processing agreement and a separate opt-in, and cleared after 90 days. No organization is enabled today | Shipped (off) | [#24](https://github.com/madfam-org/voxa/pull/24); `apps/api/src/routes/consent.pg.test.ts` |
 | Text stored before these rules was cleared | Shipped | [#25](https://github.com/madfam-org/voxa/pull/25) |
 | A board owner can delete the board's usage history | Shipped | [#24](https://github.com/madfam-org/voxa/pull/24) |
-| Settings sync is a separate opt-in (access settings can reveal a disability); turning it off stops syncing and deletes the server copy. The public privacy policy does not list this purpose yet (the in-app consent text explains it) | Shipped; policy text pending | [#47](https://github.com/madfam-org/voxa/pull/47); `apps/api/src/routes/me-settings.routes.test.ts`, `apps/api/src/routes/me-settings.pg.test.ts` |
+| Settings sync is a separate opt-in (access settings can reveal a disability); turning it off stops syncing and deletes the server copy. | Shipped | [#47](https://github.com/madfam-org/voxa/pull/47); `apps/api/src/routes/me-settings.routes.test.ts`, `apps/api/src/routes/me-settings.pg.test.ts` |
 | The editor lock (PIN) is kept on the device as a salted PBKDF2 hash, never as the PIN itself. It is a device lock: a 4-digit PIN can still be guessed offline by someone who can read the browser's storage | Shipped | [#44](https://github.com/madfam-org/voxa/pull/44); `apps/web/src/lib/editor-pin.test.ts` |
 
 ## Word suggestions and AI

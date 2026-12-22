@@ -19,6 +19,7 @@ const PUBLIC_PAGES = [
   { name: 'live demo', path: '/demo' },
   { name: 'privacy', path: '/legal/privacy' },
   { name: 'terms', path: '/legal/terms' },
+  { name: 'terms for organizations', path: '/legal/organizations' },
   { name: 'accessibility statement', path: '/legal/accessibility' },
   { name: 'sign-in', path: '/auth/signin' },
 ] as const;
