@@ -85,7 +85,7 @@
     "demoCtaBody": "Explora vocabulario núcleo con pictogramas, teclado de alfabetización, agendas visuales y modos de acceso (escaneo e interruptor y guarda táctil) — sin registro.",
     "openDemo": "Abrir demo interactiva →",
     "pricingTitle": "Precios claros y honestos",
-    "pricingSubtitle": "Siempre gratis para padres individuales. Los planes institucionales financian alojamiento seguro y analítica para equipos.",
+    "pricingSubtitle": "Gratis para siempre para una familia con un tablero. Los planes de pago sostienen el servicio.",
     "priceFree": "Gratis",
     "pricePerMonth": "/mes",
     "priceFrom": "Desde",
@@ -104,14 +104,13 @@
     "familyLabel": "FAMILIA EXTENDIDA",
     "family": "Familia",
     "familyBody": "Más tableros para distintos lugares y rutinas.",
-    "familyLi1": "Varios tableros y perfiles",
     "everythingFree": "Todo lo del plan gratuito",
     "bookCall": "Agenda una llamada",
     "instLabel": "ESCUELAS, CLÍNICAS Y DISTRITOS",
     "institutional": "Institucional",
     "instBody": "Plan de pago para escuelas, clínicas y distritos que necesitan tableros ilimitados. Agenda una llamada para planear el despliegue.",
     "instLi1": "Tableros ilimitados",
-    "instLi2": "Informe de uso por tablero",
+    "instLi2": "Tu equipo edita y comparte los mismos tableros, sin límite de personas",
     "footerCtaTitle": "Empieza donde estés. Crece cuando lo necesites.",
     "footerCtaBody": "Prueba la demo como visitante, crea una cuenta gratuita en minutos o háblanos para desplegar Voxa en tu organización.",
     "tryDemoShort": "Probar demo",
@@ -145,7 +144,14 @@
         "title": "Identidad Janua",
         "body": "Un solo inicio MADFAM en Voxa y herramientas asociadas — menos contraseñas para cuidadores y personal."
       }
-    }
+    },
+    "boardsUpTo": "Hasta {boards} tableros",
+    "editorsUpTo": "{others, plural, one {Tú y una persona más los editan} other {Tú y {others} personas más los editan}}",
+    "instLi3": "Factura mensual con CFDI, según tus asientos",
+    "parentsLi5": "Un tablero, y lo compartes con quien lo use",
+    "parentsLi6": "Informe de uso: qué botones se usan, solo conteos",
+    "buyMonthly": "Contratar por mes",
+    "buyYearly": "Contratar por año"
   },
   "demo": {
     "visitorLabel": "Demo para visitantes",
@@ -891,5 +897,23 @@
       "retry": "Volver a intentar",
       "ownerFull": "El plan de quien te lo compartió ya no tiene lugar para otro editor. Pídele un enlace para usar el tablero, sin editarlo."
     }
+  },
+  "plan": {
+    "title": "Tu plan",
+    "names": {
+      "free": "Gratis",
+      "family": "Familia",
+      "clinic": "Institucional"
+    },
+    "boards": "{limit, plural, one {Un tablero.} other {Hasta {limit} tableros.}}",
+    "boardsUnlimited": "Tableros ilimitados.",
+    "editors": "{limit, plural, one {Solo tú editas.} other {Hasta {limit} personas editan, contándote a ti.}}",
+    "editorsUnlimited": "Editan todas las personas que quieras.",
+    "seePlans": "Ver planes",
+    "refresh": "Ya contraté: actualizar mi plan",
+    "refreshing": "Actualizando…",
+    "unchanged": "Tu plan sigue igual. Si acabas de pagar, puede tardar unos minutos; si no cambia, escribe a hola@madfam.io.",
+    "changed": "Listo: tu plan ahora es {plan}.",
+    "failed": "No se pudo consultar tu plan. Revisa tu conexión y vuelve a intentarlo."
   }
 }

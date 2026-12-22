@@ -7,9 +7,13 @@ import {
   formatMxn,
   formatMxnGross,
   DISCOVERY_CALL_URL,
-  PRICING,
   withMxnIva,
+  type ClinicPrice,
 } from './pricing';
+
+// Fixed amounts for the arithmetic below; not the published prices, which are
+// the billing catalogue's (plan-offers.test.ts).
+const CLINIC: ClinicPrice = { baseMonthly: 1499, seatMonthly: 349, minSeats: 3 };
 
 describe('pricing', () => {
   it('formats MXN without decimals', () => {
@@ -32,13 +36,13 @@ describe('pricing', () => {
   });
 
   it('formatMxnGross applies IVA before formatting', () => {
-    assert.match(formatMxnGross(PRICING.family.monthly), /231/);
+    assert.match(formatMxnGross(199), /231/);
   });
 
   it('computes clinic list price for minimum seats (net and gross)', () => {
-    assert.equal(clinicListMonthly(), 1499 + 349 * 3);
+    assert.equal(clinicListMonthly(CLINIC), 1499 + 349 * 3);
     // 2546 net * 1.16 = 2953.36, ceiled to whole pesos.
-    assert.equal(clinicListMonthlyGross(), 2954);
+    assert.equal(clinicListMonthlyGross(CLINIC), 2954);
   });
 
   // IVA-inclusive ceil rule (MXN): gross = ceil(net × 1.16) on the whole
@@ -61,18 +65,18 @@ describe('pricing', () => {
       [3, 4, 5, 6, 7, 8, 9, 10],
     );
     for (const [seats, net, gross] of expected) {
-      assert.equal(clinicListMonthly(seats), net, `net @ ${seats} seats`);
-      assert.equal(clinicListMonthlyGross(seats), gross, `gross @ ${seats} seats`);
+      assert.equal(clinicListMonthly(CLINIC, seats), net, `net @ ${seats} seats`);
+      assert.equal(clinicListMonthlyGross(CLINIC, seats), gross, `gross @ ${seats} seats`);
       // Integer form of the rule: smallest whole peso >= net × 116 / 100.
       assert.equal(gross, Math.ceil((net * 116) / 100));
     }
     // Adding separately ceiled parts (1,739 + 405 × seats) overstates 6+ seats.
-    assert.notEqual(clinicListMonthlyGross(6), withMxnIva(1499) + withMxnIva(349) * 6);
+    assert.notEqual(clinicListMonthlyGross(CLINIC, 6), withMxnIva(1499) + withMxnIva(349) * 6);
   });
 
   it('rejects seat counts below the minimum', () => {
-    assert.throws(() => clinicListMonthly(2), RangeError);
-    assert.throws(() => clinicListMonthlyGross(3.5), RangeError);
+    assert.throws(() => clinicListMonthly(CLINIC, 2), RangeError);
+    assert.throws(() => clinicListMonthlyGross(CLINIC, 3.5), RangeError);
   });
 
   it('ceil never tips an exact peso up', () => {
@@ -80,12 +84,7 @@ describe('pricing', () => {
     assert.equal(withMxnIva(25), 29);
   });
 
-  it('paid-plan calls to action go to the discovery call (no checkout yet)', () => {
-    assert.equal(DISCOVERY_CALL_URL, 'https://kalya.app/madfam');
-  });
-
-  it('anchors family tier at Tulana recommendation (net catalog)', () => {
-    assert.equal(PRICING.family.monthly, 199);
-    assert.equal(PRICING.family.annual, 1899);
+  it('a plan that is not sold online goes to the discovery call, saying which product', () => {
+    assert.equal(DISCOVERY_CALL_URL, 'https://kalya.app/madfam?product=voxa');
   });
 });

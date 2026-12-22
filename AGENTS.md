@@ -200,8 +200,10 @@ pnpm build
    `src/routes/events.routes.test.ts`, `src/routes/consent.pg.test.ts` and
    `src/routes/me-settings.routes.test.ts`.
 8. **Entitlements come only from the verified Janua claim.** Plan limits
-   (`maxBoardCount`, `hasFeature`) resolve from `voxa_tier` through
-   `src/lib/entitlement.ts` and fail safe to `free`. Do not add a pull from the
+   (`maxBoardCount`, `maxTeamEditors`) resolve from `voxa_tier` through
+   `src/lib/entitlement.ts` and fail safe to `free`. What each plan includes is
+   one table, `VOXA_PLANS` in `packages/core/src/plans.ts`, read by the API, the
+   landing and Settings; list there only what a plan really changes. Do not add a pull from the
    billing system, a request header or a body field that sets the tier.
    Tested in `src/lib/entitlement.test.ts` and
    `src/routes/entitlement.routes.test.ts` (real RS256 tokens).
@@ -405,6 +407,19 @@ pnpm build
     one list of cases on both stores (`src/test-support/board-sharing-cases.ts`)
     and `e2e/specs/board-sharing.spec.ts`.
 
+22. **Prices and the buy button come from the billing service.** The landing
+    reads Voxa's prices from the public billing catalogue and asks it whether a
+    plan can be bought now (`apps/web/src/lib/plan-offers.ts`); the page never
+    waits for it and shows the committed copy
+    (`apps/web/src/lib/catalogue-snapshot.ts`) until it answers. Never type a
+    price or a checkout switch here. When a plan is not on sale, or the billing
+    service does not answer, the button goes to the discovery call. After a
+    purchase, Settings renews the session's token early
+    (`POST /api/auth/session`, which reads nothing the page sends), because the
+    plan travels in the token. Tested in `apps/web/src/lib/plan-offers.test.ts`
+    and `auth-session.test.ts`; `scripts/launch/verify-prod-prices.mjs` checks
+    production daily.
+
 ## Guards
 
 Checks that keep fixed things fixed. "Unit job" is `pnpm test` in the CI
@@ -420,6 +435,7 @@ rather than passing (each one asserts how much it read).
 | Loud service suites (A-032) | with `CI` set, a `*.pg.test.*` or `*.redis.test.*` suite whose `VOXA_TEST_*` variable is unset; anywhere, a set variable whose host refuses connections | `scripts/run-unit-tests.mjs` (`SERVICE_SUITES`), tests in `scripts/guards/service-suites.test.mjs` | unit job (`pnpm test`) | voxa#43 |
 | Public-repo hygiene | RFC 1918 addresses (outside test fixtures and SVG path data), `*.svc.cluster.local` names, the operator SSH host pattern, Cloudflare tunnel ids, `@madfam.io` addresses other than role mailboxes. Real client names are checked by MADFAM's private estate scan, not in this repository. | `scripts/guards/hygiene.mjs` (per-rule allowlist by file) | CI build job | voxa#40 |
 | Claims stop-list | public copy claims with nothing behind them (SLA, offline-ready, eye-tracker integrations, gaze as an input of its own, release review by speech therapists …), the retired mailbox, the upgrade dead end | `apps/web/src/lib/claims-stoplist.test.ts` | unit job | voxa#20, voxa#36, voxa#49 |
+| Prices and plan limits | a landing price, the committed price copy or a plan limit that differs from the billing catalogue | `scripts/launch/verify-prod-prices.mjs` (its tests in `verify-prod-prices.test.mjs`) | daily smoke; `pnpm test:guards` | voxa#76 |
 | Crawling and security headers | robots, sitemap, `llms.txt` and `llms-full.txt` per host (landing host only, no claim the product cannot back; their summary opens with the product one-liner, word for word as in README.md, AGENTS.md, the repository `llms.txt` and both `package.json` descriptions); CSP, HSTS and the static header set | `apps/web/src/lib/crawling.test.ts`, `apps/web/src/lib/security-headers.test.ts`, `apps/web/src/next-config.test.ts`, `apps/api/src/middleware/security-headers.test.ts` | unit job | voxa#21, voxa#49 |
 | Authorization regressions | namespaced app roles, org scope, read-only demo board, fail-closed dev auth | `apps/api/src/routes/authz.routes.test.ts`, `apps/api/src/lib/board-access.test.ts` | unit job | voxa#16 |
 | Sessions and live sync | a token or `eyJ` in `/api/auth/session` or the session cookie; a proxied write without a same-origin `Origin`; a WebSocket opened without a ticket, with a reused one or with `?accessToken=`; sign-out over GET; a queued save sent under another account | `apps/web/src/lib/auth-session.test.ts`, `api-proxy.test.ts`, `sign-out.test.ts`, `pending-board-save.test.ts`; `apps/api/src/lib/ws-auth.test.ts`, `src/routes/ws-ticket.*.test.ts`; `e2e/specs/session-account.spec.ts`, `e2e/specs/live-sync.spec.ts` | unit job; axe job | voxa#39 |
@@ -548,7 +564,7 @@ blocks production use, **P1** next, **P2** planned, **P3** cleanup.
 | **Mobile store builds are not set up.** The app is on Expo SDK 57, shows symbols and bundles in CI, but the EAS project, the App Store Connect and Google Play listings and the repository variables and secrets the mobile workflows read do not exist yet. | No preview or store build has ever been produced; the workflows stop with a message naming each missing variable. | P1 | Owner setup (names and commands in `docs/launch/MOBILE_GA.md`) | — |
 | **Three mobile build-tool advisories have no compatible fix.** `node-forge` (Expo CLI code signing; no patched release), `braces` (Metro file watcher and the shadcn CLI; no patched release) and `decode-uri-component` 0.2 under `expo-router`'s `query-string` 7 (the fix, 0.5, is ESM-only and `query-string` 7 loads it with `require`). | Dev and build tooling, except `decode-uri-component`, which ships in the app and only parses the app's own deep links. | P3 | Upstream (re-check on each Expo SDK release) | — |
 | **Staging is retired.** Staging was retired on 2026-10-18 (its Argo CD app and namespace were removed); the staging hostnames answer 502. The staging deploy workflows and the daily signed-in specs are skipped while the repository variable `STAGING_ENABLED` is unset. `k8s/staging/` stays in git for a future staging. | Changes reach production without a staging rehearsal; the CI `a11y` job and the production deploy smokes are the remaining pre- and post-merge checks. | P2 | Owner decision (bring staging back or remove `k8s/staging/` and the staging workflows); to restore: recreate the environment, then set `STAGING_ENABLED=true` | — |
-| **Paid tiers are not grantable yet.** The API reads the plan tier from the Janua `voxa_tier` claim. As of 2026-11-26 the push that writes the claim for user subscriptions (billing → Janua) exists in code but is not verified live: self-serve checkout is off in production and a failed purchase-time notice is logged, not retried. Treat paid tiers as not grantable until one is observed. | Nobody can hold `family` or `clinic`, so every user gets the free limits (one board). Fails safe: no one gets a paid tier they did not buy. | P1 | Ecosystem work outside this repo; no Voxa change is needed once tokens carry the claim | Y1 |
+| **No paid plan has been observed end to end yet.** The chain is built: billing sends the identity service the plan id (`voxa_family`, `voxa_clinic`) and retries until it lands, the identity service puts `voxa_tier` in every token it mints, and the API grants that plan's limits. The hosted checkout is off in the billing service, so nobody has bought one. | Until one purchase is watched from payment to limits, treat the chain as untested in production. Fails safe: no one gets a paid plan they did not buy. | P1 | Owner: open the checkout for `voxa` in the billing service and buy the first Family plan. No Voxa change is needed: the landing's buttons follow the billing service | Y1 |
 | **Production and staging do not bind `REDIS_URL` yet.** Both API Deployments read it from `voxa-secrets` (optional), but production's `/health/ready` reports `syncHub: local`, so the key is not set there (staging unverified). | With two production replicas, a co-editor on the other pod sees no live change and presence counts one pod. Data is safe (writes are compare-and-set). | P1 | Platform operator: add `REDIS_URL` (shared Redis with AUTH, this app's own DB index) to `voxa-secrets` for each environment, then `REQUIRE_REDIS=1 ./scripts/launch/verify-prod-redis.sh` | — |
 | **Media bytes live in the shared PostgreSQL.** Uploads are size-capped, type-checked and quota-bound per user, but the bytes are stored in `media_assets.data`. | Large media grows the shared database, its backups and WAL. | P2 | Owner ruling (object storage behind signed URLs) | — |
 | **Prettier is not enforced.** `pnpm format` exists but CI does not check it, and several files predate it.                                                                                                                   | Formatting drifts and creates noise in unrelated PRs.                                                                                                                                   | P3       | Engineering work (one reformat, then a CI check)                                | —        |
@@ -562,29 +578,28 @@ blocks production use, **P1** next, **P2** planned, **P3** cleanup.
 The Next image optimizer gap listed here before 2026-10-02 is closed (#13,
 invariant 6).
 
-## Commercial pipeline state (2026-11-26)
+## Commercial pipeline state (2026-12-22)
 
 What is true for Voxa at each stage of MADFAM's commercial pipeline, read on
-`main` and against the public hosts on 2026-11-26:
+`main` and against the public hosts on 2026-12-22:
 
 - **Discovery.** `voxa.madfam.io` serves `robots.txt`, `sitemap.xml` and
   `llms.txt` (built in `apps/web/src/lib/crawling.ts`; guarded by the
   "Crawling and security headers" row under [Guards](#guards)). No visitor
   analytics loads on it.
-- **Conversion.** Family and Clinic are purchasable tiers in Dhanam's
-  catalogue. The landing shows their prices from `apps/web/src/lib/pricing.ts`,
-  typed to match the catalogue rather than read from it. There is no
-  self-serve checkout: every paid-plan call to action goes to a discovery call
-  on the MADFAM booking page.
+- **Conversion.** The landing reads Family's and the institutional plan's prices
+  from the billing catalogue. Family's button opens the hosted checkout when the
+  billing service sells it, and a discovery call on the MADFAM booking page
+  until then (today). The institutional plan is always quoted after a call.
 - **Fulfillment.** The API grants limits from the Janua `voxa_tier` claim; no
-  paid tier has been observed granted end to end (row "Paid tiers are not
-  grantable yet" under [Pending work and known gaps](#pending-work-and-known-gaps)).
+  paid plan has been observed granted end to end (row "No paid plan has been
+  observed end to end yet" under [Pending work and known gaps](#pending-work-and-known-gaps)).
 - **Customer success.** Contact is the `hola@madfam.io` role mailbox; public
-  copy claims no SLA (the claims stop-list guard). `status.madfam.io` does not
-  list Voxa yet ([README › Environments](./README.md#environments)).
-- **Virality and expansion.** No bundle or partner plan exists. Clinic is
-  priced per seat on the landing, but Dhanam's checkout sends a quantity of
-  one, so seats cannot be bought online.
+  copy claims no SLA (the claims stop-list guard). `status.madfam.io` lists
+  Voxa's landing, app and API.
+- **Virality and expansion.** No bundle or partner plan exists. The
+  institutional plan is priced per seat and checkout sends a quantity of one, so
+  its seats are invoiced, not bought online.
 
 Cross-repo source: the
 [2026-11-26 business pipeline audit](https://github.com/madfam-org/internal-devops/blob/main/audits/2026-11-26-business-pipeline/README.md)
@@ -620,14 +635,14 @@ in MADFAM's private operations repository.
   Janua access token: `voxa_tier`, one of `free`, `family`, `clinic`.
   `src/lib/entitlement.ts` reads it from the token `teamAuth()` has already
   verified (`TeamContext.tierClaim`) and holds the one tier → features table
-  (`boards:N`, `ai:*`, `team:N`, `reports`). Dhanam (billing) is the only
+  (`boards:N`, `ai:basic`, `team:N`). Dhanam (billing) is the only
   writer of the claim and writes it through Janua; Voxa never calls Dhanam.
   Exact values only (never a plan or SKU id); a missing, malformed or unknown
   claim resolves to `free` and logs one line without the claim value.
   `GET /v1/billing/entitlement` answers `{ tier, features, source: 'janua' }`.
-  A tier change reaches Voxa when the user's next token is minted. The push
-  that writes the claim for user subscriptions is not built yet (gate Y1), so
-  paid tiers are not grantable and every user resolves to `free`.
+  A tier change reaches Voxa when the user's next token is minted (Settings can
+  ask for one). Billing sends the plan id, never its own tier names; the
+  identity service reads `voxa_clinic` as product `voxa`, tier `clinic`.
 - **Selva (model gateway).** Text predictions use Selva's OpenAI-compatible
   `/v1/chat/completions` (`src/lib/selva.ts`), authenticated by a Janua
   `client_credentials` token for this service's own client (scope

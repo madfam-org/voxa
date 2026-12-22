@@ -84,7 +84,7 @@
     "demoCtaBody": "Explore core vocabulary with symbols, literacy keyboard, visual schedules, and access modes (switch scan + touch guard) — no signup required.",
     "openDemo": "Open interactive demo →",
     "pricingTitle": "Simple, honest pricing",
-    "pricingSubtitle": "Always free for individual parents. Institutional plans fund secure hosting and analytics for teams.",
+    "pricingSubtitle": "Free forever for a family with one board. Paid plans keep the service running.",
     "priceFree": "Free",
     "pricePerMonth": "/mo",
     "priceFrom": "From",
@@ -103,14 +103,13 @@
     "familyLabel": "EXTENDED FAMILY",
     "family": "Family",
     "familyBody": "More boards for different places and routines.",
-    "familyLi1": "Multiple boards & profiles",
     "everythingFree": "Everything in the free plan",
     "bookCall": "Book a call",
     "instLabel": "SCHOOLS, CLINICS & DISTRICTS",
     "institutional": "Institutional",
     "instBody": "Paid plan for schools, clinics, and districts that need unlimited boards. Book a call to plan the rollout.",
     "instLi1": "Unlimited boards",
-    "instLi2": "Usage report per board",
+    "instLi2": "Your team edits and shares the same boards, with no limit on people",
     "footerCtaTitle": "Start where you are. Grow when you need to.",
     "footerCtaBody": "Try the demo as a visitor, create a free parent account in minutes, or talk with us about rolling Voxa out across your organization.",
     "tryDemoShort": "Try demo",
@@ -144,7 +143,14 @@
         "title": "Janua identity",
         "body": "One MADFAM sign-in across Voxa and partner tools — fewer passwords for caregivers and staff."
       }
-    }
+    },
+    "boardsUpTo": "Up to {boards} boards",
+    "editorsUpTo": "{others, plural, one {You and one more person edit them} other {You and {others} more people edit them}}",
+    "instLi3": "Monthly invoice, by your seats",
+    "parentsLi5": "One board, shared with whoever uses it",
+    "parentsLi6": "Usage report: which buttons are used, counts only",
+    "buyMonthly": "Buy monthly",
+    "buyYearly": "Buy yearly"
   },
   "demo": {
     "visitorLabel": "Visitor demo",
@@ -890,5 +896,23 @@
       "retry": "Try again",
       "ownerFull": "The plan of whoever shared it has no room for another editor. Ask them for a link to use the board without editing it."
     }
+  },
+  "plan": {
+    "title": "Your plan",
+    "names": {
+      "free": "Free",
+      "family": "Family",
+      "clinic": "Institutional"
+    },
+    "boards": "{limit, plural, one {One board.} other {Up to {limit} boards.}}",
+    "boardsUnlimited": "Unlimited boards.",
+    "editors": "{limit, plural, one {Only you edit.} other {Up to {limit} people edit, counting you.}}",
+    "editorsUnlimited": "As many people as you want edit.",
+    "seePlans": "See plans",
+    "refresh": "I just paid: update my plan",
+    "refreshing": "Updating…",
+    "unchanged": "Your plan is still the same. If you just paid, it can take a few minutes; if it does not change, write to hola@madfam.io.",
+    "changed": "Done: your plan is now {plan}.",
+    "failed": "Your plan could not be checked. Check your connection and try again."
   }
 }

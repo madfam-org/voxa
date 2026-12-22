@@ -54,6 +54,11 @@ jobs:
         env:
           VOXA_DEMO_VERIFY_ATTEMPTS: '3'
 
+      # Prices are ruled and published in the billing catalogue; the landing, its
+      # fallback copy and the plan limits must say the same.
+      - name: Landing prices and plan limits match the billing catalogue
+        run: node scripts/launch/verify-prod-prices.mjs
+
       # Warns (does not fail) while the production API has no Redis bound:
       # co-edit events then reach only clients on the same pod.
       - name: Production Redis co-edit readiness

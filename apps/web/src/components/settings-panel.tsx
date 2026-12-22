@@ -34,6 +34,7 @@ import {
 } from '@/lib/editor-pin';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrivacySettingsSection } from '@/components/consent-choices';
+import { PlanSection } from '@/components/plan-section';
 import { SettingsSyncSection } from '@/components/settings-sync-section';
 import type { SettingsSyncControl } from '@/hooks/use-settings-sync';
 import { useAppDialog } from '@/components/app-dialog';
@@ -497,6 +498,7 @@ export function SettingsPanel({
       ) : null}
 
       {settingsSync ? <SettingsSyncSection control={settingsSync} /> : null}
+      {signedIn ? <PlanSection /> : null}
 
       <PrivacySettingsSection signedIn={signedIn} />
 

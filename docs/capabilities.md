@@ -14,7 +14,9 @@ and computers; the native mobile app is not in the app stores yet.
 **Partial**: works with a stated limit, or built but switched off. **Not yet**:
 not available; listed so nobody assumes it is.
 
-Plans and prices are on the landing page, [voxa.madfam.io](https://voxa.madfam.io).
+Plans and prices are on the landing page, [voxa.madfam.io](https://voxa.madfam.io),
+read from MADFAM's billing catalogue. A plan changes how many boards an account
+owns and how many people may edit them; everything else below is on every plan.
 Engineering gaps and their priority are in
 [AGENTS.md, "Pending work and known gaps"](../AGENTS.md#pending-work-and-known-gaps).
 
@@ -115,6 +117,14 @@ of clinical review until one has happened.
 | **Cambiar de cuenta** (choose another MADFAM account) and **Entrar como otra persona** (sign in again) on the sign-in page and in the app, in Spanish, English and French | Shipped | [#39](https://github.com/madfam-org/voxa/pull/39); `apps/web/src/lib/account-switch.test.ts`, `e2e/specs/session-account.spec.ts` |
 | Signing out also ends the MADFAM session, so the next person on a shared tablet is not signed back in as the previous one | Shipped | [#39](https://github.com/madfam-org/voxa/pull/39); `apps/web/src/lib/sign-out.test.ts` |
 | Signing out or switching clears the previous account's boards, pending changes and consent copy from the device (device settings such as the access method stay); a change queued under one account is never sent under another | Shipped | [#39](https://github.com/madfam-org/voxa/pull/39); `apps/web/src/lib/account-data.test.ts`, `apps/web/src/lib/pending-board-save.test.ts` |
+
+## Plans
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Settings shows the plan the account holds and what it allows, and picks up a plan bought a moment ago without signing in again | Shipped (web) | `apps/web/src/lib/auth-session.test.ts`, `apps/api/src/lib/entitlement.test.ts` |
+| Buying the Family plan online | Not yet: the checkout is not open; the button books a call | `apps/web/src/lib/plan-offers.test.ts` |
+| The institutional plan, by seats | Quoted after a call and invoiced | — |
 
 ## Team sync and co-editing
 

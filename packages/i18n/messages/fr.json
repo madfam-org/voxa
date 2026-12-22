@@ -84,7 +84,7 @@
     "demoCtaBody": "Explorez le vocabulaire de base avec symboles, clavier littératie, plannings visuels et modes d'accès (balayage et garde tactile) — sans inscription.",
     "openDemo": "Ouvrir la démo interactive →",
     "pricingTitle": "Tarifs simples et honnêtes",
-    "pricingSubtitle": "Toujours gratuit pour les parents individuels. Les plans institutionnels financent l'hébergement sécurisé et l'analytique.",
+    "pricingSubtitle": "Gratuit pour toujours pour une famille avec un tableau. Les forfaits payants font vivre le service.",
     "priceFree": "Gratuit",
     "pricePerMonth": "/mois",
     "priceFrom": "À partir de",
@@ -103,14 +103,13 @@
     "familyLabel": "FAMILLE ÉLARGIE",
     "family": "Famille",
     "familyBody": "Plus de tableaux pour différents lieux et routines.",
-    "familyLi1": "Plusieurs tableaux et profils",
     "everythingFree": "Tout le plan gratuit",
     "bookCall": "Planifier un appel",
     "instLabel": "ÉCOLES, CLINIQUES ET DISTRICTS",
     "institutional": "Institutionnel",
     "instBody": "Plan payant pour écoles, cliniques et districts qui ont besoin de tableaux illimités. Planifiez un appel pour préparer le déploiement.",
     "instLi1": "Tableaux illimités",
-    "instLi2": "Rapport d'usage par tableau",
+    "instLi2": "Votre équipe modifie et partage les mêmes tableaux, sans limite de personnes",
     "footerCtaTitle": "Commencez où vous êtes. Grandissez quand vous en avez besoin.",
     "footerCtaBody": "Essayez la démo en visiteur, créez un compte parent gratuit en minutes ou parlez-nous du déploiement dans votre organisation.",
     "tryDemoShort": "Essayer la démo",
@@ -144,7 +143,14 @@
         "title": "Identité Janua",
         "body": "Une connexion MADFAM pour Voxa et les outils partenaires — moins de mots de passe pour aidants et personnel."
       }
-    }
+    },
+    "boardsUpTo": "Jusqu’à {boards} tableaux",
+    "editorsUpTo": "{others, plural, one {Vous et une autre personne les modifiez} other {Vous et {others} autres personnes les modifiez}}",
+    "instLi3": "Facture mensuelle, selon vos places",
+    "parentsLi5": "Un tableau, partagé avec la personne qui l’utilise",
+    "parentsLi6": "Rapport d’usage : quels boutons servent, en nombre seulement",
+    "buyMonthly": "Souscrire au mois",
+    "buyYearly": "Souscrire à l’année"
   },
   "demo": {
     "visitorLabel": "Démo visiteur",
@@ -890,5 +896,23 @@
       "retry": "Réessayer",
       "ownerFull": "Le forfait de la personne qui l’a partagé n’a plus de place pour un autre éditeur. Demandez-lui un lien pour utiliser le tableau sans le modifier."
     }
+  },
+  "plan": {
+    "title": "Votre forfait",
+    "names": {
+      "free": "Gratuit",
+      "family": "Famille",
+      "clinic": "Institutionnel"
+    },
+    "boards": "{limit, plural, one {Un tableau.} other {Jusqu’à {limit} tableaux.}}",
+    "boardsUnlimited": "Tableaux illimités.",
+    "editors": "{limit, plural, one {Vous seul modifiez.} other {Jusqu’à {limit} personnes modifient, vous compris.}}",
+    "editorsUnlimited": "Autant de personnes que vous voulez modifient.",
+    "seePlans": "Voir les forfaits",
+    "refresh": "Je viens de payer : mettre à jour mon forfait",
+    "refreshing": "Mise à jour…",
+    "unchanged": "Votre forfait n’a pas changé. Si vous venez de payer, cela peut prendre quelques minutes ; sinon, écrivez à hola@madfam.io.",
+    "changed": "C’est fait : votre forfait est maintenant {plan}.",
+    "failed": "Votre forfait n’a pas pu être vérifié. Vérifiez votre connexion et réessayez."
   }
 }

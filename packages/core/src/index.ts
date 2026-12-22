@@ -287,6 +287,13 @@ export {
 } from './visual-schedule.js';
 export { mapTeamRoleFromClaims, VOXA_APP_ROLE_PREFIX } from './team-role.js';
 export {
+  isVoxaPlanName,
+  VOXA_PLAN_NAMES,
+  VOXA_PLANS,
+  type VoxaPlanLimits,
+  type VoxaPlanName,
+} from './plans.js';
+export {
   isSyncedSettingKey,
   isValidSyncedSettingValue,
   isValidSyncTimestamp,
