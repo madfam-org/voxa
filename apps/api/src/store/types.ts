@@ -5,13 +5,15 @@ export interface BoardActor {
   userId: string;
   role: TeamRole;
   orgId?: string;
+  /** Boards shared with this person (`membershipsOf`), readable besides their own. */
+  sharedBoardIds?: readonly string[];
 }
 
 export interface BoardStore {
   /**
    * Boards the actor may read (voxa#16): the shared demo board, the actor's own
-   * boards, and, for editors and admins with an `org_id`, their organization's
-   * boards. The PostgreSQL store filters in SQL.
+   * boards, the boards shared with them (`sharedBoardIds`), and, for editors and
+   * admins with an `org_id`, their organization's boards. The PostgreSQL store filters in SQL.
    */
   listBoardsForActor(actor: BoardActor): Promise<Board[]>;
   /** Number of boards owned by `userId` (plan limit check). */

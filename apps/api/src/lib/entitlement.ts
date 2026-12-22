@@ -106,3 +106,15 @@ export function maxBoardCount(entitlement: VoxaEntitlement): number {
   const count = Number(limit.split(':')[1]);
   return Number.isFinite(count) ? count : 1;
 }
+
+/**
+ * People who may edit the boards one account owns, that account included
+ * (`team:N`). The free plan has one: the owner. Checked where a board is shared
+ * (src/routes/board-sharing.ts); people who only use a shared board never count.
+ */
+export function maxTeamEditors(entitlement: VoxaEntitlement): number {
+  if (entitlement.features.includes('team:unlimited')) return Number.POSITIVE_INFINITY;
+  const limit = entitlement.features.find((f) => f.startsWith('team:'));
+  const count = Number(limit?.split(':')[1]);
+  return Number.isInteger(count) && count > 0 ? count : 1;
+}

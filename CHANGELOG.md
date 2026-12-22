@@ -5,6 +5,12 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ## [Unreleased]
 
+### Sharing a board
+
+- Whoever manages a board can share it by link, to use it or to use and edit it. The link works once, for seven days; Voxa sends nothing and asks for no email. The panel shows who has the board, by a word the person who shared wrote, and ends it at any time. A child or a relative opens it from their own account; someone it was shared with can leave it (`/v1/boards/:id/sharing|invites|members`, `/v1/board-invites`, migration `0010_board_sharing`).
+- The plans' `team:N` now limits something: people who may edit one account's boards, the owner included (free 1, Family 3, institutional unlimited). People who only use a shared board never count.
+- The audit trail and the usage report stay with whoever manages the board.
+
 ### Operations docs and tests
 
 - Availability and alerting docs say what is true ([#54](https://github.com/madfam-org/voxa/pull/54)). `replicas:` in `k8s/production` records the intended floor (web 2, API 2); the Argo CD app ignores `/spec/replicas`, so a replica change in git does not reach the cluster and the platform operator scales and verifies live (`docs/deploy/ENCLII.md`, `docs/ops/RUNBOOK.md`, `AGENTS.md` invariant 20). The runbook and deploy guide now say how an outage reaches on-call (critical platform alerts through Alertmanager and Courier), what covers Voxa today, the pending platform change that adds the production `voxa` namespace to the client availability alerting, including the critical `ClientDeploymentUnavailable` ([enclii#695](https://github.com/madfam-org/enclii/pull/695)), and that the status page is not an alert path.

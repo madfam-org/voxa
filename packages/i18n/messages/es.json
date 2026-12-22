@@ -304,7 +304,13 @@
     "exportObz": "Exportar OBZ",
     "editorHint": "Selecciona un botón, pulsa Mover y toca la celda de destino (o arrástralo con el ratón) para moverlo o intercambiarlo. Toca una celda + para añadir vocabulario. Las posiciones bloqueadas muestran 🔒.",
     "predictionConfidence": "Confianza {percent} %",
-    "symbolConfidence": "Pictograma · {percent} %"
+    "symbolConfidence": "Pictograma · {percent} %",
+    "share": "Compartir",
+    "leaveBoard": "Dejar este tablero",
+    "leaveBoardConfirm": "¿Dejar el tablero «{name}»? Desaparecerá de tu cuenta. Para volver a abrirlo necesitarás un enlace nuevo.",
+    "remoteSharedBoard": "Alguien compartió este tablero contigo para editarlo.",
+    "remoteSharedReadOnly": "Este tablero se compartió contigo para usarlo, no para editarlo.",
+    "sharedReadOnlyShort": "Este tablero se compartió contigo solo para usarlo"
   },
   "cviThemes": {
     "default": "Predeterminado",
@@ -390,7 +396,10 @@
     "postSelectionPause": "Pausa después de seleccionar ({ms} ms)",
     "gazeBridge": "Puente de eventos de mirada (voxa:gaze, para integradores)",
     "gazeHintBridge": "Para integradores: envía coordenadas de pantalla con window.__voxaInjectGaze(x, y) o un CustomEvent voxa:gaze; Voxa aplica la misma permanencia. Voxa no incluye controladores de seguimiento ocular.",
-    "firstRun": "Abrir la configuración inicial"
+    "firstRun": "Abrir la configuración inicial",
+    "sharedBoardTitle": "Tablero compartido",
+    "sharedBoardBody": "Otra persona compartió contigo el tablero que tienes abierto.",
+    "leaveBoard": "Dejar este tablero"
   },
   "voice": {
     "title": "Voz",
@@ -822,5 +831,65 @@
     "openExisting": "Abrir «{name}»",
     "limitReached": "Tu plan no permite otro tablero. Abre el que ya tienes.",
     "createFailed": "No se pudo crear el tablero: {detail}"
+  },
+  "sharing": {
+    "title": "Compartir tablero",
+    "description": "Crea un enlace y entrégalo a quien quieras. Voxa no envía correos ni te pide el correo de nadie.",
+    "roleLegend": "¿Qué podrá hacer?",
+    "roles": {
+      "communicator": "Usar el tablero",
+      "editor": "Usarlo y editarlo"
+    },
+    "roleHelp": {
+      "communicator": "Lo abre en su propia cuenta para comunicarse. No cuenta en tu plan.",
+      "editor": "También cambia botones, fotos y grabaciones. Cuenta como editor de tu plan."
+    },
+    "labelField": "¿Para quién es? (opcional)",
+    "labelHelp": "Una palabra para reconocerlo en tu lista, como «Abuela» o «Tablet del salón». No escribas diagnósticos ni datos de salud.",
+    "createLink": "Crear enlace",
+    "linkReady": "Enlace listo para entregar",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "linkOnce": "Sirve una sola vez y caduca el {date}. No volverá a mostrarse: cópialo ahora.",
+    "members": "Con quién lo compartes",
+    "membersEmpty": "Todavía con nadie.",
+    "waiting": "Enlaces sin usar",
+    "unnamed": "Sin nombre",
+    "expires": "Caduca el {date}.",
+    "remove": "Quitar",
+    "removeNamed": "Quitar a {name}",
+    "removeConfirm": "¿Quitar a {name}? Dejará de ver este tablero.",
+    "withdraw": "Retirar",
+    "withdrawNamed": "Retirar el enlace de {name}",
+    "editorsUsed": "{used} de {limit} editores de tu plan, contándote a ti.",
+    "editorLimit": "{limit, plural, one {Tu plan solo te incluye a ti como editor.} other {Tu plan incluye {limit} editores, contándote a ti, y ya están todos.}}",
+    "seePlans": "Ver planes",
+    "loadFailed": "No se pudo cargar la lista. Revisa tu conexión y vuelve a abrir este panel.",
+    "errors": {
+      "EDITOR_LIMIT": "Tu plan no permite otro editor.",
+      "TOO_MANY_INVITES": "Este tablero ya tiene demasiados enlaces sin usar. Retira alguno y vuelve a intentarlo.",
+      "TOO_MANY_MEMBERS": "Este tablero ya se comparte con el máximo de personas.",
+      "INVITE_NOT_FOUND": "Ese enlace ya no existe.",
+      "OTHER": "No se pudo guardar el cambio. Revisa tu conexión y vuelve a intentarlo."
+    },
+    "join": {
+      "title": "Tablero compartido",
+      "loading": "Abriendo el enlace…",
+      "offer": "Te compartieron el tablero «{name}»",
+      "can": {
+        "communicator": "Podrás usarlo para comunicarte desde tu cuenta, en cualquier dispositivo.",
+        "editor": "Podrás usarlo y editarlo: botones, fotos y grabaciones."
+      },
+      "open": "Abrir el tablero",
+      "signInBody": "Alguien compartió un tablero de comunicación contigo. Entra o crea tu cuenta gratuita para abrirlo.",
+      "signIn": "Entrar para abrirlo",
+      "signedInAs": "Entraste como {account}. ¿No es tu cuenta?",
+      "gone": "Este enlace ya no sirve",
+      "goneBody": "Cada enlace sirve una sola vez, durante siete días. Pide uno nuevo a quien te lo compartió.",
+      "goToBoards": "Ir a mis tableros",
+      "failed": "No se pudo abrir el enlace. Revisa tu conexión y vuelve a intentarlo.",
+      "retry": "Volver a intentar",
+      "ownerFull": "El plan de quien te lo compartió ya no tiene lugar para otro editor. Pídele un enlace para usar el tablero, sin editarlo."
+    }
   }
 }

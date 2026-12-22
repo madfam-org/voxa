@@ -10,6 +10,7 @@
 | Usage counts (board and button ids) | PostgreSQL, only with the person's `usage_analytics` consent | Until the board owner deletes them or the board is deleted | None |
 | Spoken text of activations | Not stored. Only for an organization with a data-processing agreement and a separate opt-in (none enabled today) | 90 days | None |
 | Text sent for word suggestions | Not stored. Computed by Voxa's local predictor; no third-party AI service | N/A | None |
+| Who a board is shared with (account id, permission, a word written by whoever shares) | PostgreSQL. A link's secret is stored only as a hash | Until sharing ends or the board is deleted; a link, seven days or until used | None |
 | Uploaded photos, recordings and videos | PostgreSQL | Until deleted with the board | None |
 | Service logs | Enclii / cluster | Platform retention policy | Infrastructure providers |
 

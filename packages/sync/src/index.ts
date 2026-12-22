@@ -63,6 +63,8 @@ async function throwApiError(res: Response, fallback: string): Promise<never> {
   throw new VoxaSyncError(err.error ?? `${fallback}: ${res.status}`, res.status, err);
 }
 
+export type BoardAccessLevel = 'manage' | 'edit' | 'read';
+
 export class VoxaClient {
   private ws: WebSocket | null = null;
 
@@ -81,10 +83,19 @@ export class VoxaClient {
   }
 
   async listBoards(): Promise<Board[]> {
+    return (await this.listBoardsWithAccess()).boards;
+  }
+
+  /**
+   * The boards this account reaches and what it may do with each: `manage`
+   * (owner or organization editor), `edit` or `read` (shared with it). An API
+   * that does not say answers no entry.
+   */
+  async listBoardsWithAccess(): Promise<{ boards: Board[]; access: Record<string, BoardAccessLevel> }> {
     const res = await fetch(this.url('/v1/boards'), { headers: teamHeaders(this.options) });
     if (!res.ok) throw new Error(`Failed to list boards: ${res.status}`);
-    const body = (await res.json()) as { boards: Board[] };
-    return body.boards;
+    const body = (await res.json()) as { boards: Board[]; access?: Record<string, BoardAccessLevel> };
+    return { boards: body.boards, access: body.access ?? {} };
   }
 
   /**

@@ -303,7 +303,13 @@
     "exportObz": "Exporter OBZ",
     "editorHint": "Sélectionnez un bouton, puis Déplacer et touchez la case de destination (ou faites-le glisser à la souris) pour le déplacer ou l’échanger. Touchez une case + pour ajouter du vocabulaire. Les emplacements verrouillés affichent 🔒.",
     "predictionConfidence": "Confiance {percent} %",
-    "symbolConfidence": "Pictogramme · {percent} %"
+    "symbolConfidence": "Pictogramme · {percent} %",
+    "share": "Partager",
+    "leaveBoard": "Quitter ce tableau",
+    "leaveBoardConfirm": "Quitter le tableau « {name} » ? Il disparaîtra de votre compte. Il vous faudra un nouveau lien pour le rouvrir.",
+    "remoteSharedBoard": "Quelqu’un a partagé ce tableau avec vous pour le modifier.",
+    "remoteSharedReadOnly": "Ce tableau a été partagé avec vous pour l’utiliser, pas pour le modifier.",
+    "sharedReadOnlyShort": "Ce tableau a été partagé avec vous seulement pour l’utiliser"
   },
   "cviThemes": {
     "default": "Par défaut",
@@ -389,7 +395,10 @@
     "postSelectionPause": "Pause après une sélection ({ms} ms)",
     "gazeBridge": "Pont d’événements de regard (voxa:gaze, pour intégrateurs)",
     "gazeHintBridge": "Pour les intégrateurs : envoyez des coordonnées d'écran avec window.__voxaInjectGaze(x, y) ou un CustomEvent voxa:gaze ; Voxa applique le même maintien. Aucun pilote d'oculomètre n'est fourni avec Voxa.",
-    "firstRun": "Ouvrir la configuration initiale"
+    "firstRun": "Ouvrir la configuration initiale",
+    "sharedBoardTitle": "Tableau partagé",
+    "sharedBoardBody": "Une autre personne a partagé avec vous le tableau ouvert.",
+    "leaveBoard": "Quitter ce tableau"
   },
   "voice": {
     "title": "Voix",
@@ -821,5 +830,65 @@
     "openExisting": "Ouvrir « {name} »",
     "limitReached": "Votre forfait ne permet pas d'autre tableau. Ouvrez celui que vous avez.",
     "createFailed": "Le tableau n'a pas pu être créé : {detail}"
+  },
+  "sharing": {
+    "title": "Partager le tableau",
+    "description": "Créez un lien et remettez-le à qui vous voulez. Voxa n’envoie aucun courriel et ne demande l’adresse de personne.",
+    "roleLegend": "Que pourra faire la personne ?",
+    "roles": {
+      "communicator": "Utiliser le tableau",
+      "editor": "L’utiliser et le modifier"
+    },
+    "roleHelp": {
+      "communicator": "Elle l’ouvre dans son propre compte pour communiquer. Ne compte pas dans votre forfait.",
+      "editor": "Elle modifie aussi les boutons, les photos et les enregistrements. Compte comme éditeur de votre forfait."
+    },
+    "labelField": "Pour qui est-ce ? (facultatif)",
+    "labelHelp": "Un mot pour la reconnaître dans votre liste, comme « Mamie » ou « Tablette de la classe ». N’écrivez ni diagnostic ni donnée de santé.",
+    "createLink": "Créer un lien",
+    "linkReady": "Lien prêt à remettre",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "linkOnce": "Il fonctionne une seule fois et expire le {date}. Il ne sera plus affiché : copiez-le maintenant.",
+    "members": "Personnes avec qui vous le partagez",
+    "membersEmpty": "Personne pour l’instant.",
+    "waiting": "Liens non utilisés",
+    "unnamed": "Sans nom",
+    "expires": "Expire le {date}.",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {name}",
+    "removeConfirm": "Retirer {name} ? Cette personne ne verra plus ce tableau.",
+    "withdraw": "Annuler",
+    "withdrawNamed": "Annuler le lien pour {name}",
+    "editorsUsed": "{used} des {limit} éditeurs de votre forfait, vous compris.",
+    "editorLimit": "{limit, plural, one {Votre forfait ne comprend que vous comme éditeur.} other {Votre forfait comprend {limit} éditeurs, vous compris, et ils sont tous pris.}}",
+    "seePlans": "Voir les forfaits",
+    "loadFailed": "La liste n’a pas pu être chargée. Vérifiez votre connexion et rouvrez ce panneau.",
+    "errors": {
+      "EDITOR_LIMIT": "Votre forfait ne permet pas un autre éditeur.",
+      "TOO_MANY_INVITES": "Ce tableau a déjà trop de liens non utilisés. Annulez-en un et réessayez.",
+      "TOO_MANY_MEMBERS": "Ce tableau est déjà partagé avec le nombre maximal de personnes.",
+      "INVITE_NOT_FOUND": "Ce lien n’existe plus.",
+      "OTHER": "La modification n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez."
+    },
+    "join": {
+      "title": "Tableau partagé",
+      "loading": "Ouverture du lien…",
+      "offer": "Le tableau « {name} » a été partagé avec vous",
+      "can": {
+        "communicator": "Vous pourrez l’utiliser pour communiquer depuis votre compte, sur n’importe quel appareil.",
+        "editor": "Vous pourrez l’utiliser et le modifier : boutons, photos et enregistrements."
+      },
+      "open": "Ouvrir le tableau",
+      "signInBody": "Quelqu’un a partagé un tableau de communication avec vous. Connectez-vous ou créez votre compte gratuit pour l’ouvrir.",
+      "signIn": "Se connecter pour l’ouvrir",
+      "signedInAs": "Vous êtes connecté en tant que {account}. Ce n’est pas votre compte ?",
+      "gone": "Ce lien ne fonctionne plus",
+      "goneBody": "Chaque lien fonctionne une seule fois, pendant sept jours. Demandez-en un nouveau à la personne qui l’a partagé.",
+      "goToBoards": "Aller à mes tableaux",
+      "failed": "Le lien n’a pas pu être ouvert. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "ownerFull": "Le forfait de la personne qui l’a partagé n’a plus de place pour un autre éditeur. Demandez-lui un lien pour utiliser le tableau sans le modifier."
+    }
   }
 }

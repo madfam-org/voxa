@@ -29,7 +29,7 @@ fixtures free of real names and health information.
 | `e2e`                           | Playwright smoke, accessibility (axe), browser workflow and staging specs.                                                          |
 | `scripts/`                      | `run-unit-tests.mjs` (test discovery), `guards/` (repository guards), `launch/` (deploy smokes), `mobile/` (EAS checks).             |
 | `fixtures/`                     | Synthetic OBF/OBZ files and soak fixtures (no real names or health data).                                                           |
-| `apps/api/drizzle/migrations`   | SQL migrations, `meta/_journal.json` and their snapshots (`0000`–`0009`).                                                           |
+| `apps/api/drizzle/migrations`   | SQL migrations, `meta/_journal.json` and their snapshots (`0000`–`0010`).                                                           |
 | `k8s/production`, `k8s/staging` | Kustomize manifests (digest-pinned images).                                                                                         |
 | `enclii.yaml`                   | Enclii network and status declarations.                                                                                             |
 | `docs/`                         | Architecture, data model, auth, deploy, ops, launch and legal docs.                                                                 |
@@ -132,7 +132,7 @@ pnpm build
 - Playwright: `pnpm test:e2e:smoke`, `pnpm test:e2e:a11y`,
   `pnpm test:e2e:offline`, `pnpm test:e2e:access`, `pnpm test:e2e:voices`,
   `pnpm test:e2e:first-run`, `pnpm test:e2e:session`, `pnpm test:e2e:live`,
-  `pnpm test:e2e:settings-sync`, `pnpm --filter @voxa/e2e test:import`,
+  `pnpm test:e2e:settings-sync`, `pnpm test:e2e:sharing`, `pnpm --filter @voxa/e2e test:import`,
   `pnpm test:e2e:staging`, `pnpm test:e2e:staging:signed-in` (the five
   signed-in specs, one worker; the daily smoke runs it). Authenticated specs skip themselves without
   `JANUA_TEST_EMAIL`/`JANUA_TEST_PASSWORD` (or `VOXA_TEST_ACCESS_TOKEN`).
@@ -389,6 +389,22 @@ pnpm build
     operator detail in
     [docs/deploy/ENCLII.md](./docs/deploy/ENCLII.md#replica-counts-git-records-intent-the-operator-scales-live).
 
+21. **Sharing a board is a link, a role and nothing else.** `board_members` and
+    `board_invites` (`apps/api/src/lib/board-sharing.ts`) let whoever manages a
+    board (owner, or editor/admin of its organization) share it as `editor` or
+    `communicator`. The link's secret works once, for seven days, is stored only
+    as a hash, lives in the URL fragment (`/join#…`) and travels in a request
+    body, never in a path or query string. Voxa sends nothing and stores no
+    name, email or account id where the API shows it: members are named by the
+    label the person who shared wrote. Editors count against `team:N` once per
+    person across the owner's boards, checked when a link is made and again
+    when it is used, under a per-owner advisory lock; people who only use a
+    board never count. Members never manage: every route asks
+    `resolveBoardAccess`, never `canEditBoard` directly. Ending sharing closes
+    the person's live connections (on every replica only with Redis). Tested by
+    one list of cases on both stores (`src/test-support/board-sharing-cases.ts`)
+    and `e2e/specs/board-sharing.spec.ts`.
+
 ## Guards
 
 Checks that keep fixed things fixed. "Unit job" is `pnpm test` in the CI
@@ -435,7 +451,7 @@ until a credentialed reviewer has done one (ruling R89).
    the mobile bundle export and `pnpm build`. `a11y`: the built standalone web
    server and API, the image-optimizer check, axe, and the browser specs
    (`offline`, `access`, `voices`, `import`, `first-run`, `session`, `live`,
-   `settings-sync`) and the strict auth public-origin smoke. A change to a
+   `sharing`, `settings-sync`) and the strict auth public-origin smoke. A change to a
    Dockerfile, the lockfile, a `package.json` or the build-identity helpers
    also runs `image-smoke.yml`.
 2. **Merge to `main`.** The deploy workflows whose path filters match

@@ -214,6 +214,14 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
           VOXA_E2E_API_URL: http://localhost:4000
+      - name: Sharing a board (single-use link, two sessions, axe on the panel and the join page)
+        # e2e/specs/board-sharing.spec.ts: the owner makes a link, another person
+        # opens it once and lands on the board; the link's secret is in no
+        # request URL; removing them ends their access. Same local API port.
+        run: pnpm test:e2e:sharing
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          VOXA_E2E_API_URL: http://localhost:4000
       - name: Settings sync between devices (opt-in; two contexts, consent off sends nothing, axe)
         # e2e/specs/settings-sync.spec.ts: with the settings_sync consent on, a
         # scan speed changed in one browser context appears in another after a

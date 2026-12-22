@@ -54,6 +54,8 @@ interface SettingsPanelProps {
   speechLocale: string;
   deviceVoices: DeviceVoices;
   /** Reopen the first-run setup (signed-in communicator screen only). */
+  /** Set when the board on screen was shared with this account by someone else. */
+  onLeaveBoard?: () => void;
   onOpenFirstRun?: () => void;
   /** Opt-in settings sync between the user's devices (communicator screen). */
   settingsSync?: SettingsSyncControl;
@@ -70,6 +72,7 @@ export function SettingsPanel({
   speechLocale,
   deviceVoices,
   onOpenFirstRun,
+  onLeaveBoard,
   settingsSync,
 }: SettingsPanelProps): React.ReactNode {
   const t = useTranslations('settings');
@@ -108,6 +111,15 @@ export function SettingsPanel({
         >
           {t('firstRun')}
         </button>
+      ) : null}
+
+      {onLeaveBoard ? (
+        <section aria-label={t('sharedBoardTitle')} style={{ marginBottom: 16 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.875rem', lineHeight: 1.5 }}>{t('sharedBoardBody')}</p>
+          <button type="button" onClick={onLeaveBoard} style={{ ...closeBtn, width: '100%' }}>
+            {t('leaveBoard')}
+          </button>
+        </section>
       ) : null}
 
       <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>

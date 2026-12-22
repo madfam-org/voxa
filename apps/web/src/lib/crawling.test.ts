@@ -63,7 +63,7 @@ describe('robots.txt', () => {
     for (const line of ['Allow: /$', 'Allow: /en$', 'Allow: /fr$', 'Allow: /demo', 'Allow: /en/demo', 'Allow: /legal/', 'Allow: /fr/legal/']) {
       assert.ok(body.includes(`${line}\n`), line);
     }
-    for (const line of ['Disallow: /app', 'Disallow: /auth', 'Disallow: /api', 'Disallow: /en/app', 'Disallow: /fr/auth']) {
+    for (const line of ['Disallow: /app', 'Disallow: /auth', 'Disallow: /join', 'Disallow: /api', 'Disallow: /en/app', 'Disallow: /fr/auth']) {
       assert.ok(body.includes(`${line}\n`), line);
     }
     assert.doesNotMatch(body, /^Disallow: \/$/m);

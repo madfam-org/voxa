@@ -303,7 +303,13 @@
     "exportObz": "Export OBZ",
     "editorHint": "Select a button, then Move and tap the destination cell (or drag it with a mouse) to move or swap it. Tap a + cell to add vocabulary. Locked slots show 🔒.",
     "predictionConfidence": "Confidence {percent}%",
-    "symbolConfidence": "Symbol · {percent}%"
+    "symbolConfidence": "Symbol · {percent}%",
+    "share": "Share",
+    "leaveBoard": "Leave this board",
+    "leaveBoardConfirm": "Leave the board “{name}”? It will disappear from your account. You will need a new link to open it again.",
+    "remoteSharedBoard": "Someone shared this board with you to edit.",
+    "remoteSharedReadOnly": "This board was shared with you to use, not to edit.",
+    "sharedReadOnlyShort": "This board was shared with you only to use"
   },
   "cviThemes": {
     "default": "Default",
@@ -389,7 +395,10 @@
     "postSelectionPause": "Pause after a selection ({ms} ms)",
     "gazeBridge": "Gaze event bridge (voxa:gaze, for integrators)",
     "gazeHintBridge": "For integrators: send screen coordinates with window.__voxaInjectGaze(x, y) or a voxa:gaze CustomEvent; Voxa applies the same dwell. No eye-tracker driver ships with Voxa.",
-    "firstRun": "Open the first-run setup"
+    "firstRun": "Open the first-run setup",
+    "sharedBoardTitle": "Shared board",
+    "sharedBoardBody": "Someone else shared the board you have open with you.",
+    "leaveBoard": "Leave this board"
   },
   "voice": {
     "title": "Voice",
@@ -821,5 +830,65 @@
     "openExisting": "Open “{name}”",
     "limitReached": "Your plan does not allow another board. Open the one you have.",
     "createFailed": "The board could not be created: {detail}"
+  },
+  "sharing": {
+    "title": "Share board",
+    "description": "Make a link and hand it to whoever you want. Voxa sends no email and never asks for anyone’s address.",
+    "roleLegend": "What will they be able to do?",
+    "roles": {
+      "communicator": "Use the board",
+      "editor": "Use and edit it"
+    },
+    "roleHelp": {
+      "communicator": "They open it in their own account to communicate. Does not count in your plan.",
+      "editor": "They also change buttons, photos and recordings. Counts as an editor in your plan."
+    },
+    "labelField": "Who is it for? (optional)",
+    "labelHelp": "A word to recognise them in your list, such as “Grandma” or “Classroom tablet”. Do not write diagnoses or health information.",
+    "createLink": "Create link",
+    "linkReady": "Link ready to hand over",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "linkOnce": "It works once and expires on {date}. It will not be shown again: copy it now.",
+    "members": "Who you share it with",
+    "membersEmpty": "Nobody yet.",
+    "waiting": "Unused links",
+    "unnamed": "No name",
+    "expires": "Expires on {date}.",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "removeConfirm": "Remove {name}? They will no longer see this board.",
+    "withdraw": "Withdraw",
+    "withdrawNamed": "Withdraw the link for {name}",
+    "editorsUsed": "{used} of your plan’s {limit} editors, counting you.",
+    "editorLimit": "{limit, plural, one {Your plan includes only you as an editor.} other {Your plan includes {limit} editors, counting you, and they are all taken.}}",
+    "seePlans": "See plans",
+    "loadFailed": "The list could not be loaded. Check your connection and open this panel again.",
+    "errors": {
+      "EDITOR_LIMIT": "Your plan does not allow another editor.",
+      "TOO_MANY_INVITES": "This board already has too many unused links. Withdraw one and try again.",
+      "TOO_MANY_MEMBERS": "This board is already shared with the maximum number of people.",
+      "INVITE_NOT_FOUND": "That link no longer exists.",
+      "OTHER": "The change could not be saved. Check your connection and try again."
+    },
+    "join": {
+      "title": "Shared board",
+      "loading": "Opening the link…",
+      "offer": "The board “{name}” was shared with you",
+      "can": {
+        "communicator": "You will be able to use it to communicate from your account, on any device.",
+        "editor": "You will be able to use it and edit it: buttons, photos and recordings."
+      },
+      "open": "Open the board",
+      "signInBody": "Someone shared a communication board with you. Sign in or create your free account to open it.",
+      "signIn": "Sign in to open it",
+      "signedInAs": "You are signed in as {account}. Not your account?",
+      "gone": "This link no longer works",
+      "goneBody": "Each link works once, for seven days. Ask whoever shared it for a new one.",
+      "goToBoards": "Go to my boards",
+      "failed": "The link could not be opened. Check your connection and try again.",
+      "retry": "Try again",
+      "ownerFull": "The plan of whoever shared it has no room for another editor. Ask them for a link to use the board without editing it."
+    }
   }
 }

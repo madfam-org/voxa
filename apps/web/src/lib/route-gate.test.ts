@@ -11,7 +11,7 @@ describe('sign-in gate', () => {
   });
 
   it('leaves public pages open', () => {
-    for (const pathname of ['/', '/demo', '/legal/privacy', '/auth/signin']) {
+    for (const pathname of ['/', '/demo', '/legal/privacy', '/auth/signin', '/join']) {
       assert.equal(gateDecision({ pathname, authConfigured: true, hasValidSession: false }), 'allow');
     }
   });

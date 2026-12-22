@@ -106,9 +106,11 @@ export function createFileBoardStore(initialState?: StoreState): BoardStore {
   }
 
   return {
-    async listBoardsForActor({ userId, role, orgId }) {
-      return Object.values(state.boards).filter((board) =>
-        canAccessBoard(board.id as string, board.ownerUserId, userId, role, board.orgId, orgId),
+    async listBoardsForActor({ userId, role, orgId, sharedBoardIds = [] }) {
+      return Object.values(state.boards).filter(
+        (board) =>
+          canAccessBoard(board.id as string, board.ownerUserId, userId, role, board.orgId, orgId) ||
+          sharedBoardIds.includes(board.id as string),
       );
     },
 
