@@ -82,6 +82,7 @@ import { RecordedMediaPanel } from '@/components/recorded-media-panel';
 import { WordFormsPanel } from '@/components/word-forms-panel';
 import { BoardAuditPanel } from '@/components/board-audit-panel';
 import { SharePanel } from '@/components/share-panel';
+import { usePanelsCoverBoard } from '@/components/side-panel';
 import { SyncStatusBanner } from '@/components/sync-status-banner';
 import { DraggableButtonShell, EditorGridCell } from '@/components/editor-grid-cell';
 import { VisualScheduleView } from '@/components/visual-schedule-view';
@@ -379,7 +380,9 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     [formatSuggestion, settings.whisperMode, speechLocale],
   );
 
-  const switchScanEnabled = settings.accessMode === 'switch' && !isEditor;
+  // Scanning a board that Settings hides would choose buttons nobody can see.
+  const boardHidden = usePanelsCoverBoard() && settingsOpen;
+  const switchScanEnabled = settings.accessMode === 'switch' && !isEditor && !boardHidden;
   const eyeDwellEnabled = settings.accessMode === 'eye-tracking' && !isEditor;
   const scanPaused = settings.pauseScanWhileSpeaking && speechActive;
 

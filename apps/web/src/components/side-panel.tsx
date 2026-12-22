@@ -12,6 +12,15 @@ function onPhoneChange(changed: () => void): () => void {
   return () => query.removeEventListener('change', changed);
 }
 
+/** True where an open `SidePanel` covers the board instead of standing beside it. */
+export function usePanelsCoverBoard(): boolean {
+  return useSyncExternalStore(
+    onPhoneChange,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
+}
+
 interface SidePanelProps {
   label: string;
   /** Beside the board. On a phone the panel takes the whole screen. */
@@ -29,11 +38,7 @@ interface SidePanelProps {
  */
 export function SidePanel({ label, width, onClose, children, ...data }: SidePanelProps): React.ReactNode {
   const ref = useRef<HTMLDialogElement>(null);
-  const phone = useSyncExternalStore(
-    onPhoneChange,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
+  const phone = usePanelsCoverBoard();
 
   useLayoutEffect(() => {
     const panel = ref.current;

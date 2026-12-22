@@ -9,6 +9,8 @@
  * - The scan stays paused while the utterance could still be playing.
  * - It moves again on its own once the bound for that utterance passes
  *   (2 s for a one-word message), not never.
+ * - On a phone, where Settings covers the board, the scan stops and the switch
+ *   chooses nothing until Settings closes.
  * - A recorded clip that never plays (a stubbed `Audio` whose position never
  *   moves and that fires no event) holds the pause only until the stall
  *   bound; then the button's text is spoken instead and scanning resumes.
@@ -185,6 +187,34 @@ test('switch scanning resumes after speech when the engine never fires end or er
   const resumed = (await moves(page)).find((m) => m.at > utterance!.at + SCAN_INTERVAL_MS)!;
   expect(resumed.at - utterance!.at).toBeGreaterThanOrEqual(SPEECH_PAUSE_MIN_MS);
   expect(await page.evaluate(() => window.speechSynthesis.speaking), 'the stub engine is still stuck').toBe(true);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the switch chooses nothing while Settings covers the board', async ({ page, context, baseURL }) => {
+    // /app is gated on a valid session (the CI server has sign-in configured).
+    await seedTestSession(context, baseURL!, { role: 'communicator' });
+    await stubStuckSpeech(page);
+    await page.goto('/app');
+    await expect.poll(async () => (await moves(page)).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
+
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: 'Accessibility', exact: true });
+    await expect(settings).toBeVisible();
+    await expect(page.locator('[data-voxa-scan="item"]')).toHaveCount(0);
+    const before = (await moves(page)).length;
+    // Off the panel's own buttons, which Space would press.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(SCAN_INTERVAL_MS * 4);
+    expect(await spoken(page), 'nothing was chosen on the hidden board').toEqual([]);
+    expect(await moves(page), 'the scan held still').toHaveLength(before);
+
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+    await expect.poll(async () => (await moves(page)).length, { timeout: 10_000 }).toBeGreaterThan(before);
+  });
 });
 
 test.describe('recorded speech', () => {
