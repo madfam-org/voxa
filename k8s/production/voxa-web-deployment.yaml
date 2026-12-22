@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubectl.kubernetes.io/restartedAt: "2026-11-30T19:46:49Z"
+        kubectl.kubernetes.io/restartedAt: "2026-12-22T09:05:43Z"
         reloader.stakater.com/match: "true"
         secret.reloader.stakater.com/reload: "voxa-secrets,voxa-web-session"
       labels:
@@ -58,7 +58,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/madfam-org/voxa/voxa-web@sha256:356412cc610db84916713bb90470e2902723f66121f5cd5c0fc2f21317ca9b81
+          image: ghcr.io/madfam-org/voxa/voxa-web@sha256:0ec3d8445b16820b558cd5621787e44109127e9e0e5f5ceeeea3b5881d00bf54
           ports:
             - name: http
               containerPort: 3000

@@ -24,6 +24,6 @@ images:
 - digest: sha256:0cc435d22ca11faab6044a1ef557ded9277cd4cbe1ccc78d9b4c1e2127dae42d
   name: voxa-api
   newName: ghcr.io/madfam-org/voxa/voxa-api
-- digest: sha256:356412cc610db84916713bb90470e2902723f66121f5cd5c0fc2f21317ca9b81
+- digest: sha256:0ec3d8445b16820b558cd5621787e44109127e9e0e5f5ceeeea3b5881d00bf54
   name: voxa-web
   newName: ghcr.io/madfam-org/voxa/voxa-web
