@@ -155,6 +155,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     forgetBoard,
     setBoard,
     syncStatus,
+    accessNotice,
     error,
     warnings,
     pendingSave,
@@ -543,11 +544,17 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
         catalog: boardCatalog,
         userId: sessionUserId,
         done: isFirstRunDone(sessionUserId),
+        noticeShowing: accessNotice !== null,
       })
     ) {
       setFirstRunOpen(true);
     }
-  }, [boardCatalog, catalogStatus, isAuthenticated, remoteEditor, sessionUserId]);
+  }, [accessNotice, boardCatalog, catalogStatus, isAuthenticated, remoteEditor, sessionUserId]);
+
+  // The list can load, and offer the setup, before the API refuses the board.
+  useEffect(() => {
+    if (accessNotice) setFirstRunOpen(false);
+  }, [accessNotice]);
 
   const handleFirstRunCreate = useCallback(
     async (templateId: StarterTemplateId, contentLocale: string, name: string): Promise<FirstRunCreateResult> => {
