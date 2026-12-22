@@ -91,15 +91,20 @@ export async function sessionTokenFromSignIn(
  * the refresh token. Returns null when the session cannot continue (no
  * refresh token, refresh refused, new token does not verify), which makes
  * Auth.js clear the session cookie: a clean sign-out.
+ *
+ * `force` rotates early, so a plan bought a moment ago (the `voxa_tier` claim of
+ * the next token) reaches the person without signing in again. An early refresh
+ * that fails changes nothing.
  */
 export async function refreshSessionTokenIfNeeded(
   token: VoxaSessionToken,
-  deps: { refresh: RefreshTokens; verify: VerifyAccessToken; nowSeconds?: number },
+  deps: { refresh: RefreshTokens; verify: VerifyAccessToken; nowSeconds?: number; force?: boolean },
 ): Promise<VoxaSessionToken | null> {
   const now = deps.nowSeconds ?? Math.floor(Date.now() / 1000);
   if (!token.accessToken || !token.userId || typeof token.expiresAt !== 'number') return null;
-  if (token.expiresAt - REFRESH_MARGIN_SECONDS > now) return token;
-  if (!token.refreshToken) return null;
+  const due = token.expiresAt - REFRESH_MARGIN_SECONDS <= now;
+  if (!due && !deps.force) return token;
+  if (!token.refreshToken) return due ? null : token;
 
   let refreshed: RefreshedTokens;
   let claims: JWTPayload;
@@ -107,7 +112,8 @@ export async function refreshSessionTokenIfNeeded(
     refreshed = await deps.refresh(token.refreshToken);
     claims = await deps.verify(refreshed.accessToken);
   } catch {
-    return null;
+    // Asked for early: the session that was still good stays good.
+    return due ? null : token;
   }
   // A refresh must never switch the person the session belongs to.
   if (claims.sub !== token.userId) return null;

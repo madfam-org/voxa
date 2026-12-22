@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { BoardButton } from '@voxa/core';
+import { SidePanel } from '@/components/side-panel';
 import { buttonLabel } from '@/lib/board-utils';
 import { neutral, status, surface } from '@/lib/tokens';
 import { apiFetch } from '@/lib/api-client';
@@ -71,18 +72,7 @@ export function UsageReportPanel({
   const rows = [...(summary?.byButton ?? [])].sort((a, b) => b.count - a.count);
 
   return (
-    <aside
-      role="dialog"
-      aria-label={t('title')}
-      style={{
-        width: 320,
-        background: surface.section,
-        color: neutral.textSubtle,
-        borderLeft: `1px solid ${neutral.borderSubtle}`,
-        padding: 16,
-        overflowY: 'auto',
-      }}
-    >
+    <SidePanel label={t('title')} width={353} onClose={onClose}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('title')}</h2>
         <button type="button" onClick={onClose} style={closeBtn}>
@@ -140,7 +130,7 @@ export function UsageReportPanel({
           )}
         </>
       ) : null}
-    </aside>
+    </SidePanel>
   );
 }
 

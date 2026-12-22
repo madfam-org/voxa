@@ -64,6 +64,9 @@ const ES: ContinuationTable = {
 
 const TABLES: Record<PredictionLanguage, ContinuationTable> = { en: EN, es: ES };
 
+/** The Spanish table as it ships, for the clinical review packet (`@voxa/clinical-review`). */
+export const SPANISH_CONTINUATIONS: Readonly<Pick<ContinuationTable, 'continuations' | 'endings'>> = ES;
+
 /**
  * The continuation table for a board locale. English and Spanish have tables;
  * a missing locale keeps the historical English behaviour, and any other

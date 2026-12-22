@@ -8,6 +8,9 @@ on:
       - "apps/api/**"
       - "packages/**"
       - "apps/api/Dockerfile"
+      # A fixed dependency changes only these, and is not fixed until it runs.
+      - "pnpm-lock.yaml"
+      - "package.json"
       - "!k8s/production/kustomization.yaml"
 
 # One group per workflow: GitHub keeps only the newest pending run per group,

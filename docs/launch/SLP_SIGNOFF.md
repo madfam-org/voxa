@@ -29,6 +29,22 @@ and AAC practice. Each carries a "pending clinical review" marker where it lives
 | Spanish word-suggestion table | `packages/ai/src/` |
 | Spanish interface strings | `packages/i18n/messages/es.json` (`_review` note) |
 
+## The packet for the reviewer
+
+```bash
+pnpm turbo build --filter=@voxa/clinical-review^...
+pnpm --filter @voxa/clinical-review packet <folder>
+```
+
+It writes a page to print or fill in (`voxa-revision-clinica.html`) and the same
+items as a spreadsheet (`.csv`), read from the code of the commit it names: every
+core word with its place, picture and speech, what each tapped message becomes,
+every suggestion and every Spanish symbol keyword, with room for a decision and a
+note on each, and the record to sign. The interface strings and the behaviour in
+the checklist below are reviewed in the app itself.
+
+Inviting a reviewer, and publishing their name, are the owner's decisions.
+
 ## Checklist for the review (unchecked until it happens)
 
 ### Communicator

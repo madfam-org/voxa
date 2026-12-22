@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { ConsentBanner } from '@/components/consent-banner';
 import { ServiceWorkerRegistration } from '@/components/service-worker-registration';
 import { routing } from '@/i18n/routing';
-import { surface } from '@/lib/tokens';
+import { surface, textFont } from '@/lib/tokens';
 
 // Pages render per request: the Content-Security-Policy carries a fresh nonce
 // (src/middleware.ts) that Next.js stamps on its scripts, which a prerendered
@@ -58,7 +58,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body style={{ margin: 0, minHeight: '100dvh' }}>
+      <body style={{ margin: 0, minHeight: '100dvh', fontFamily: textFont }}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ServiceWorkerRegistration />
           {children}

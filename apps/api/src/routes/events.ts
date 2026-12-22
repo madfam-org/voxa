@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { DEMO_BOARD_ID } from '@voxa/core';
-import { canAccessBoard, canEditBoard } from '../lib/board-access.js';
+import { resolveBoardAccess } from '../lib/board-sharing.js';
 import { deleteActivations, getActivationSummary, recordActivation } from '../lib/activations.js';
 import { hasConsent, orgHasUtteranceTextDpa } from '../lib/consents.js';
 import { getStore } from '../store/index.js';
@@ -31,7 +31,7 @@ eventRoutes.post('/activations', async (c) => {
   const { userId, role, orgId } = c.get('team');
   const board = await getStore().getBoard(body.boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canAccessBoard(body.boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) === 'none') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
@@ -77,8 +77,9 @@ eventRoutes.delete('/activations', async (c) => {
   return c.json({ ok: true, deleted });
 });
 
-// Usage reports aggregate everyone's activity on a board: only people who may
-// edit the board (its owner, or editors of its organization) see them.
+// Usage reports aggregate everyone's activity on a board: only people who
+// manage the board (its owner, or editors of its organization) see them, not
+// the people it was shared with.
 eventRoutes.get('/activations/summary', async (c) => {
   const boardId = c.req.query('boardId');
   const days = Math.min(90, Math.max(1, Number(c.req.query('days') ?? '7') || 7));
@@ -90,7 +91,7 @@ eventRoutes.get('/activations/summary', async (c) => {
   const { userId, role, orgId } = c.get('team');
   const board = await getStore().getBoard(boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canEditBoard(boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) !== 'manage') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 

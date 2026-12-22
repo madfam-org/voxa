@@ -224,6 +224,14 @@ export async function setConsents(
   return listConsents(databaseUrl, userId);
 }
 
+/** File driver: forgets the person's decisions and their trail. */
+export function deleteConsents(userId: string): void {
+  const state = loadFileState();
+  delete state.consents[userId];
+  state.events = state.events.filter((event) => event.userId !== userId);
+  writeFileAtomic(consentStorePath(), JSON.stringify(state, null, 2));
+}
+
 /** Test helper: the file driver's audit trail. */
 export function fileConsentEventsForTests(): FileConsentState['events'] {
   return loadFileState().events;

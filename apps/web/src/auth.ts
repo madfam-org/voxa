@@ -95,7 +95,7 @@ export function buildAuthConfig(env: Record<string, string | undefined> = proces
         }
       },
 
-      async jwt({ token, account, profile }) {
+      async jwt({ token, account, profile, trigger }) {
         if (account) {
           const built = await sessionTokenFromSignIn(
             account,
@@ -109,6 +109,9 @@ export function buildAuthConfig(env: Record<string, string | undefined> = proces
         const next = await refreshSessionTokenIfNeeded(token as VoxaSessionToken, {
           refresh: (refreshToken) => refreshJanuaTokens(refreshToken, client),
           verify,
+          // `POST /api/auth/session` (lib/plan.ts): the page asks for a new
+          // token after a purchase. Nothing the page sends is read.
+          force: trigger === 'update',
         });
         return next ? (next as typeof token) : null;
       },

@@ -12,12 +12,14 @@
  * on `free`, exactly as before.
  */
 
+import { isVoxaPlanName, VOXA_PLAN_NAMES, VOXA_PLANS, type VoxaPlanName } from '@voxa/core';
+
 /** The access-token claim that carries the Voxa tier. */
 export const VOXA_TIER_CLAIM = 'voxa_tier';
 
 /** Audience-named tiers (ADR-006 Decision 4), in ascending order. */
-export const VOXA_TIERS = ['free', 'family', 'clinic'] as const;
-export type VoxaTier = (typeof VOXA_TIERS)[number];
+export const VOXA_TIERS = VOXA_PLAN_NAMES;
+export type VoxaTier = VoxaPlanName;
 
 export interface VoxaEntitlement {
   tier: VoxaTier;
@@ -25,18 +27,31 @@ export interface VoxaEntitlement {
   source: 'janua';
 }
 
+/** Features every plan has; a plan differs only in the limits of `VOXA_PLANS`. */
+const EVERY_PLAN = ['sync', 'obf', 'ai:basic'] as const;
+
 /**
- * Tier → features: the single mapping table, matching the `voxa` tiers in the
- * billing catalog (free: 1 board, basic AI; family: 10 boards, 3 team editors,
- * basic AI; clinic: unlimited boards and team roles, full AI, usage reports).
- * `boards:N` is read by `maxBoardCount`; a `<prefix>:unlimited` entry satisfies
- * every `<prefix>:*` check in `hasFeature`.
+ * Tier → features, built from the shared plan table (`@voxa/core` plans.ts):
+ * `boards:N` is read by `maxBoardCount` and `team:N` by `maxTeamEditors`. A
+ * `<prefix>:unlimited` entry satisfies every `<prefix>:*` check in `hasFeature`.
+ *
+ * Nothing is listed that a plan does not really change: `ai:full` returns when
+ * model suggestions are on, and usage reports are the same on every plan.
  */
 export const TIER_FEATURES: Readonly<Record<VoxaTier, readonly string[]>> = {
-  free: ['boards:1', 'sync', 'obf', 'ai:basic'],
-  family: ['boards:10', 'sync', 'obf', 'ai:basic', 'team:3'],
-  clinic: ['boards:unlimited', 'sync', 'obf', 'ai:full', 'team:unlimited', 'reports'],
+  free: featuresOf('free'),
+  family: featuresOf('family'),
+  clinic: featuresOf('clinic'),
 };
+
+function featuresOf(tier: VoxaTier): readonly string[] {
+  const { boards, editors } = VOXA_PLANS[tier];
+  return [
+    `boards:${boards ?? 'unlimited'}`,
+    ...EVERY_PLAN,
+    ...(editors === 1 ? [] : [`team:${editors ?? 'unlimited'}`]),
+  ];
+}
 
 export type TierFallbackReason = 'absent' | 'malformed' | 'unknown' | 'plan-id';
 
@@ -44,10 +59,6 @@ export interface TierResolution {
   tier: VoxaTier;
   /** Set when the claim could not be used and the tier fell back to `free`. */
   fallback?: TierFallbackReason;
-}
-
-function isVoxaTier(value: string): value is VoxaTier {
-  return (VOXA_TIERS as readonly string[]).includes(value);
 }
 
 /**
@@ -58,7 +69,7 @@ function isVoxaTier(value: string): value is VoxaTier {
 export function resolveTierClaim(claim: unknown): TierResolution {
   if (claim === undefined || claim === null) return { tier: 'free', fallback: 'absent' };
   if (typeof claim !== 'string') return { tier: 'free', fallback: 'malformed' };
-  if (isVoxaTier(claim)) return { tier: claim };
+  if (isVoxaPlanName(claim)) return { tier: claim };
   // `voxa__family`, `voxa_family`, `plan=voxa_clinic`…: a plan id was written
   // where the tier name belongs. Still free, but say so.
   if (/voxa_/i.test(claim)) return { tier: 'free', fallback: 'plan-id' };
@@ -105,4 +116,16 @@ export function maxBoardCount(entitlement: VoxaEntitlement): number {
   if (!limit) return 1;
   const count = Number(limit.split(':')[1]);
   return Number.isFinite(count) ? count : 1;
+}
+
+/**
+ * People who may edit the boards one account owns, that account included
+ * (`team:N`). The free plan has one: the owner. Checked where a board is shared
+ * (src/routes/board-sharing.ts); people who only use a shared board never count.
+ */
+export function maxTeamEditors(entitlement: VoxaEntitlement): number {
+  if (entitlement.features.includes('team:unlimited')) return Number.POSITIVE_INFINITY;
+  const limit = entitlement.features.find((f) => f.startsWith('team:'));
+  const count = Number(limit?.split(':')[1]);
+  return Number.isInteger(count) && count > 0 ? count : 1;
 }

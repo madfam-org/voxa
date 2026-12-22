@@ -107,6 +107,9 @@ export function SiteFooter(): React.ReactNode {
         <Link href="/legal/terms" style={{ color: brand.link }}>
           {t('terms')}
         </Link>
+        <Link href="/legal/organizations" style={{ color: brand.link }}>
+          {t('organizations')}
+        </Link>
         <Link href="/legal/accessibility" style={{ color: brand.link }}>
           {t('accessibility')}
         </Link>

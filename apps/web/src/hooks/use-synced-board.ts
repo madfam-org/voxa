@@ -14,7 +14,13 @@ import {
   type SyncEvent,
   type TeamRole,
 } from '@voxa/core';
-import { createVoxaClient, isVersionConflictError, type BoardImportFormat } from '@voxa/sync';
+import {
+  createVoxaClient,
+  isBoardAccessEnded,
+  isVersionConflictError,
+  VoxaSyncError,
+  type BoardImportFormat,
+} from '@voxa/sync';
 import { API_PROXY_BASE, API_WS_BASE } from '@/lib/api-client';
 import {
   lastKnownAccountOwner,
@@ -22,7 +28,7 @@ import {
   reloadClientSession,
   type ClientSession,
 } from '@/lib/client-session';
-import { initialBoardId } from '@/lib/editor-access';
+import { initialBoardId, type BoardAccess } from '@/lib/editor-access';
 import { exportBoardObfJson } from '@/lib/local-obf-export';
 import { BOARD_CACHE_KEY, SELECTED_BOARD_KEY } from '@/lib/communicator-settings';
 import { registerBackgroundSync } from '@/lib/offline-idb';
@@ -38,6 +44,7 @@ export interface BoardSummary {
   id: string;
   name: string;
   ownerUserId?: string;
+  access?: BoardAccess;
 }
 
 /** Whether the board list came from the API ('ready'), is loading, failed, or there is no session ('idle'). */
@@ -50,6 +57,11 @@ function boardCacheKey(boardId: string): string {
 function cacheBoard(boardId: string, board: Board): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(boardCacheKey(boardId), JSON.stringify(board));
+}
+
+function forgetCachedBoard(boardId: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(boardCacheKey(boardId));
 }
 
 function loadCachedBoard(boardId: string): Board | null {
@@ -114,7 +126,16 @@ export function useSyncedBoard(role: TeamRole) {
     forceMotorPlanning: motorPlanOverrideRef.current && roleRef.current === 'admin',
   });
 
+  /** Why the board asked for is not on screen; said until another board is opened. */
+  const [accessNotice, setAccessNotice] = useState<'accessEnded' | 'boardNotShared' | null>(null);
+  const boardIdRef = useRef(boardId);
+  boardIdRef.current = boardId;
+  const previousBoardIdRef = useRef<string>(DEMO_BOARD_ID);
+
   const setBoardId = useCallback((nextId: string) => {
+    previousBoardIdRef.current = boardIdRef.current;
+    boardIdRef.current = nextId;
+    setAccessNotice(null);
     setBoardIdState(nextId);
     if (typeof window !== 'undefined') {
       localStorage.setItem(SELECTED_BOARD_KEY, nextId);
@@ -189,22 +210,76 @@ export function useSyncedBoard(role: TeamRole) {
     setCatalogStatus('loading');
     (async () => {
       try {
-        const boards = await client.listBoards();
+        const { boards, access } = await client.listBoardsWithAccess();
         if (cancelled) return;
         setBoardCatalog(
-          boards.map((item) => ({ id: item.id as string, name: item.name, ownerUserId: item.ownerUserId })),
+          boards.map((item) => ({
+            id: item.id as string,
+            name: item.name,
+            ownerUserId: item.ownerUserId,
+            access: access[item.id as string],
+          })),
         );
         setCatalogStatus('ready');
       } catch {
-        if (cancelled) return;
-        setBoardCatalog([]);
-        setCatalogStatus('error');
+        // A list read before stays: it says what may be done with the open board.
+        if (!cancelled) setCatalogStatus('error');
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [signedIn, client, catalogNonce]);
+
+  /** Leaves the open board for good: nothing of it stays on this device. */
+  const forgetBoard = useCallback(async () => {
+    forgetCachedBoard(boardId);
+    setPendingSave(false);
+    setSyncError(null);
+    setBoardCatalog((prev) => prev.filter((item) => item.id !== boardId));
+    setBoardId(DEMO_BOARD_ID);
+    setBoardState(createDemoBoard());
+    await clearPendingBoardSave(boardId);
+  }, [boardId, setBoardId]);
+
+  /**
+   * After the API refused the open board. A board shared with this account that
+   * no longer is: forget it. One never opened here, which a button of a shared
+   * board leads to: go back to the board the person was using. Either way, say
+   * so; answers false when the refusal is neither.
+   */
+  const settleRefusal = useCallback(
+    async (err: unknown): Promise<boolean> => {
+      // Two requests for the same board can be refused at once: settle it once.
+      if (boardIdRef.current !== boardId) return true;
+      const copy = loadCachedBoard(boardId);
+      if (boardId === DEMO_BOARD_ID || !isBoardAccessEnded(err, copy)) return false;
+      if (copy) {
+        const forgotten = forgetBoard();
+        setAccessNotice('accessEnded');
+        await forgotten;
+      } else {
+        setBoardId(previousBoardIdRef.current);
+        setAccessNotice('boardNotShared');
+      }
+      return true;
+    },
+    [boardId, forgetBoard, setBoardId],
+  );
+
+  /** A save refused with 403/404 may mean the board itself is gone from this account: ask. */
+  const lostBoardAfter = useCallback(
+    async (saveError: unknown): Promise<boolean> => {
+      if (!(saveError instanceof VoxaSyncError) || ![403, 404].includes(saveError.status)) return false;
+      try {
+        await client.getBoard(boardId);
+        return false;
+      } catch (err) {
+        return settleRefusal(err);
+      }
+    },
+    [boardId, client, settleRefusal],
+  );
 
   /**
    * A queued save made under another account is deleted unsent; say so. The
@@ -313,13 +388,22 @@ export function useSyncedBoard(role: TeamRole) {
       }
       const kind = classifySaveFailure(err);
       if (kind !== 'retry') {
-        await dropRejectedSave(kind, err);
+        if (!(await lostBoardAfter(err))) await dropRejectedSave(kind, err);
         return;
       }
       setPendingSave(true);
       setSyncError((err as Error).message);
     }
-  }, [applyVersionConflict, boardId, client, dropRejectedSave, flushOwner, reportDroppedSave, setBoard]);
+  }, [
+    applyVersionConflict,
+    boardId,
+    client,
+    dropRejectedSave,
+    flushOwner,
+    lostBoardAfter,
+    reportDroppedSave,
+    setBoard,
+  ]);
 
   const reload = useCallback(async () => {
     try {
@@ -327,19 +411,31 @@ export function useSyncedBoard(role: TeamRole) {
       setBoard(loaded);
       setError(null);
       await flushPendingSave();
-    } catch {
+    } catch (err) {
+      if (await settleRefusal(err)) return;
       const cached = loadCachedBoard(boardId);
       setBoard(cached ?? createDemoBoard());
       setSyncStatus('offline');
       setError(cached ? tRef.current('offlineCached') : tRef.current('apiUnreachable'));
       await refreshPendingFlag();
     }
-  }, [boardId, client, flushPendingSave, refreshPendingFlag, setBoard]);
+  }, [boardId, client, flushPendingSave, refreshPendingFlag, setBoard, settleRefusal]);
 
   useEffect(() => {
     if (!sessionReady) return;
     let cancelled = false;
     let disconnect: (() => void) | undefined;
+
+    /** Someone else changed the board, or the API closed this connection to it. */
+    const refresh = async () => {
+      try {
+        const fresh = await client.getBoard(boardId);
+        if (!cancelled) setBoard(fresh);
+      } catch (err) {
+        // Kept as it is on this device, unless it is no longer shared with this account.
+        if (!cancelled) await settleRefusal(err);
+      }
+    };
 
     (async () => {
       setSyncStatus('connecting');
@@ -349,8 +445,8 @@ export function useSyncedBoard(role: TeamRole) {
         setBoard(loaded);
         setError(null);
         await flushPendingSave();
-      } catch {
-        if (cancelled) return;
+      } catch (err) {
+        if (cancelled || (await settleRefusal(err))) return;
         const cached = loadCachedBoard(boardId);
         setBoard(cached ?? createDemoBoard());
         setSyncStatus('offline');
@@ -364,12 +460,7 @@ export function useSyncedBoard(role: TeamRole) {
         async (event: SyncEvent) => {
           if (cancelled || event.actorUserId === sessionUserId) return;
           if (event.type === 'board.updated' || event.type === 'board.created') {
-            try {
-              const fresh = await client.getBoard(boardId);
-              setBoard(fresh);
-            } catch {
-              /* keep cached board */
-            }
+            await refresh();
           }
         },
         (status) => {
@@ -381,6 +472,7 @@ export function useSyncedBoard(role: TeamRole) {
           setSyncStatus(live ? 'live' : 'offline');
           if (live) void flushPendingSave();
         },
+        () => void refresh(),
       );
     })();
 
@@ -388,7 +480,7 @@ export function useSyncedBoard(role: TeamRole) {
       cancelled = true;
       disconnect?.();
     };
-  }, [boardId, client, flushPendingSave, refreshPendingFlag, sessionReady, setBoard]);
+  }, [boardId, client, flushPendingSave, refreshPendingFlag, sessionReady, setBoard, settleRefusal]);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
@@ -453,6 +545,7 @@ export function useSyncedBoard(role: TeamRole) {
       }
       const kind = classifySaveFailure(err);
       if (kind !== 'retry') {
+        if (await lostBoardAfter(err)) throw new Error(tRef.current('accessEnded'));
         throw new Error(await dropRejectedSave(kind, err));
       }
       if (!queueOwner) throw err;
@@ -461,7 +554,7 @@ export function useSyncedBoard(role: TeamRole) {
       void registerBackgroundSync();
       throw new Error(tRef.current('saveQueued'));
     }
-  }, [applyVersionConflict, boardId, client, dropRejectedSave, queueOwner, setBoard]);
+  }, [applyVersionConflict, boardId, client, dropRejectedSave, lostBoardAfter, queueOwner, setBoard]);
 
   /**
    * Import a board file as NEW boards (the server never writes into the board
@@ -470,7 +563,11 @@ export function useSyncedBoard(role: TeamRole) {
   const importBoards = useCallback(
     async (format: BoardImportFormat, payload: string | ArrayBuffer, locale?: string) => {
       const result = await client.importBoards(format, payload, { locale });
-      const summaries = result.boards.map((item) => ({ id: item.id as string, name: item.name }));
+      const summaries = result.boards.map((item) => ({
+        id: item.id as string,
+        name: item.name,
+        access: 'manage' as const,
+      }));
       setBoardCatalog((prev) => [...prev.filter((b) => !summaries.some((s) => s.id === b.id)), ...summaries]);
       const root = result.boards.find((item) => (item.id as string) === result.rootBoardId) ?? result.boards[0];
       if (root) {
@@ -507,7 +604,12 @@ export function useSyncedBoard(role: TeamRole) {
         grid: { rows: 4, columns: 4, buttons: [] },
       };
       const result = await client.createBoard(template, templateId, contentLocale);
-      const summary = { id: result.board.id as string, name: result.board.name, ownerUserId: result.board.ownerUserId };
+      const summary = {
+        id: result.board.id as string,
+        name: result.board.name,
+        ownerUserId: result.board.ownerUserId,
+        access: 'manage' as const,
+      };
       setBoardCatalog((prev) => [...prev.filter((b) => b.id !== summary.id), summary]);
       setBoardId(summary.id);
       setBoard(result.board);
@@ -550,7 +652,7 @@ export function useSyncedBoard(role: TeamRole) {
       },
     };
     const result = await client.createBoard(template);
-    const summary = { id: result.board.id as string, name: result.board.name };
+    const summary = { id: result.board.id as string, name: result.board.name, access: 'manage' as const };
     setBoardCatalog((prev) => [...prev.filter((b) => b.id !== summary.id), summary]);
     setBoardId(summary.id);
     setBoard(result.board);
@@ -559,9 +661,8 @@ export function useSyncedBoard(role: TeamRole) {
 
   const deleteBoard = useCallback(async () => {
     await client.deleteBoard(boardId);
-    setBoardCatalog((prev) => prev.filter((item) => item.id !== boardId));
-    setBoardId(DEMO_BOARD_ID);
-  }, [boardId, client, setBoardId]);
+    await forgetBoard();
+  }, [boardId, client, forgetBoard]);
 
   return {
     board,
@@ -574,12 +675,16 @@ export function useSyncedBoard(role: TeamRole) {
     renameBoard,
     duplicateBoard,
     deleteBoard,
+    forgetBoard,
     setBoard,
     syncStatus,
+    accessNotice,
     error,
     warnings,
     pendingSave,
-    syncError: syncError ?? (droppedSaveNotice ? t('pendingDroppedOtherAccount') : null),
+    syncError:
+      syncError ??
+      (accessNotice ? t(accessNotice) : droppedSaveNotice ? t('pendingDroppedOtherAccount') : null),
     conflictRefreshed,
     clearConflictNotice,
     reload,

@@ -28,7 +28,9 @@ export function canAccessBoard(
 }
 
 /**
- * Write access (update, import, delete, media upload, audit and usage reports).
+ * The right to manage a board: change it, delete it, share it, and read its
+ * audit trail and usage report. (People it was shared with as editors may
+ * change it too: `resolveBoardAccess` in board-sharing.ts adds them.)
  * The shared demo board is read-only for everyone. The owner may always edit
  * their own board, whatever their role; editors and admins may edit boards of
  * their own organization.

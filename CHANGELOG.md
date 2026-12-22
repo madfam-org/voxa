@@ -5,7 +5,51 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ## [Unreleased]
 
+### Legal
+
+- The privacy notice names the company, every kind of data Voxa stores, each purpose and whether it is optional, the processors, how long data is kept and how to exercise ARCO rights, under Mexico's 2025 data-protection law. The terms are under Mexican law (they named Delaware's) and say how plans, cancellation and the pending clinical review work.
+- New terms for organizations (`/legal/organizations`): seats, permissions, and the agreement under which MADFAM handles personal data on an organization's behalf.
+
+### Deleting one's data
+
+- Settings has «Borrar mis datos de Voxa»: it says what goes and what stays with the account's own numbers, asks for a typed word (and the editor PIN when the tablet has one), deletes it on the server, empties the browser and signs out (`GET/DELETE /v1/me/data`). Boards of an organization stay with it, and what the person added to other people's boards stays there without their id. The Janua account and the plan are not touched.
+
+### Plans and prices
+
+- The landing reads prices from the billing catalogue and offers the checkout only while the billing service sells the plan; until then paid plans book a call, as before. A daily check fails when the landing, its fallback copy or a plan's limits differ from the catalogue.
+- One table says what each plan includes, and the API, the landing and Settings read it. The plan descriptions no longer name what does not differ between plans (usage reports, word suggestions) or does not exist («profiles»).
+- Settings shows the account's plan and can pick up a new one at once.
+- The Family plan is MX$129 a month and MX$1,290 a year with IVA (it was MX$231 and MX$2,203), as soon as the billing catalogue publishes it.
+- The institutional plan's card says what a seat is: each person on the team with a Voxa permission. The people the organization serves and their families take none.
+
+### On a phone
+
+- Settings, sharing, usage, the audit trail and the grid size open over the whole screen on a phone, where they used to share it with the board. Escape and the back gesture close them; turning the phone keeps what was on them. While Settings covers the board, switch scanning stops, so a switch press chooses nothing that cannot be seen.
+
+### Sharing a board
+
+- Whoever manages a board can share it by link, to use it or to use and edit it. The link works once, for seven days; Voxa sends nothing and asks for no email. The panel shows who has the board, by a word the person who shared wrote, and ends it at any time. A child or a relative opens it from their own account; someone it was shared with can leave it (`/v1/boards/:id/sharing|invites|members`, `/v1/board-invites`, migration `0010_board_sharing`).
+- The plans' `team:N` now limits something: people who may edit one account's boards, the owner included (free 1, Family 3, institutional unlimited). People who only use a shared board never count.
+- The audit trail and the usage report stay with whoever manages the board.
+- When a board stops being shared with someone, it leaves their screen and their device; offline, an expired sign-in or a server error keep it. Live connections ask once a minute whether they still may read the board (`VOXA_WS_ACCESS_CHECK_MS`, default 60000), so this also holds without Redis.
+- Deleting a board also deletes the copy this device kept and closes the live connections to it.
+
+### Clinical review
+
+- The landing says, after the plans, that the clinical review is pending and what is waiting for it. No review has happened (ruling R89).
+- `@voxa/clinical-review` writes the packet a credentialed speech-language pathologist would review: every core word, tapped message, suggestion and Spanish symbol keyword as it ships, and the words that sit twice on one board, with room for a decision on each.
+
+### Dependencies
+
+- Current releases of the packages under the API server (`hono`, `@hono/node-server` 2, `@hono/node-ws`, `ws`) and under the mobile and build tooling. The `shadcn` command-line tool, which nothing used, is no longer installed.
+
+### Text
+
+- Text outside the board's buttons uses the device's sans-serif typeface; none was set, so browsers showed their default serif. The words on the buttons do not change.
+
 ### Operations docs and tests
+
+- API releases are rehearsed on the pull request, in place of the retired staging: the image production runs and the new one side by side, through the migration, a rolling update, live edits between the two, a rollback and a restored backup, on throwaway services with synthetic data (`release-rehearsal.yml`).
 
 - Availability and alerting docs say what is true ([#54](https://github.com/madfam-org/voxa/pull/54)). `replicas:` in `k8s/production` records the intended floor (web 2, API 2); the Argo CD app ignores `/spec/replicas`, so a replica change in git does not reach the cluster and the platform operator scales and verifies live (`docs/deploy/ENCLII.md`, `docs/ops/RUNBOOK.md`, `AGENTS.md` invariant 20). The runbook and deploy guide now say how an outage reaches on-call (critical platform alerts through Alertmanager and Courier), what covers Voxa today, the pending platform change that adds the production `voxa` namespace to the client availability alerting, including the critical `ClientDeploymentUnavailable` ([enclii#695](https://github.com/madfam-org/enclii/pull/695)), and that the status page is not an alert path.
 - The deployment-unavailable alert now covers Voxa: since [enclii#695](https://github.com/madfam-org/enclii/pull/695) (2026-10-05) a production Voxa Deployment below its desired pods for 5 minutes pages on-call (`ClientDeploymentUnavailable`, critical); staging stays out. `docs/deploy/ENCLII.md`, `docs/ops/RUNBOOK.md` and the `AGENTS.md` pending-work list updated ([#55](https://github.com/madfam-org/voxa/pull/55)).

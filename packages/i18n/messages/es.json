@@ -33,7 +33,8 @@
     "terms": "Términos",
     "accessibility": "Accesibilidad",
     "footerTagline": "Voxa es comunicación aumentativa y alternativa (CAA) para familias, terapeutas y aulas — planificación motora, diseño accesible para CVI y sincronización en la nube cuando estés listo.",
-    "symbolCredits": "Créditos de símbolos"
+    "symbolCredits": "Créditos de símbolos",
+    "organizations": "Para organizaciones"
   },
   "consent": {
     "ariaLabel": "Opciones de privacidad",
@@ -85,7 +86,7 @@
     "demoCtaBody": "Explora vocabulario núcleo con pictogramas, teclado de alfabetización, agendas visuales y modos de acceso (escaneo e interruptor y guarda táctil) — sin registro.",
     "openDemo": "Abrir demo interactiva →",
     "pricingTitle": "Precios claros y honestos",
-    "pricingSubtitle": "Siempre gratis para padres individuales. Los planes institucionales financian alojamiento seguro y analítica para equipos.",
+    "pricingSubtitle": "Gratis para siempre para una familia con un tablero. Los planes de pago sostienen el servicio.",
     "priceFree": "Gratis",
     "pricePerMonth": "/mes",
     "priceFrom": "Desde",
@@ -93,6 +94,7 @@
     "priceFreeForever": "Gratis para siempre — sin IVA",
     "priceAnnualOption": "o {annual}/año",
     "priceClinicDetail": "Total con IVA (16%) incluido · {base}/mes org + {seat}/asiento antes de IVA (mín. {minSeats})",
+    "seatMeaning": "Un asiento es cada persona de tu equipo con un permiso de Voxa. Las personas usuarias y sus familias no ocupan asiento.",
     "parentsLabel": "PADRES Y CUIDADORES",
     "free": "Gratis",
     "parentsBody": "Gratis para siempre para familias que apoyan a un comunicador en casa.",
@@ -104,14 +106,13 @@
     "familyLabel": "FAMILIA EXTENDIDA",
     "family": "Familia",
     "familyBody": "Más tableros para distintos lugares y rutinas.",
-    "familyLi1": "Varios tableros y perfiles",
     "everythingFree": "Todo lo del plan gratuito",
     "bookCall": "Agenda una llamada",
     "instLabel": "ESCUELAS, CLÍNICAS Y DISTRITOS",
     "institutional": "Institucional",
     "instBody": "Plan de pago para escuelas, clínicas y distritos que necesitan tableros ilimitados. Agenda una llamada para planear el despliegue.",
     "instLi1": "Tableros ilimitados",
-    "instLi2": "Informe de uso por tablero",
+    "instLi2": "Tu equipo edita y comparte los mismos tableros, con los asientos que necesites",
     "footerCtaTitle": "Empieza donde estés. Crece cuando lo necesites.",
     "footerCtaBody": "Prueba la demo como visitante, crea una cuenta gratuita en minutos o háblanos para desplegar Voxa en tu organización.",
     "tryDemoShort": "Probar demo",
@@ -145,7 +146,17 @@
         "title": "Identidad Janua",
         "body": "Un solo inicio MADFAM en Voxa y herramientas asociadas — menos contraseñas para cuidadores y personal."
       }
-    }
+    },
+    "clinicalTitle": "Revisión clínica: pendiente",
+    "clinicalBody": "El proyecto escribió el vocabulario en español, el orden de los tableros, las sugerencias y las reglas de concordancia a partir del uso común en México. Ninguna terapeuta de lenguaje con cédula los ha revisado todavía. Lo diremos aquí cuando ocurra, con su nombre y lo que cambió.",
+    "clinicalLink": "Qué falta revisar",
+    "boardsUpTo": "Hasta {boards} tableros",
+    "editorsUpTo": "{others, plural, one {Tú y una persona más los editan} other {Tú y {others} personas más los editan}}",
+    "instLi3": "Factura mensual con CFDI, según tus asientos",
+    "parentsLi5": "Un tablero, y lo compartes con quien lo use",
+    "parentsLi6": "Informe de uso: qué botones se usan, solo conteos",
+    "buyMonthly": "Contratar por mes",
+    "buyYearly": "Contratar por año"
   },
   "demo": {
     "visitorLabel": "Demo para visitantes",
@@ -304,7 +315,13 @@
     "exportObz": "Exportar OBZ",
     "editorHint": "Selecciona un botón, pulsa Mover y toca la celda de destino (o arrástralo con el ratón) para moverlo o intercambiarlo. Toca una celda + para añadir vocabulario. Las posiciones bloqueadas muestran 🔒.",
     "predictionConfidence": "Confianza {percent} %",
-    "symbolConfidence": "Pictograma · {percent} %"
+    "symbolConfidence": "Pictograma · {percent} %",
+    "share": "Compartir",
+    "leaveBoard": "Dejar este tablero",
+    "leaveBoardConfirm": "¿Dejar el tablero «{name}»? Desaparecerá de tu cuenta. Para volver a abrirlo necesitarás un enlace nuevo.",
+    "remoteSharedBoard": "Alguien compartió este tablero contigo para editarlo.",
+    "remoteSharedReadOnly": "Este tablero se compartió contigo para usarlo, no para editarlo.",
+    "sharedReadOnlyShort": "Este tablero se compartió contigo solo para usarlo"
   },
   "cviThemes": {
     "default": "Predeterminado",
@@ -390,7 +407,10 @@
     "postSelectionPause": "Pausa después de seleccionar ({ms} ms)",
     "gazeBridge": "Puente de eventos de mirada (voxa:gaze, para integradores)",
     "gazeHintBridge": "Para integradores: envía coordenadas de pantalla con window.__voxaInjectGaze(x, y) o un CustomEvent voxa:gaze; Voxa aplica la misma permanencia. Voxa no incluye controladores de seguimiento ocular.",
-    "firstRun": "Abrir la configuración inicial"
+    "firstRun": "Abrir la configuración inicial",
+    "sharedBoardTitle": "Tablero compartido",
+    "sharedBoardBody": "Otra persona compartió contigo el tablero que tienes abierto.",
+    "leaveBoard": "Dejar este tablero"
   },
   "voice": {
     "title": "Voz",
@@ -454,84 +474,152 @@
       "lastUpdatedLabel": "Última actualización: {date}"
     },
     "privacy": {
-      "title": "Política de privacidad",
-      "lastUpdated": "7 de junio de 2026",
-      "intro": "Voxa es una plataforma de comunicación aumentativa y alternativa (CAA) operada por MADFAM. Esta política describe cómo recopilamos, usamos y protegemos la información cuando utilizas voxa.madfam.io y servicios relacionados.",
+      "title": "Aviso de privacidad",
+      "lastUpdated": "22 de diciembre de 2026",
+      "intro": "Este aviso explica qué datos personales trata Voxa, para qué, con quién se comparten y cómo ejercer tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares vigente. Voxa es una herramienta de comunicación aumentativa y alternativa: no es un expediente clínico ni lo sustituye.",
       "sections": [
         {
-          "title": "Información que recopilamos",
-          "content": "Recopilamos información de cuenta de Janua SSO (nombre, correo, id de usuario), datos de tableros de comunicación que creas o sincronizas, telemetría de uso opcional si optas por participar, y registros estándar del servicio (dirección IP, agente de usuario, marcas de tiempo) para seguridad y fiabilidad."
+          "title": "Quién responde por tus datos",
+          "content": "El responsable es Innovaciones MADFAM S.A.S. de C.V. («MADFAM»), sociedad mexicana con domicilio en Río Pánuco 101, Col. Vista Hermosa, C.P. 62290, Cuernavaca, Morelos, México, que opera Voxa. Nuestro departamento de datos personales atiende tus solicitudes en privacy@madfam.io. Cuando una escuela, una clínica o un centro contrata Voxa para su equipo, esa organización es la responsable de los datos de las personas a las que atiende, y MADFAM los trata por su cuenta: en ese caso aplica también el aviso de privacidad de la organización, y las reglas que nos obligan están en los Términos para organizaciones."
         },
         {
-          "title": "Cómo usamos la información",
-          "content": "Usamos tus datos para proporcionar sincronización de tableros CAA, colaboración en equipo, funciones de accesibilidad y predicciones opcionales asistidas por IA. No vendemos enunciados ni datos de tableros a terceros. Las funciones de IA envían solo el contexto mínimo necesario y solo cuando has optado por participar."
+          "title": "Qué datos tratamos",
+          "content": "Solo los que hacen falta para que Voxa funcione y los que decidas compartir:",
+          "subsections": [
+            {
+              "title": "Cuenta",
+              "content": "Tu nombre, correo e identificador, que recibimos de Janua, el servicio de identidad de MADFAM, y los permisos y la organización que tenga tu cuenta."
+            },
+            {
+              "title": "Tableros",
+              "content": "Sus nombres, palabras y frases, y las fotos, grabaciones de voz y videos que subas o importes."
+            },
+            {
+              "title": "Ajustes de comunicación y acceso",
+              "content": "Por ejemplo, el escaneo por interruptor o la permanencia del puntero. Se guardan en tu dispositivo; en nuestro servidor, solo si activas la sincronización de ajustes."
+            },
+            {
+              "title": "Conteo de uso, solo si lo permites",
+              "content": "Qué botón se pulsó y cuándo. Nunca lo que se dijo."
+            },
+            {
+              "title": "Tableros compartidos",
+              "content": "Qué cuentas pueden abrir un tablero, con qué permiso, y la palabra que escribas para reconocerlas. No pedimos el correo de las personas con quienes compartes."
+            },
+            {
+              "title": "Tus decisiones de privacidad",
+              "content": "Qué permitiste o retiraste y en qué fecha, para poder demostrar que las respetamos."
+            },
+            {
+              "title": "Pago y factura, si contratas un plan",
+              "content": "Tu plan, tu historial de pagos y los datos fiscales que nos des para tu CFDI. Los datos de tu tarjeta los recibe directamente el procesador de pagos."
+            },
+            {
+              "title": "Datos técnicos",
+              "content": "Dirección IP, tipo de navegador y registros de funcionamiento y de seguridad del servicio."
+            }
+          ]
         },
         {
-          "title": "Menores y tutores",
-          "content": "Voxa puede usarse por menores con supervisión de tutores o clínicos. La creación de cuentas y la facturación las gestionan adultos. No recopilamos intencionalmente perfiles de marketing de menores. Los tutores pueden solicitar acceso, corrección o eliminación de los datos del dependiente contactándonos."
+          "title": "Datos sensibles, y datos de menores",
+          "content": "Usar un comunicador, los ajustes de acceso o las palabras de un tablero pueden revelar una discapacidad o el estado de salud de una persona. Son datos personales sensibles: los tratamos solo para dar el servicio y con consentimiento expreso. Si la persona que se comunica es menor de edad, o no puede consentir por sí misma, lo da quien ejerce la patria potestad o la tutela. No escribas diagnósticos, medicamentos ni notas clínicas en los tableros: Voxa no los necesita. No hacemos perfiles publicitarios de nadie."
         },
         {
-          "title": "Almacenamiento y retención",
-          "content": "Los datos de tableros se almacenan en PostgreSQL cifrado en nuestra infraestructura en la nube. Puedes exportar tableros en Open Board Format (OBF). Conservamos los datos mientras tu cuenta esté activa y por un periodo limitado tras el cierre para integridad de copias de seguridad, salvo que la ley exija más tiempo."
+          "title": "Para qué los usamos",
+          "content": "Distinguimos lo necesario de lo que tú eliges:",
+          "subsections": [
+            {
+              "title": "Necesario para el servicio",
+              "content": "Crear y proteger tu cuenta; guardar tus tableros y abrirlos en tus dispositivos; mostrarlos a las personas con quienes los compartas; cobrar tu plan y emitir tu CFDI; darte soporte; cuidar la seguridad del servicio, y cumplir obligaciones legales."
+            },
+            {
+              "title": "Solo si lo permites",
+              "content": "Sugerir palabras mientras armas un mensaje; contar qué botones se usan, para la persona dueña del tablero y su terapeuta, y llevar tus ajustes de un dispositivo a otro. Cada una es una opción aparte, todas empiezan apagadas y Voxa funciona sin ninguna. Las cambias cuando quieras en Ajustes, en Privacidad."
+            },
+            {
+              "title": "Texto de lo que se dice",
+              "content": "No lo guardamos. La única excepción posible es una organización con contrato y convenio de tratamiento de datos, con una autorización aparte de la persona o de quien la representa; en ese caso se borra a los 90 días. Hoy ninguna organización lo tiene activado."
+            }
+          ]
         },
         {
-          "title": "Compartición",
-          "content": "Compartimos datos solo con proveedores de infraestructura (alojamiento, identidad, pagos cuando aplique) bajo contrato, o cuando lo exija la ley. Los registros clínicos pertenecen a los sistemas de tu proveedor de salud — Voxa es una herramienta de comunicación, no un historial clínico electrónico."
+          "title": "Sugerencias de palabras",
+          "content": "Las calcula el propio servidor de Voxa con reglas escritas por el proyecto. El mensaje que armas no se guarda ni se envía a ningún servicio de inteligencia artificial externo. Si eso cambiara, te lo avisaríamos antes y te pediríamos permiso."
         },
         {
-          "title": "Tus opciones",
-          "content": "Puedes optar por no participar en telemetría de IA en Ajustes. Puedes exportar o eliminar tableros según tu rol. Puedes cerrar sesión en cualquier momento para terminar tu sesión del navegador."
+          "title": "Con quién los compartimos",
+          "content": "No vendemos datos personales. Los tratan por cuenta nuestra, y según nuestras instrucciones, estos encargados: Hetzner Online GmbH (servidores en Alemania y Finlandia), Cloudflare, Inc. (entrega del sitio y seguridad, Estados Unidos y presencia global), Stripe (pagos), Facturapi, de Wandu Technologies S.A.P.I. de C.V. (timbrado de CFDI, México), y Resend, Inc. (correos del servicio, Estados Unidos). La identidad (Janua), el cobro (Dhanam) y la facturación (Karafiel) son servicios de la propia MADFAM. Fuera de eso, solo los comunicamos a terceros en los casos que la ley permite o cuando una autoridad competente lo exige."
+        },
+        {
+          "title": "Cuánto tiempo los conservamos",
+          "content": "Tus tableros y sus archivos, hasta que los borres o cierres tu cuenta. El conteo de uso, hasta que la persona dueña borre ese historial o el tablero. Los ajustes sincronizados, hasta que apagues la sincronización: en ese momento se borran del servidor. Un enlace para compartir, siete días o hasta que se use. Los registros de pago y fiscales, el plazo que exigen las leyes, de al menos cinco años. Las copias de respaldo se renuevan por ciclos: lo que borras desaparece de ellas al cumplirse el ciclo."
+        },
+        {
+          "title": "Tus derechos",
+          "content": "Puedes acceder a tus datos, corregirlos, cancelarlos y oponerte a su tratamiento (derechos ARCO), y revocar tu consentimiento. Muchas cosas las haces sin pedirlas: exportar tus tableros en Open Board Format, borrarlos, dejar de compartirlos y cambiar tus opciones de privacidad. En Ajustes también puedes borrar de una vez todo lo que Voxa guarda de ti: lo que agregaste a tableros de otras personas se queda ahí sin tu identificador, y los tableros de una organización siguen siendo de ella. Para lo demás, escribe a privacy@madfam.io desde el correo de tu cuenta, o acredita de otra forma tu identidad o tu representación (por ejemplo, la patria potestad), y dinos qué derecho quieres ejercer y sobre qué datos. Te respondemos en un plazo máximo de 20 días hábiles y, si procede, lo hacemos efectivo en los 15 días hábiles siguientes. Es gratuito. Si no estás conforme, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno. Si tus datos los trata una organización, dirige la solicitud a ella; nosotros la ayudamos a responderte."
+        },
+        {
+          "title": "Cookies y almacenamiento en tu dispositivo",
+          "content": "Usamos una cookie cifrada para mantener tu sesión y las que necesita el inicio de sesión. No usamos cookies de publicidad ni de analítica. Para funcionar sin conexión, Voxa guarda en tu dispositivo los tableros que abriste, los cambios pendientes y tus ajustes; al cerrar sesión o cambiar de cuenta borra los tableros y los cambios pendientes."
         },
         {
           "title": "Seguridad",
-          "content": "Usamos TLS en tránsito, controles de acceso y prácticas de seguridad de la plataforma MADFAM. Ningún método es 100% seguro; reporta inquietudes a hola@madfam.io."
+          "content": "Ciframos los datos en tránsito y limitamos quién puede ver cada tablero a su dueña o dueño, a las personas con quienes lo comparte y al equipo de su organización. Si una vulneración afecta de forma significativa tus derechos, te lo informaremos de inmediato para que puedas tomar medidas. Para reportar un problema de seguridad, escribe a security@madfam.io."
         },
         {
-          "title": "Cambios",
-          "content": "Publicaremos actualizaciones en esta página con una fecha revisada de “Última actualización”. Los cambios materiales pueden notificarse por correo o aviso en el producto."
+          "title": "Cambios a este aviso",
+          "content": "Publicamos aquí cada versión con su fecha. Si el cambio es relevante, como una finalidad nueva, te avisamos por correo o dentro de Voxa antes de que aplique y, cuando la ley lo pide, te pedimos otra vez tu consentimiento."
         }
       ]
     },
     "terms": {
       "title": "Términos del servicio",
-      "lastUpdated": "7 de junio de 2026",
-      "intro": "Estos términos rigen tu uso de Voxa en voxa.madfam.io y servicios MADFAM relacionados. Al usar Voxa, aceptas estos términos.",
+      "lastUpdated": "22 de diciembre de 2026",
+      "intro": "Estos términos rigen el uso de Voxa, que opera Innovaciones MADFAM S.A.S. de C.V. («MADFAM»). Al crear una cuenta o usar Voxa los aceptas. Si contratas para una escuela, una clínica o un centro, aplican además los Términos para organizaciones.",
       "sections": [
         {
-          "title": "Descripción del servicio",
-          "content": "Voxa proporciona tableros CAA sincronizados en la nube, edición en equipo para cuidadores y terapeutas de lenguaje, modos de accesibilidad y funciones opcionales asistidas por IA. El servicio se ofrece “según disponibilidad” durante fases de vista previa y disponibilidad general."
+          "title": "Qué es Voxa",
+          "content": "Un tablero de comunicación aumentativa y alternativa que convierte toques, interruptores o permanencia del puntero en voz. Incluye sincronización, tableros compartidos, opciones de accesibilidad y sugerencias de palabras opcionales. Lo que existe hoy, y lo que todavía no, está en la lista pública de capacidades del proyecto."
         },
         {
-          "title": "Cuentas",
-          "content": "Inicias sesión a través de Janua (auth.madfam.io). Eres responsable de la actividad bajo tu cuenta y de mantener la confidencialidad de tu sesión. Notifícanos de inmediato cualquier acceso no autorizado."
+          "title": "Tu cuenta",
+          "content": "Entras con tu cuenta MADFAM. Cuida tu acceso y avísanos en cuanto sospeches que alguien más lo usa. Las cuentas y las compras las hacen personas adultas; una persona menor de edad usa Voxa con el permiso y la guía de quien ejerce la patria potestad o la tutela."
+        },
+        {
+          "title": "Tu contenido",
+          "content": "Tus tableros, fotos y grabaciones son tuyos. Nos permites guardarlos, sincronizarlos y mostrarlos a quien tú decidas, y nada más. Sube solo contenido que puedas usar, y fotos de otras personas con su permiso. Puedes llevarte tus tableros en Open Board Format cuando quieras."
         },
         {
           "title": "Uso aceptable",
-          "content": "No uses Voxa para acosar, subir contenido ilegal, eludir seguridad o interferir con el servicio. No uses símbolos o voz generados para suplantar identidades o violar la ley aplicable."
+          "content": "No uses Voxa para dañar, acosar o hacerte pasar por alguien, para subir contenido ilegal ni para eludir la seguridad del servicio."
         },
         {
-          "title": "Contenido y propiedad",
-          "content": "Conservas la propiedad de los tableros y medios que subes. Concedes a MADFAM una licencia limitada para alojar, sincronizar y mostrar ese contenido solo para operar el servicio. La exportación OBF sigue disponible para evitar dependencia."
+          "title": "Voxa no es atención clínica",
+          "content": "Voxa no es un dispositivo médico, no diagnostica y no sustituye a una terapeuta del lenguaje. El vocabulario en español, el orden de los tableros núcleo, las palabras clave de los símbolos, las sugerencias y las reglas de concordancia los escribió el proyecto: ninguna especialista en lenguaje con cédula los ha revisado todavía. Lo decimos aquí y en la aplicación hasta que esa revisión exista. No dependas de Voxa como único medio para pedir ayuda en una emergencia."
         },
         {
-          "title": "Aviso clínico",
-          "content": "Voxa no es un dispositivo médico salvo que se indique y apruebe expresamente. No proporciona diagnóstico ni tratamiento. Los clínicos siguen siendo responsables de la evaluación y las decisiones terapéuticas."
+          "title": "Planes y pagos",
+          "content": "El plan gratuito no requiere tarjeta. Los precios, lo que incluye cada plan y sus límites están en la página de precios, en pesos mexicanos y con IVA incluido; antes de pagar ves el total. El cobro lo hace Dhanam, el servicio de cobros de MADFAM, mediante un procesador de pagos, y emitimos un CFDI por cada pago. Una suscripción se renueva sola al final de cada periodo hasta que la canceles; al cancelar conservas el plan hasta el final del periodo pagado y no se cobra otro. Después tu cuenta pasa al plan gratuito: conservas todos tus tableros y puedes usarlos y exportarlos, pero no crear más allá del límite del plan. El plan para organizaciones se cotiza y se factura aparte."
         },
         {
-          "title": "Planes de pago",
-          "content": "Cuando la facturación esté habilitada a través de MADFAM (Dhanam), los términos de suscripción, reembolsos e impuestos se presentarán al pagar. Los niveles gratuitos pueden tener límites de uso."
+          "title": "Disponibilidad y soporte",
+          "content": "Hacemos lo razonable para que Voxa funcione siempre, y los tableros que abriste siguen funcionando sin conexión, pero no prometemos un porcentaje de disponibilidad. El estado del servicio se publica en status.madfam.io. El soporte es por correo, en hola@madfam.io."
         },
         {
-          "title": "Terminación",
-          "content": "Puedes dejar de usar Voxa en cualquier momento. Podemos suspender el acceso por violaciones de estos términos o para proteger la plataforma. Al terminar, exporta tus tableros cuando sea posible antes del cierre de cuenta."
+          "title": "Terminar",
+          "content": "Puedes dejar de usar Voxa y pedir el cierre de tu cuenta cuando quieras; cancela antes tu plan. Podemos suspender una cuenta que incumpla estos términos o ponga en riesgo a otras personas, y te diremos el motivo. Si cerramos tu cuenta sin que hayas incumplido, o dejamos de ofrecer Voxa, te avisaremos antes, podrás exportar tus tableros y te reembolsaremos la parte no usada del periodo pagado."
         },
         {
-          "title": "Limitación de responsabilidad",
-          "content": "En la máxima medida permitida por la ley, MADFAM no es responsable de daños indirectos o consecuentes. Nuestra responsabilidad agregada se limita a las tarifas pagadas en los doce meses anteriores al reclamo, o cincuenta dólares estadounidenses si no se pagaron tarifas."
+          "title": "Responsabilidad",
+          "content": "Ofrecemos Voxa tal como está. No respondemos por servicios de terceros que no controlamos ni por daños causados por caso fortuito o fuerza mayor. Nada en estos términos limita los derechos que te da la Ley Federal de Protección al Consumidor ni nuestra responsabilidad por dolo o negligencia grave."
         },
         {
           "title": "Ley aplicable",
-          "content": "Estos términos se rigen por las leyes del Estado de Delaware, EE. UU., sin considerar reglas de conflicto de leyes, excepto donde las protecciones obligatorias al consumidor de tu jurisdicción apliquen."
+          "content": "Se rigen por las leyes de los Estados Unidos Mexicanos. Si algo no te parece, escríbenos primero a hola@madfam.io. Si no lo resolvemos, son competentes los tribunales de Cuernavaca, Morelos, sin perjuicio de tu derecho a acudir a la Procuraduría Federal del Consumidor (PROFECO). Si hay diferencias entre idiomas, prevalece el texto en español."
+        },
+        {
+          "title": "Cambios",
+          "content": "Publicamos cada versión con su fecha. Si el cambio es relevante, como el precio o lo que incluye tu plan, te avisamos por correo al menos 30 días naturales antes, y puedes cancelar sin penalización."
         }
       ]
     },
@@ -612,6 +700,69 @@
           ]
         }
       ]
+    },
+    "organizations": {
+      "title": "Términos para organizaciones",
+      "lastUpdated": "22 de diciembre de 2026",
+      "intro": "Para escuelas, clínicas y centros que contratan el plan institucional de Voxa. Completan los Términos del servicio e incluyen el convenio por el que MADFAM trata datos personales por cuenta de la organización. Se aceptan al firmar la cotización o la orden de servicio que los menciona.",
+      "sections": [
+        {
+          "title": "Lo que contratas",
+          "content": "Un plan mensual para tu organización, con tableros ilimitados y el informe de uso por tablero. El precio es una base por organización más un monto por asiento, con el mínimo de asientos que diga tu cotización. Se factura cada mes con CFDI."
+        },
+        {
+          "title": "Qué es un asiento",
+          "content": "Cada persona de tu equipo con un permiso de Voxa: edición, terapia del lenguaje o administración. Las niñas, los niños, las personas usuarias y sus familias no ocupan asiento, aunque tengan su propia cuenta o un tablero compartido. Puedes cambiar a quién le das un asiento cuando quieras. Si sumas personas a tu equipo, el monto se ajusta desde la siguiente factura."
+        },
+        {
+          "title": "Tu equipo y sus permisos",
+          "content": "La organización nombra al menos a una persona administradora. Ella da y retira los permisos de su equipo, y responde de que cada cuenta la use una sola persona. Quien edita ve todos los tableros de la organización; quien no tiene permiso, solo los que le compartan. Retira los permisos de quien deje tu equipo el mismo día."
+        },
+        {
+          "title": "Tratamiento de datos: quién es quién",
+          "content": "La organización es la responsable de los datos personales de las personas a las que atiende, y MADFAM es la encargada: los trata por cuenta de la organización, solo para alojar, sincronizar, respaldar y mostrar sus tableros, y siguiendo sus instrucciones. Los datos incluyen los de menores y pueden ser sensibles, porque usar un comunicador o sus ajustes de acceso puede revelar una discapacidad."
+        },
+        {
+          "title": "Lo que le toca a la organización",
+          "content": "Tener un aviso de privacidad que cubra este uso. Obtener y conservar el consentimiento expreso y por escrito para tratar datos sensibles, de la persona o de quien ejerza la patria potestad o la tutela. Darnos instrucciones lícitas. Atender las solicitudes de derechos ARCO. Nombrar los tableros con una clave o un nombre de pila y no escribir en ellos diagnósticos, medicamentos ni notas clínicas: Voxa no es un expediente clínico."
+        },
+        {
+          "title": "Lo que le toca a MADFAM",
+          "content": "Tratar los datos solo según las instrucciones de la organización y no usarlos para nada más, tampoco para entrenar modelos de inteligencia artificial. No transferirlos a terceros, salvo instrucción de la organización o requerimiento de una autoridad competente, que le avisaremos si la ley lo permite. Guardar confidencialidad, también después de terminar la relación. Ayudar a responder una solicitud ARCO en los 5 días hábiles siguientes a que nos la pida, sin costo."
+        },
+        {
+          "title": "Seguridad",
+          "content": "Mantenemos, como mínimo: cifrado en tránsito; control de acceso por roles con el menor privilegio necesario; registro de cambios en los tableros; respaldos periódicos; separación lógica entre los datos de cada organización, y gestión de vulnerabilidades. No reduciremos estas medidas mientras tratemos tus datos."
+        },
+        {
+          "title": "Si hay una vulneración",
+          "content": "Si una vulneración de seguridad afecta datos de la organización, le avisamos sin dilación y, en todo caso, dentro de las 48 horas siguientes a conocerla, con la información que necesite para informar a las personas afectadas."
+        },
+        {
+          "title": "Subencargados",
+          "content": "La organización autoriza que nos apoyemos en: Hetzner Online GmbH (servidores, Alemania y Finlandia), Cloudflare, Inc. (red y seguridad, Estados Unidos y presencia global), Facturapi, de Wandu Technologies S.A.P.I. de C.V. (timbrado de CFDI, México), y Resend, Inc. (correos del servicio, Estados Unidos). Respondemos por ellos como si actuáramos nosotros. Avisamos de uno nuevo con al menos 30 días naturales de anticipación, y la organización puede oponerse por causa justificada."
+        },
+        {
+          "title": "Al terminar",
+          "content": "Entregamos a la organización todos sus tableros en Open Board Format, un formato abierto que leen otras aplicaciones, dentro de los 15 días naturales siguientes y sin condicionarlo a ningún pago. A los 30 días naturales de la entrega borramos los datos de nuestros sistemas, incluidos los respaldos según sus ciclos de rotación, salvo lo que la ley nos obligue a conservar, y damos constancia por escrito."
+        },
+        {
+          "title": "Verificación",
+          "content": "La organización puede comprobar el cumplimiento de estos términos una vez al año, con una solicitud de información o una auditoría avisada con 10 días hábiles, en horario laboral."
+        },
+        {
+          "title": "Registro del texto hablado",
+          "content": "Está apagado. Voxa solo guarda lo que se dice si la organización lo pide por escrito y además cada persona, o quien la representa, lo autoriza aparte. En ese caso se borra a los 90 días."
+        },
+        {
+          "title": "Revisión clínica",
+          "content": "Ninguna especialista en lenguaje con cédula ha revisado todavía el vocabulario, el orden de los tableros, las palabras clave, las sugerencias ni las reglas de concordancia de Voxa. Tu equipo decide qué usar con cada persona. Avisaremos a las organizaciones cuando esa revisión exista y qué cambió con ella."
+        },
+        {
+          "title": "Vigencia",
+          "content": "El plan es mensual y puedes cancelarlo antes de la siguiente factura. Las obligaciones sobre datos personales siguen vigentes hasta que terminemos de borrarlos."
+        }
+      ]
     }
   },
   "sync": {
@@ -629,7 +780,9 @@
     "saveQueued": "Guardado en cola: se sincronizará cuando vuelva la conexión",
     "motorPlanRejected": "No se guardó: este cambio mueve un botón bloqueado (planificación motora). Solo un administrador puede anular un bloqueo; si no, desbloquea el botón primero. El tablero se recargó desde el servidor.",
     "saveRejected": "No se guardó: el servidor rechazó este cambio ({detail}). No se reintentará.",
-    "pendingDroppedOtherAccount": "Se descartaron cambios sin conexión hechos con otra cuenta en este dispositivo; no se enviaron."
+    "pendingDroppedOtherAccount": "Se descartaron cambios sin conexión hechos con otra cuenta en este dispositivo; no se enviaron.",
+    "accessEnded": "Este tablero ya no se comparte contigo, así que se quitó de este dispositivo. Si lo necesitas, pide un enlace nuevo a quien te lo compartió.",
+    "boardNotShared": "Ese tablero no está compartido contigo o ya no existe. Sigues en el anterior."
   },
   "pwa": {
     "installApp": "Instalar app",
@@ -751,7 +904,8 @@
     "eventCreated": "Tablero creado",
     "eventImportObf": "Vocabulario OBF importado",
     "eventImportObz": "Paquete OBZ importado",
-    "eventSaved": "Vocabulario guardado (v{version})"
+    "eventSaved": "Vocabulario guardado (v{version})",
+    "formerUser": "una persona que borró sus datos"
   },
   "recordedMedia": {
     "title": "Voz grabada",
@@ -822,5 +976,111 @@
     "openExisting": "Abrir «{name}»",
     "limitReached": "Tu plan no permite otro tablero. Abre el que ya tienes.",
     "createFailed": "No se pudo crear el tablero: {detail}"
+  },
+  "sharing": {
+    "title": "Compartir tablero",
+    "description": "Crea un enlace y entrégalo a quien quieras. Voxa no envía correos ni te pide el correo de nadie.",
+    "opensOthers": "Este tablero tiene botones que abren otros tableros. Comparte también cada uno; si no, esos botones no los abrirán.",
+    "roleLegend": "¿Qué podrá hacer?",
+    "roles": {
+      "communicator": "Usar el tablero",
+      "editor": "Usarlo y editarlo"
+    },
+    "roleHelp": {
+      "communicator": "Lo abre en su propia cuenta para comunicarse. No cuenta en tu plan.",
+      "editor": "También cambia botones, fotos y grabaciones. Cuenta como editor de tu plan."
+    },
+    "labelField": "¿Para quién es? (opcional)",
+    "labelHelp": "Una palabra para reconocerlo en tu lista, como «Abuela» o «Tablet del salón». No escribas diagnósticos ni datos de salud.",
+    "createLink": "Crear enlace",
+    "linkReady": "Enlace listo para entregar",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "linkOnce": "Sirve una sola vez y caduca el {date}. No volverá a mostrarse: cópialo ahora.",
+    "members": "Con quién lo compartes",
+    "membersEmpty": "Todavía con nadie.",
+    "waiting": "Enlaces sin usar",
+    "unnamed": "Sin nombre",
+    "expires": "Caduca el {date}.",
+    "remove": "Quitar",
+    "removeNamed": "Quitar a {name}",
+    "removeConfirm": "¿Quitar a {name}? Dejará de ver este tablero.",
+    "withdraw": "Retirar",
+    "withdrawNamed": "Retirar el enlace de {name}",
+    "editorsUsed": "{used} de {limit} editores de tu plan, contándote a ti.",
+    "editorLimit": "{limit, plural, one {Tu plan solo te incluye a ti como editor.} other {Tu plan incluye {limit} editores, contándote a ti, y ya están todos.}}",
+    "editorLimitOthers": "Tu plan ya tiene todos sus editores. Este enlace solo le servirá a alguien que ya edita otro de tus tableros.",
+    "seePlans": "Ver planes",
+    "loadFailed": "No se pudo cargar la lista. Revisa tu conexión y vuelve a abrir este panel.",
+    "errors": {
+      "EDITOR_LIMIT": "Tu plan no permite otro editor.",
+      "TOO_MANY_INVITES": "Este tablero ya tiene demasiados enlaces sin usar. Retira alguno y vuelve a intentarlo.",
+      "TOO_MANY_MEMBERS": "Este tablero ya se comparte con el máximo de personas.",
+      "INVITE_NOT_FOUND": "Ese enlace ya no existe.",
+      "OTHER": "No se pudo guardar el cambio. Revisa tu conexión y vuelve a intentarlo."
+    },
+    "join": {
+      "title": "Tablero compartido",
+      "loading": "Abriendo el enlace…",
+      "offer": "Te compartieron el tablero «{name}»",
+      "can": {
+        "communicator": "Podrás usarlo para comunicarte desde tu cuenta, en cualquier dispositivo.",
+        "editor": "Podrás usarlo y editarlo: botones, fotos y grabaciones."
+      },
+      "open": "Abrir el tablero",
+      "signInBody": "Alguien compartió un tablero de comunicación contigo. Entra o crea tu cuenta gratuita para abrirlo.",
+      "signIn": "Entrar para abrirlo",
+      "signedInAs": "Entraste como {account}. ¿No es tu cuenta?",
+      "gone": "Este enlace ya no sirve",
+      "goneBody": "Cada enlace sirve una sola vez, durante siete días. Pide uno nuevo a quien te lo compartió.",
+      "goToBoards": "Ir a mis tableros",
+      "failed": "No se pudo abrir el enlace. Revisa tu conexión y vuelve a intentarlo.",
+      "retry": "Volver a intentar",
+      "ownerFull": "El plan de quien te lo compartió ya no tiene lugar para otro editor. Pídele un enlace para usar el tablero, sin editarlo."
+    }
+  },
+  "plan": {
+    "title": "Tu plan",
+    "names": {
+      "free": "Gratis",
+      "family": "Familia",
+      "clinic": "Institucional"
+    },
+    "boards": "{limit, plural, one {Un tablero.} other {Hasta {limit} tableros.}}",
+    "boardsUnlimited": "Tableros ilimitados.",
+    "editors": "{limit, plural, one {Solo tú editas.} other {Hasta {limit} personas editan, contándote a ti.}}",
+    "editorsUnlimited": "Editan todas las personas que quieras.",
+    "seePlans": "Ver planes",
+    "refresh": "Ya contraté: actualizar mi plan",
+    "refreshing": "Actualizando…",
+    "unchanged": "Tu plan sigue igual. Si acabas de pagar, puede tardar unos minutos; si no cambia, escribe a hola@madfam.io.",
+    "changed": "Listo: tu plan ahora es {plan}.",
+    "failed": "No se pudo consultar tu plan. Revisa tu conexión y vuelve a intentarlo."
+  },
+  "deleteData": {
+    "title": "Borrar mis datos de Voxa",
+    "intro": "Quita de nuestros servidores tus tableros y lo que Voxa guarda de ti.",
+    "start": "Ver qué se borra",
+    "loading": "Consultando…",
+    "loadFailed": "No se pudo consultar qué guarda Voxa de ti. Revisa tu conexión y vuelve a intentarlo.",
+    "pinPrompt": "Escribe el PIN de editor para continuar",
+    "pinWrong": "Ese PIN no es correcto.",
+    "deleted": "Se borra",
+    "boards": "{count, plural, one {Tu tablero, con sus fotos, grabaciones e historial.} other {Tus {count} tableros, con sus fotos, grabaciones e historial.}}",
+    "sharedBoards": "{count, plural, one {Uno lo usa también otra persona, que dejará de verlo.} other {{count} los usan también otras personas, que dejarán de verlos.}}",
+    "account": "Tus opciones de privacidad, tus ajustes sincronizados y tu conteo de uso.",
+    "sharedWithThem": "{count, plural, one {Tu acceso a un tablero que te compartieron.} other {Tu acceso a {count} tableros que te compartieron.}}",
+    "kept": "No se borra",
+    "organizationBoards": "{count, plural, one {Un tablero que hiciste en tu organización: le pertenece a ella.} other {{count} tableros que hiciste en tu organización: le pertenecen a ella.}}",
+    "contributions": "Lo que agregaste a tableros de otras personas. Se queda ahí sin tu identificador; si no lo quieres, bórralo antes en esos tableros.",
+    "plan": "Tu cuenta de Janua y tu plan. Si pagas un plan, cancélalo aparte, porque esto no detiene el cobro. Para ayuda, escribe a hola@madfam.io.",
+    "device": "Los ajustes de acceso de este dispositivo, para que el comunicador siga funcionando.",
+    "final": "No se puede deshacer. Si quieres conservar un tablero, expórtalo antes. Las copias de respaldo se renuevan por ciclos: lo que borras desaparece de ellas al cumplirse el ciclo.",
+    "word": "BORRAR",
+    "confirmLabel": "Escribe {word} para confirmar",
+    "mismatch": "Escribe {word} tal como aparece.",
+    "confirm": "Borrar mis datos",
+    "deleting": "Borrando…",
+    "failed": "No pudimos confirmar que se borraran tus datos. Vuelve a intentarlo; repetirlo no hace daño."
   }
 }

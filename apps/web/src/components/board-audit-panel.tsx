@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { SyncEvent } from '@voxa/core';
+import { FORMER_USER_ID, type SyncEvent } from '@voxa/core';
+import { SidePanel } from '@/components/side-panel';
 import { neutral, status, surface } from '@/lib/tokens';
 import { apiFetch } from '@/lib/api-client';
 
@@ -62,18 +63,7 @@ export function BoardAuditPanel({
   }, [load]);
 
   return (
-    <aside
-      role="dialog"
-      aria-label={t('ariaLabel')}
-      style={{
-        width: 320,
-        background: surface.section,
-        color: neutral.textSubtle,
-        borderLeft: `1px solid ${neutral.borderSubtle}`,
-        padding: 16,
-        overflowY: 'auto',
-      }}
-    >
+    <SidePanel label={t('ariaLabel')} width={353} onClose={onClose}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('title')}</h2>
         <button type="button" onClick={onClose} style={btnStyle}>
@@ -108,12 +98,12 @@ export function BoardAuditPanel({
           >
             <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{(({ key, version }) => t(key, { version }))(describeEvent(event))}</div>
             <div style={{ fontSize: '0.75rem', color: neutral.muted, marginTop: 4 }}>
-              {new Date(event.timestamp).toLocaleString(locale)} · {event.actorUserId}
+              {new Date(event.timestamp).toLocaleString(locale)} · {event.actorUserId === FORMER_USER_ID ? t('formerUser') : event.actorUserId}
             </div>
           </li>
         ))}
       </ul>
-    </aside>
+    </SidePanel>
   );
 }
 

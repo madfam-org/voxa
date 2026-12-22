@@ -40,8 +40,8 @@ function replicaEnv(): Record<string, string | undefined> {
  * honours on `POST /v1/ws-ticket` in tests) and consumed on `api`: tickets
  * live in PostgreSQL, so a ticket from one replica opens a socket on the other.
  */
-async function wsUrl(api: ApiProcess, mintOn: ApiProcess = api): Promise<string> {
-  const minted = await fetch(`${mintOn.url}/v1/ws-ticket`, { method: 'POST', headers: ownerHeaders });
+async function wsUrl(api: ApiProcess, mintOn: ApiProcess = api, headers = ownerHeaders): Promise<string> {
+  const minted = await fetch(`${mintOn.url}/v1/ws-ticket`, { method: 'POST', headers });
   assert.equal(minted.status, 200, await minted.clone().text());
   const { ticket } = (await minted.json()) as { ticket: string };
   const query = new URLSearchParams({ boardId: BOARD_ID, ticket });
@@ -122,5 +122,35 @@ describe('sync hub across two replicas with Redis', { skip }, () => {
     assert.equal(relayed.type, 'sync');
     assert.equal(relayed.event.boardId, BOARD_ID);
     assert.equal(relayed.event.version, board.version + 1);
+  });
+
+  it('ending the sharing on replica A closes the person’s connection on replica B', async () => {
+    const guestHeaders = { 'X-Voxa-User-Id': `guest-${randomUUID()}`, 'X-Voxa-Role': 'communicator' };
+    const send = (method: string, path: string, headers: Record<string, string>, body?: unknown) =>
+      fetch(`${replicaA.url}${path}`, {
+        method,
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+    const isType = (type: string) => (m: unknown) => (m as { type?: string }).type === type;
+    const closeCode = async (socket: TestWsClient) =>
+      ((await socket.waitFor(isType('__close'))) as { code: number }).code;
+
+    const made = await send('POST', `/v1/boards/${BOARD_ID}/invites`, ownerHeaders, { role: 'communicator' });
+    assert.equal(made.status, 201, await made.clone().text());
+    const { token } = (await made.json()) as { token: string };
+    assert.equal((await send('POST', '/v1/board-invites/accept', guestHeaders, { token })).status, 200);
+
+    const guest = await connectTestWs(await wsUrl(replicaB, replicaA, guestHeaders));
+    const owner = await connectTestWs(await wsUrl(replicaB));
+    sockets.push(guest, owner);
+    await Promise.all([guest.waitFor(isType('connected')), owner.waitFor(isType('connected'))]);
+
+    // Well within the minute after which the connection would ask by itself.
+    assert.equal((await send('DELETE', `/v1/boards/${BOARD_ID}/members/me`, guestHeaders)).status, 204);
+    assert.equal(await closeCode(guest), 4403);
+    assert.ok(!owner.messages.some(isType('__close')));
+    assert.equal((await send('DELETE', `/v1/boards/${BOARD_ID}`, ownerHeaders)).status, 204);
+    assert.equal(await closeCode(owner), 4403);
   });
 });

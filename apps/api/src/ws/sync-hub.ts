@@ -93,10 +93,17 @@ export async function initSyncHub(): Promise<void> {
   redisConfigured = true;
   redis.onRedisMessage((payload) => {
     try {
-      const parsed = JSON.parse(payload) as { originInstanceId?: string; event?: SyncEvent };
-      if (!parsed.event) return;
+      const parsed = JSON.parse(payload) as {
+        originInstanceId?: string;
+        event?: SyncEvent;
+        disconnect?: { boardId?: unknown; userId?: unknown };
+      };
       if (parsed.originInstanceId === redis.instanceId) return;
-      localHub.broadcastBoardEvent(parsed.event);
+      const { boardId, userId } = parsed.disconnect ?? {};
+      if (typeof boardId === 'string' && (userId === undefined || typeof userId === 'string')) {
+        localHub.disconnectFromBoard(boardId, userId);
+      }
+      if (parsed.event) localHub.broadcastBoardEvent(parsed.event);
     } catch {
       // Ignore malformed pub/sub payloads.
     }
@@ -153,19 +160,27 @@ export function subscribeClient(client: localHub.WsClient, boardId: string): voi
   localHub.subscribeClient(client, boardId);
 }
 
+function publish(message: Record<string, unknown>): void {
+  if (!redisActive()) return;
+  void redis
+    .publishSyncMessage(JSON.stringify({ originInstanceId: redis.instanceId, ...message }))
+    .catch(() => undefined);
+}
+
 export function broadcastBoardEvent(event: SyncEvent): void {
   localHub.broadcastBoardEvent(event);
+  publish({ event });
+}
 
-  if (!redisActive()) return;
-
-  void redis
-    .publishSyncMessage(
-      JSON.stringify({
-        originInstanceId: redis.instanceId,
-        event,
-      }),
-    )
-    .catch(() => undefined);
+/**
+ * Ends live connections to a board, on every replica in Redis mode: one
+ * person's, when it is no longer shared with them, or everybody's when it was
+ * deleted. Without Redis a connection on another replica ends at its next
+ * access check (`access-watch.ts`); every API call is refused at once.
+ */
+export function disconnectFromBoard(boardId: string, userId?: string): void {
+  localHub.disconnectFromBoard(boardId, userId);
+  publish({ disconnect: { boardId, userId } });
 }
 
 /**

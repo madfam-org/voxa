@@ -10,7 +10,7 @@ Voxa board data lives in PostgreSQL when `DATABASE_URL` is set (the platform's s
 |------|-------|-------|
 | Boards | `boards` | Includes grid JSON, owner, org |
 | Sync history | `sync_events` | Trimmed to 5000 rows per store logic |
-| Membership | `board_members` | Future sharing; schema ready |
+| Sharing | `board_members`, `board_invites` | Who a board is shared with; links not used yet (hashes only) |
 
 File-store fallback (`emptyDir` at `/app/data`) is **not** durable across pod restarts. Production must use Postgres.
 
@@ -46,6 +46,14 @@ curl -sS -H 'X-Voxa-User-Id: smoke' https://voxa-api.madfam.io/v1/boards
 ```
 
 6. Spot-check boards in web UI and run e2e smoke against staging before prod.
+
+## What is checked, and what is not
+
+Every pull request that reaches the API image dumps a synthetic database on
+PostgreSQL 15, restores it into an empty one, compares every table's row count
+and serves it with the new release (`scripts/launch/release-rehearsal.mjs`). That
+proves the schema and the procedure. It does not prove that the platform's
+scheduled backups hold Voxa's data: only the operator's restore drill does.
 
 ## Disaster recovery RPO/RTO targets (GA)
 

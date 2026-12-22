@@ -25,7 +25,7 @@ test.use({ locale: 'en-US' });
 
 const TAPS = 20;
 /** Must match DISCOVERY_CALL_URL in apps/web/src/lib/pricing.ts. */
-const DISCOVERY_CALL_URL = 'https://kalya.app/madfam';
+const DISCOVERY_CALL_URL = 'https://kalya.app/madfam?product=voxa';
 
 /**
  * Privacy choices are recorded first (the one-time consent banner is a

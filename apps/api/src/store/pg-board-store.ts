@@ -159,11 +159,12 @@ export function createPgBoardStore(databaseUrl: string): BoardStore {
   }
 
   /** The voxa#16 read rule (`canAccessBoard`) as a SQL predicate. */
-  function accessibleBy({ userId, role, orgId }: BoardActor): SQL {
+  function accessibleBy({ userId, role, orgId, sharedBoardIds = [] }: BoardActor): SQL {
     const clauses: SQL[] = [eq(boards.id, DEMO_BOARD_ID), eq(boards.ownerUserId, userId)];
     if ((role === 'editor' || role === 'admin') && orgId) {
       clauses.push(eq(boards.orgId, orgId));
     }
+    if (sharedBoardIds.length > 0) clauses.push(inArray(boards.id, [...sharedBoardIds]));
     return or(...clauses) as SQL;
   }
 

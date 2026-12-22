@@ -34,9 +34,12 @@ import {
 } from '@/lib/editor-pin';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrivacySettingsSection } from '@/components/consent-choices';
+import { DeleteDataSection } from '@/components/delete-data-section';
+import { PlanSection } from '@/components/plan-section';
 import { SettingsSyncSection } from '@/components/settings-sync-section';
 import type { SettingsSyncControl } from '@/hooks/use-settings-sync';
 import { useAppDialog } from '@/components/app-dialog';
+import { SidePanel } from '@/components/side-panel';
 import { VoiceSettingsSection } from '@/components/voice-settings-section';
 import type { DeviceVoices } from '@/hooks/use-device-voices';
 import { neutral, surface } from '@/lib/tokens';
@@ -54,6 +57,8 @@ interface SettingsPanelProps {
   speechLocale: string;
   deviceVoices: DeviceVoices;
   /** Reopen the first-run setup (signed-in communicator screen only). */
+  /** Set when the board on screen was shared with this account by someone else. */
+  onLeaveBoard?: () => void;
   onOpenFirstRun?: () => void;
   /** Opt-in settings sync between the user's devices (communicator screen). */
   settingsSync?: SettingsSyncControl;
@@ -70,6 +75,7 @@ export function SettingsPanel({
   speechLocale,
   deviceVoices,
   onOpenFirstRun,
+  onLeaveBoard,
   settingsSync,
 }: SettingsPanelProps): React.ReactNode {
   const t = useTranslations('settings');
@@ -79,18 +85,7 @@ export function SettingsPanel({
   const dialogs = useAppDialog();
 
   return (
-    <aside
-      role="dialog"
-      aria-label={t('title')}
-      style={{
-        width: 320,
-        background: surface.section,
-        color: neutral.textSubtle,
-        borderLeft: `1px solid ${neutral.borderSubtle}`,
-        padding: 16,
-        overflowY: 'auto',
-      }}
-    >
+    <SidePanel label={t('title')} width={353} onClose={onClose}>
       {dialogs.dialog}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('title')}</h2>
@@ -108,6 +103,15 @@ export function SettingsPanel({
         >
           {t('firstRun')}
         </button>
+      ) : null}
+
+      {onLeaveBoard ? (
+        <section aria-label={t('sharedBoardTitle')} style={{ marginBottom: 16 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.875rem', lineHeight: 1.5 }}>{t('sharedBoardBody')}</p>
+          <button type="button" onClick={onLeaveBoard} style={{ ...closeBtn, width: '100%' }}>
+            {t('leaveBoard')}
+          </button>
+        </section>
       ) : null}
 
       <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -485,6 +489,7 @@ export function SettingsPanel({
       ) : null}
 
       {settingsSync ? <SettingsSyncSection control={settingsSync} /> : null}
+      {signedIn ? <PlanSection /> : null}
 
       <PrivacySettingsSection signedIn={signedIn} />
 
@@ -529,7 +534,9 @@ export function SettingsPanel({
           ) : null}
         </section>
       ) : null}
-    </aside>
+
+      {signedIn ? <DeleteDataSection dialogs={dialogs} /> : null}
+    </SidePanel>
   );
 }
 

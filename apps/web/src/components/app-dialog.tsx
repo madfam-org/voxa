@@ -108,6 +108,7 @@ function AppDialog({ request, onDone }: { request: DialogRequest; onDone: () => 
         settle(false);
       }}
       style={{
+        boxSizing: 'border-box',
         maxWidth: 420,
         width: 'calc(100% - 32px)',
         background: surface.raised,

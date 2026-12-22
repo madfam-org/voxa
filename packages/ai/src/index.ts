@@ -122,5 +122,6 @@ export {
   buildTextPredictions,
   foldWord,
   predictionLanguage,
+  SPANISH_CONTINUATIONS,
   type PredictionLanguage,
 } from './predict.js';

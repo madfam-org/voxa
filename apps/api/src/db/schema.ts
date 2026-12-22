@@ -33,6 +33,13 @@ export const boards = pgTable(
   ],
 );
 
+/**
+ * People a board is shared with (see src/lib/board-sharing.ts). `editor` may
+ * change the board; `communicator` opens and uses it. The board's owner and the
+ * editors of its organization are not listed here: they reach it by the rules
+ * in src/lib/board-access.ts. `label` is what the person who shared wrote to
+ * tell members apart ("Abuela"); no name or email is stored.
+ */
 export const boardMembers = pgTable(
   'board_members',
   {
@@ -42,11 +49,40 @@ export const boardMembers = pgTable(
       .references(() => boards.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull(),
     role: text('role').notNull(),
+    label: text('label'),
+    addedBy: text('added_by'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (table) => [
     uniqueIndex('board_members_board_user_idx').on(table.boardId, table.userId),
     index('board_members_user_idx').on(table.userId),
+  ],
+);
+
+/**
+ * Pending invitations to a board: a single-use link, valid seven days. Only the
+ * SHA-256 of the link's secret is stored. `editor_limit` is the inviter's plan
+ * limit when the link was made (null = unlimited), checked again when it is
+ * accepted. The row is deleted when it is accepted, withdrawn or found expired.
+ */
+export const boardInvites = pgTable(
+  'board_invites',
+  {
+    id: text('id').primaryKey(),
+    tokenHash: text('token_hash').notNull(),
+    boardId: text('board_id')
+      .notNull()
+      .references(() => boards.id, { onDelete: 'cascade' }),
+    role: text('role').notNull(),
+    label: text('label'),
+    createdBy: text('created_by').notNull(),
+    editorLimit: integer('editor_limit'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('board_invites_token_idx').on(table.tokenHash),
+    index('board_invites_board_idx').on(table.boardId),
   ],
 );
 

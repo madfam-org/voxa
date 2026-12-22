@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { SiteFooter, SiteNav } from '@/components/site-chrome';
 import { PwaInstallBanner } from '@/components/pwa-install-banner';
-import { DISCOVERY_CALL_URL, formatMxn, formatMxnGross, PRICING, clinicListMonthlyGross } from '@/lib/pricing';
+import { VOXA_PLANS } from '@voxa/core';
+import type { PlanOffers } from '@/lib/plan-offers';
+import { DISCOVERY_CALL_URL, formatMxn, formatMxnGross, clinicListMonthlyGross } from '@/lib/pricing';
 import { brand, neutral, status, surface } from '@/lib/tokens';
 
 const section: React.CSSProperties = {
@@ -20,13 +22,17 @@ const card: React.CSSProperties = {
   padding: 24,
 };
 
+/** What is waiting for review, item by item, and how the review is recorded. */
+const CLINICAL_REVIEW_URL = 'https://github.com/madfam-org/voxa/blob/main/docs/launch/SLP_SIGNOFF.md';
+
 const FEATURE_KEYS = ['motor', 'cvi', 'voices', 'ai', 'obf', 'offline', 'janua'] as const;
 
-export function LandingPage(): React.ReactNode {
+export function LandingPage({ offers }: { offers: PlanOffers }): React.ReactNode {
   const t = useTranslations('landing');
-  const familyMonthly = formatMxnGross(PRICING.family.monthly);
-  const familyAnnual = formatMxnGross(PRICING.family.annual);
-  const clinicFrom = formatMxn(clinicListMonthlyGross());
+  const familyMonthly = formatMxnGross(offers.family.monthly);
+  const familyAnnual = offers.family.yearly === null ? null : formatMxnGross(offers.family.yearly);
+  const clinicFrom = formatMxn(clinicListMonthlyGross(offers.clinic));
+  const { familyCheckout } = offers;
 
   return (
     <div style={{ minHeight: '100dvh', background: surface.base, color: neutral.text }}>
@@ -168,6 +174,8 @@ export function LandingPage(): React.ReactNode {
                 <li>{t('parentsLi2')}</li>
                 <li>{t('parentsLi3')}</li>
                 <li>{t('parentsLi4')}</li>
+                <li>{t('parentsLi5')}</li>
+                <li>{t('parentsLi6')}</li>
               </ul>
               <Link href="/auth/signin?redirect_to=%2Fapp" style={primaryCta}>
                 {t('createAccount')}
@@ -183,19 +191,33 @@ export function LandingPage(): React.ReactNode {
                 <span style={{ fontSize: '1rem', fontWeight: 600, color: neutral.muted }}>{t('pricePerMonth')}</span>
               </p>
               <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.8125rem' }}>
-                {t('priceAnnualOption', { annual: familyAnnual })}
-                {' · '}
+                {familyAnnual ? `${t('priceAnnualOption', { annual: familyAnnual })} · ` : null}
                 {t('priceIvaNote')}
               </p>
               <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.9375rem' }}>{t('familyBody')}</p>
               <ul style={{ margin: '0 0 20px', paddingLeft: 18, color: neutral.textSecondary, lineHeight: 1.7, fontSize: '0.9375rem' }}>
-                <li>{t('familyLi1')}</li>
+                <li>{t('boardsUpTo', { boards: VOXA_PLANS.family.boards ?? 0 })}</li>
+                <li>{t('editorsUpTo', { others: (VOXA_PLANS.family.editors ?? 1) - 1 })}</li>
                 <li>{t('everythingFree')}</li>
               </ul>
-              {/* No checkout exists yet: paid plans route to a discovery call. */}
-              <a href={DISCOVERY_CALL_URL} style={secondaryCta} rel="noopener">
-                {t('bookCall')}
-              </a>
+              {/* Buttons follow the billing service: a checkout link appears only
+                  while the plan can be bought online (lib/plan-offers.ts). */}
+              {familyCheckout.monthly ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                  <a href={familyCheckout.monthly} style={secondaryCta}>
+                    {t('buyMonthly')}
+                  </a>
+                  {familyCheckout.yearly ? (
+                    <a href={familyCheckout.yearly} style={secondaryCta}>
+                      {t('buyYearly')}
+                    </a>
+                  ) : null}
+                </div>
+              ) : (
+                <a href={DISCOVERY_CALL_URL} style={secondaryCta} rel="noopener">
+                  {t('bookCall')}
+                </a>
+              )}
             </div>
             <div id="institutions" style={{ ...card, borderColor: status.premiumBorder }}>
               <p style={{ margin: '0 0 4px', color: status.warning, fontWeight: 700, fontSize: '0.8125rem' }}>
@@ -206,18 +228,20 @@ export function LandingPage(): React.ReactNode {
                 {t('priceFrom')} {clinicFrom}
                 <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: neutral.muted }}>{t('pricePerMonth')}</span>
               </p>
-              <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.8125rem' }}>
+              <p style={{ margin: '0 0 8px', color: neutral.muted, fontSize: '0.8125rem' }}>
                 {t('priceClinicDetail', {
                   // Net parts: IVA is applied to the whole total, then ceiled.
-                  base: formatMxn(PRICING.clinic.baseMonthly),
-                  seat: formatMxn(PRICING.clinic.seatMonthly),
-                  minSeats: PRICING.clinic.minSeats,
+                  base: formatMxn(offers.clinic.baseMonthly),
+                  seat: formatMxn(offers.clinic.seatMonthly),
+                  minSeats: offers.clinic.minSeats,
                 })}
               </p>
+              <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.8125rem' }}>{t('seatMeaning')}</p>
               <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.9375rem' }}>{t('instBody')}</p>
               <ul style={{ margin: '0 0 20px', paddingLeft: 18, color: neutral.textSecondary, lineHeight: 1.7, fontSize: '0.9375rem' }}>
                 <li>{t('instLi1')}</li>
                 <li>{t('instLi2')}</li>
+                <li>{t('instLi3')}</li>
                 <li>{t('everythingFree')}</li>
               </ul>
               <a
@@ -230,6 +254,17 @@ export function LandingPage(): React.ReactNode {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* What a buyer has to know before choosing Voxa for someone (ruling R89). */}
+      <section style={{ ...section, paddingBottom: 0, maxWidth: 760 }}>
+        <h2 style={{ margin: '0 0 12px', fontSize: '1.25rem' }}>{t('clinicalTitle')}</h2>
+        <p style={{ margin: 0, color: neutral.textSecondary, lineHeight: 1.6 }}>
+          {t('clinicalBody')}{' '}
+          <a href={CLINICAL_REVIEW_URL} style={{ color: brand.link }} rel="noopener">
+            {t('clinicalLink')}
+          </a>
+        </p>
       </section>
 
       {/* Conversion footer CTA */}

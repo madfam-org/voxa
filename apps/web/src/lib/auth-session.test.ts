@@ -160,6 +160,45 @@ describe('refresh-token rotation', () => {
     assert.equal(await res.json(), null);
   });
 
+  /** `POST /api/auth/session`, as lib/plan.ts sends it: Auth.js needs its CSRF pair. */
+  async function askForRenewal(cookie: string, csrf = true) {
+    const issued = await handlers.GET(new NextRequest(`${ORIGIN}/api/auth/csrf`));
+    const { csrfToken } = (await issued.json()) as { csrfToken: string };
+    const csrfCookie = issued.headers.getSetCookie().find((l) => l.includes('csrf-token='))!.split(';')[0]!;
+    return handlers.POST(
+      new NextRequest(`${ORIGIN}/api/auth/session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: `${COOKIE}=${cookie}; ${csrfCookie}` },
+        body: JSON.stringify({ csrfToken: csrf ? csrfToken : 'made-up', data: { teamRole: 'admin' } }),
+      }),
+    );
+  }
+
+  it('renews early when the page asks (a plan bought a moment ago), and reads nothing the page sends', async () => {
+    const paid = await janua.accessToken({ sub: 'user-1', roles: ['voxa:editor'], voxa_tier: 'family' });
+    janua.setRefreshAnswer({ access_token: paid, refresh_token: 'refresh-2', expires_in: 3600 });
+    const res = await askForRenewal(await sessionCookie());
+    assert.equal(janua.tokenRequests.length, 1);
+    assert.equal(((await res.json()) as { teamRole: string }).teamRole, 'editor');
+    const rotated = setCookieValue(res.headers.getSetCookie(), COOKIE)!;
+    const session = await readServerSession(
+      new Request(`${ORIGIN}/api/v1/boards`, { headers: { cookie: `${COOKIE}=${rotated}` } }),
+      { sessionHandler: handlers.GET, env },
+    );
+    assert.equal(session.token?.accessToken, paid);
+  });
+
+  it('an early renewal that Janua refuses leaves the good session as it was', async () => {
+    const res = await askForRenewal(await sessionCookie());
+    assert.equal(janua.tokenRequests.length, 1);
+    assert.equal(((await res.json()) as { user: { id: string } }).user.id, 'user-1');
+  });
+
+  it('does not renew without the CSRF token', async () => {
+    await askForRenewal(await sessionCookie(), false);
+    assert.equal(janua.tokenRequests.length, 0);
+  });
+
   it('does not call Janua while the access token is fresh', async () => {
     await handlers.GET(sessionRequest(await sessionCookie()));
     assert.equal(janua.tokenRequests.length, 0);

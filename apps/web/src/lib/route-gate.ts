@@ -16,6 +16,9 @@ export function isPublicPath(pathname: string): boolean {
     pathname === '/' ||
     pathname.startsWith('/demo') ||
     pathname.startsWith('/auth') ||
+    // A shared-board link: the page itself asks to sign in, keeping the link's
+    // secret (its fragment) out of every redirect.
+    pathname === '/join' ||
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/health') ||
     pathname.startsWith('/legal')

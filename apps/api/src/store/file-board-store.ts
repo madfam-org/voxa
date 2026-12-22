@@ -106,9 +106,11 @@ export function createFileBoardStore(initialState?: StoreState): BoardStore {
   }
 
   return {
-    async listBoardsForActor({ userId, role, orgId }) {
-      return Object.values(state.boards).filter((board) =>
-        canAccessBoard(board.id as string, board.ownerUserId, userId, role, board.orgId, orgId),
+    async listBoardsForActor({ userId, role, orgId, sharedBoardIds = [] }) {
+      return Object.values(state.boards).filter(
+        (board) =>
+          canAccessBoard(board.id as string, board.ownerUserId, userId, role, board.orgId, orgId) ||
+          sharedBoardIds.includes(board.id as string),
       );
     },
 
@@ -152,6 +154,22 @@ export function createFileBoardStore(initialState?: StoreState): BoardStore {
       }
       applyDeleteBoard(state.boards, boardId);
       persist();
+    },
+
+    async forgetPerson(userId: string, formerUserId: string) {
+      const owned = Object.values(state.boards).filter((board) => board.ownerUserId === userId);
+      const deleted = owned.filter((board) => !board.orgId).map((board) => board.id as string);
+      const kept = owned.filter((board) => board.orgId).map((board) => board.id as string);
+      for (const boardId of deleted) applyDeleteBoard(state.boards, boardId);
+      for (const boardId of kept) {
+        const { ownerUserId: _owner, ...board } = state.boards[boardId]!;
+        state.boards[boardId] = board;
+      }
+      state.events = state.events
+        .filter((event) => !deleted.includes(event.boardId as string))
+        .map((event) => (event.actorUserId === userId ? { ...event, actorUserId: formerUserId } : event));
+      persist();
+      return { deleted, kept };
     },
 
     async appendSyncEvents(events: SyncEvent[]) {

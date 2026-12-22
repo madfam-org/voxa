@@ -25,11 +25,11 @@ fixtures free of real names and health information.
 | `apps/api`                      | `@voxa/api` — Hono on Node 22: boards, sync (REST + WebSocket), media, activation events, AI, billing. Drizzle ORM on postgres-js.  |
 | `apps/web`                      | `@voxa/web` — Next.js 15 board UI, editor and settings (standalone output).                                                         |
 | `apps/mobile`                   | `@voxa/mobile` — Expo SDK 57 communicator app (EAS builds).                                                                         |
-| `packages/*`                    | `core` (domain model), `obf` (Open Board Format), `import-adapters`, `vocabulary`, `symbols`, `sync`, `access`, `ai`, `i18n`, `ui`. |
+| `packages/*`                    | `core` (domain model), `obf` (Open Board Format), `import-adapters`, `vocabulary`, `symbols`, `sync`, `access`, `ai`, `i18n`, `ui`, `clinical-review` (the reviewer's packet; never shipped). |
 | `e2e`                           | Playwright smoke, accessibility (axe), browser workflow and staging specs.                                                          |
 | `scripts/`                      | `run-unit-tests.mjs` (test discovery), `guards/` (repository guards), `launch/` (deploy smokes), `mobile/` (EAS checks).             |
 | `fixtures/`                     | Synthetic OBF/OBZ files and soak fixtures (no real names or health data).                                                           |
-| `apps/api/drizzle/migrations`   | SQL migrations, `meta/_journal.json` and their snapshots (`0000`–`0009`).                                                           |
+| `apps/api/drizzle/migrations`   | SQL migrations, `meta/_journal.json` and their snapshots (`0000`–`0010`).                                                           |
 | `k8s/production`, `k8s/staging` | Kustomize manifests (digest-pinned images).                                                                                         |
 | `enclii.yaml`                   | Enclii network and status declarations.                                                                                             |
 | `docs/`                         | Architecture, data model, auth, deploy, ops, launch and legal docs.                                                                 |
@@ -132,7 +132,8 @@ pnpm build
 - Playwright: `pnpm test:e2e:smoke`, `pnpm test:e2e:a11y`,
   `pnpm test:e2e:offline`, `pnpm test:e2e:access`, `pnpm test:e2e:voices`,
   `pnpm test:e2e:first-run`, `pnpm test:e2e:session`, `pnpm test:e2e:live`,
-  `pnpm test:e2e:settings-sync`, `pnpm --filter @voxa/e2e test:import`,
+  `pnpm test:e2e:settings-sync`, `pnpm test:e2e:sharing`, `pnpm test:e2e:delete-data`,
+  `pnpm --filter @voxa/e2e test:import`,
   `pnpm test:e2e:staging`, `pnpm test:e2e:staging:signed-in` (the five
   signed-in specs, one worker; the daily smoke runs it). Authenticated specs skip themselves without
   `JANUA_TEST_EMAIL`/`JANUA_TEST_PASSWORD` (or `VOXA_TEST_ACCESS_TOKEN`).
@@ -200,8 +201,10 @@ pnpm build
    `src/routes/events.routes.test.ts`, `src/routes/consent.pg.test.ts` and
    `src/routes/me-settings.routes.test.ts`.
 8. **Entitlements come only from the verified Janua claim.** Plan limits
-   (`maxBoardCount`, `hasFeature`) resolve from `voxa_tier` through
-   `src/lib/entitlement.ts` and fail safe to `free`. Do not add a pull from the
+   (`maxBoardCount`, `maxTeamEditors`) resolve from `voxa_tier` through
+   `src/lib/entitlement.ts` and fail safe to `free`. What each plan includes is
+   one table, `VOXA_PLANS` in `packages/core/src/plans.ts`, read by the API, the
+   landing and Settings; list there only what a plan really changes. Do not add a pull from the
    billing system, a request header or a body field that sets the tier.
    Tested in `src/lib/entitlement.test.ts` and
    `src/routes/entitlement.routes.test.ts` (real RS256 tokens).
@@ -389,6 +392,58 @@ pnpm build
     operator detail in
     [docs/deploy/ENCLII.md](./docs/deploy/ENCLII.md#replica-counts-git-records-intent-the-operator-scales-live).
 
+21. **Sharing a board is a link, a role and nothing else.** `board_members` and
+    `board_invites` (`apps/api/src/lib/board-sharing.ts`) let whoever manages a
+    board (owner, or editor/admin of its organization) share it as `editor` or
+    `communicator`. The link's secret works once, for seven days, is stored only
+    as a hash, lives in the URL fragment (`/join#…`) and travels in a request
+    body, never in a path or query string. Voxa sends nothing. Members are
+    named by the label the person who shared wrote, and a board's answers carry
+    `ownerUserId` and `orgId` only for people who manage it (`visibleBoard` in
+    `routes/boards.ts`); live events still carry the opaque id of who changed the
+    board, which a client needs to skip its own. Editors count against `team:N`
+    once per person across the owner's boards, checked when a link is made and
+    again when it is used, under a per-owner advisory lock; people who only use a
+    board never count, and a smaller plan later takes nobody away. A link opened
+    by someone who already has the board that way is not used up. Members never
+    manage: every route asks `resolveBoardAccess`, never `canEditBoard` directly.
+    Ending sharing, or deleting the board, closes the live connections at once
+    (every replica with Redis) and otherwise within a minute, because each
+    connection asks again (`src/ws/access-watch.ts`). The person's device then
+    forgets its copy and queued save, but only on the API's own refusal
+    (`BOARD_FORBIDDEN`, `BOARD_NOT_FOUND`) of a board shared with that account
+    (`isBoardAccessEnded` in `@voxa/sync`): offline, an expired sign-in, a server
+    error, or a refusal of the account's own or its organization's board keeps
+    the copy, because it may be how someone speaks. Boards that a shared board's
+    buttons open are shared one by one. Tested by one list of cases on both
+    stores (`src/test-support/board-sharing-cases.ts`), `src/ws/*.test.ts`,
+    `packages/sync/src/*.test.ts` and `e2e/specs/board-sharing.spec.ts`.
+
+22. **Prices and the buy button come from the billing service.** The landing
+    reads Voxa's prices from the public billing catalogue and asks it whether a
+    plan can be bought now (`apps/web/src/lib/plan-offers.ts`); the page never
+    waits for it and shows the committed copy
+    (`apps/web/src/lib/catalogue-snapshot.ts`) until it answers. Never type a
+    price or a checkout switch here. When a plan is not on sale, or the billing
+    service does not answer, the button goes to the discovery call. After a
+    purchase, Settings renews the session's token early
+    (`POST /api/auth/session`, which reads nothing the page sends), because the
+    plan travels in the token. Tested in `apps/web/src/lib/plan-offers.test.ts`
+    and `auth-session.test.ts`; `scripts/launch/verify-prod-prices.mjs` checks
+    production daily.
+
+23. **A person can delete everything about them, from Settings, at once.**
+    `DELETE /v1/me/data` (`apps/api/src/lib/personal-data.ts`) deletes the
+    person's own boards and all that hangs from them, their consents and trail,
+    their synced settings, their usage counts and their place on shared boards,
+    in one transaction. Boards of an organization stay with it, and what the
+    person added to other people's boards stays there under `FORMER_USER_ID`:
+    never delete words another person speaks with. The person comes from the
+    token only. A new column that names a person must be handled there:
+    `personal-data.test.ts` fails until it is, and `me-data.pg.test.ts` reads
+    every row of every table for the deleted id. The screen says what it does not
+    touch (the Janua account and the plan, which keeps charging).
+
 ## Guards
 
 Checks that keep fixed things fixed. "Unit job" is `pnpm test` in the CI
@@ -404,6 +459,7 @@ rather than passing (each one asserts how much it read).
 | Loud service suites (A-032) | with `CI` set, a `*.pg.test.*` or `*.redis.test.*` suite whose `VOXA_TEST_*` variable is unset; anywhere, a set variable whose host refuses connections | `scripts/run-unit-tests.mjs` (`SERVICE_SUITES`), tests in `scripts/guards/service-suites.test.mjs` | unit job (`pnpm test`) | voxa#43 |
 | Public-repo hygiene | RFC 1918 addresses (outside test fixtures and SVG path data), `*.svc.cluster.local` names, the operator SSH host pattern, Cloudflare tunnel ids, `@madfam.io` addresses other than role mailboxes. Real client names are checked by MADFAM's private estate scan, not in this repository. | `scripts/guards/hygiene.mjs` (per-rule allowlist by file) | CI build job | voxa#40 |
 | Claims stop-list | public copy claims with nothing behind them (SLA, offline-ready, eye-tracker integrations, gaze as an input of its own, release review by speech therapists …), the retired mailbox, the upgrade dead end | `apps/web/src/lib/claims-stoplist.test.ts` | unit job | voxa#20, voxa#36, voxa#49 |
+| Prices and plan limits | a landing price, the committed price copy or a plan limit that differs from the billing catalogue | `scripts/launch/verify-prod-prices.mjs` (its tests in `verify-prod-prices.test.mjs`) | daily smoke; `pnpm test:guards` | voxa#76 |
 | Crawling and security headers | robots, sitemap, `llms.txt` and `llms-full.txt` per host (landing host only, no claim the product cannot back; their summary opens with the product one-liner, word for word as in README.md, AGENTS.md, the repository `llms.txt` and both `package.json` descriptions); CSP, HSTS and the static header set | `apps/web/src/lib/crawling.test.ts`, `apps/web/src/lib/security-headers.test.ts`, `apps/web/src/next-config.test.ts`, `apps/api/src/middleware/security-headers.test.ts` | unit job | voxa#21, voxa#49 |
 | Authorization regressions | namespaced app roles, org scope, read-only demo board, fail-closed dev auth | `apps/api/src/routes/authz.routes.test.ts`, `apps/api/src/lib/board-access.test.ts` | unit job | voxa#16 |
 | Sessions and live sync | a token or `eyJ` in `/api/auth/session` or the session cookie; a proxied write without a same-origin `Origin`; a WebSocket opened without a ticket, with a reused one or with `?accessToken=`; sign-out over GET; a queued save sent under another account | `apps/web/src/lib/auth-session.test.ts`, `api-proxy.test.ts`, `sign-out.test.ts`, `pending-board-save.test.ts`; `apps/api/src/lib/ws-auth.test.ts`, `src/routes/ws-ticket.*.test.ts`; `e2e/specs/session-account.spec.ts`, `e2e/specs/live-sync.spec.ts` | unit job; axe job | voxa#39 |
@@ -411,9 +467,11 @@ rather than passing (each one asserts how much it read).
 | Service worker | `sw.js` must parse as plain JavaScript and never cache `/api/*` or other origins | `apps/web/src/service-worker.test.ts` | unit job | voxa#32 |
 | Auth.js on the public origin | an Auth.js URL (callback, error redirect, sign-out return) built on the server's bind address (`0.0.0.0:3000`), on a host outside `AUTH_PUBLIC_HOSTS` or on another host than the one asked (`VERIFY_SAME_HOST=1`); a non-allow-listed host must answer 400; an `AUTH_URL` in a web manifest; deploy-smoke hosts that differ from the manifest's `AUTH_PUBLIC_HOSTS` | `apps/web/src/lib/public-origin.test.ts`; `e2e/specs/auth-public-origin.spec.ts`; `scripts/launch/verify-auth-public-origin.sh` (both hosts of each environment, strict); `scripts/launch/deploy-contract.test.mjs` | unit job; axe job; after each production and staging web deploy; `pnpm test:guards` | voxa#51, voxa#52 |
 | Cosign hold | a deploy workflow whose `sigstore/cosign-installer` pin is not v3, or a Dependabot config that no longer ignores its major updates (cosign v3 signatures are not verified by the cluster's Kyverno) | `scripts/launch/deploy-contract.test.mjs` | `pnpm test:guards` | voxa#46 |
+| Dependency fixes deploy | a deploy workflow whose push paths leave out `pnpm-lock.yaml` or the root `package.json` (a fix to a transitive dependency would merge and never run) | `scripts/launch/deploy-contract.test.mjs` | `pnpm test:guards` | voxa#73 |
 | Availability floor | a PodDisruptionBudget that allows no voluntary disruption at its Deployment's manifest `replicas` (production or staging; node drains would block); production web or API below 2 replicas or without a budget. Reads git only: the live count is the operator's (invariant 20) | `scripts/launch/deploy-contract.test.mjs` | `pnpm test:guards` | voxa#54 |
 | Image optimizer off | `/_next/image` must answer 404 | `apps/web/src/next-config.test.ts`; `scripts/launch/verify-prod-image-optimizer.sh` | unit job; axe job; after each production web deploy | voxa#13 |
 | Image smoke and build identity | images on Node 22 without package managers, health 200 under the Deployment's securityContext; deploys wait until `/health` serves the commit's `build` | `.github/workflows/image-smoke.yml`, `apps/*/src/lib/build-info.test.ts`, `scripts/launch/wait-for-build.sh` | image-smoke workflow (Dockerfile, lockfile or `package.json` changes); deploy workflows | voxa#33 |
+| Release rehearsal | an API release whose migration breaks the release still serving, whose rollback does not start, whose live edits do not reach the other version, or whose backup does not restore row for row | `scripts/launch/release-rehearsal.mjs`, `.github/workflows/release-rehearsal.yml` | on pull requests that reach the API image | voxa#79 |
 | Accessibility (axe) | serious or critical WCAG 2.2 AA violations on public pages, the editor panels, `/app` in four themes and the Spanish landing, `/demo`, `/app` and settings; the demo never opens a dialog over the board (20 taps, 20 utterances, the call to action below the board, axe with it visible) | `e2e/specs/a11y.spec.ts`, `e2e/specs/demo-cta.spec.ts` (also the axe steps in `voice-choice`, `offline-media`, `first-run`, `session-account` and `settings-sync`) | axe job | voxa#4, voxa#36, voxa#40 (Spanish), voxa#44 |
 | Scan pause always ends | switch scanning left paused by a voice that never fires `end` or a recorded clip that stalls | `apps/web/src/lib/play-button-speech.test.ts`, `apps/web/src/lib/play-button-media.test.ts`, `e2e/specs/scan-pause.spec.ts` | unit job; axe job (`test:e2e:voices`) | voxa#44, voxa#49 |
 
@@ -435,12 +493,16 @@ until a credentialed reviewer has done one (ruling R89).
    the mobile bundle export and `pnpm build`. `a11y`: the built standalone web
    server and API, the image-optimizer check, axe, and the browser specs
    (`offline`, `access`, `voices`, `import`, `first-run`, `session`, `live`,
-   `settings-sync`) and the strict auth public-origin smoke. A change to a
+   `sharing`, `settings-sync`) and the strict auth public-origin smoke. A change to a
    Dockerfile, the lockfile, a `package.json` or the build-identity helpers
-   also runs `image-smoke.yml`.
+   also runs `image-smoke.yml`. A change that reaches the API image also runs
+   `release-rehearsal.yml`: the image production runs now and the new one, side
+   by side on a throwaway PostgreSQL 15 and Redis with synthetic data. A
+   migration that the running release cannot live with fails there: ship it in
+   two steps (add first, remove after the next release).
 2. **Merge to `main`.** The deploy workflows whose path filters match
-   (`apps/web/**` or `apps/api/**`, `packages/**`, the Dockerfile) start for
-   production and staging at the same time. A change that touches only root
+   (`apps/web/**` or `apps/api/**`, `packages/**`, the Dockerfile, the lockfile
+   and the root `package.json`) start for production and staging at the same time. A change that touches only root
    docs, `docs/**` or other non-app paths deploys nothing; a change under
    `k8s/` is applied by Argo CD directly, except `replicas:` (invariant 20).
 3. **Build, sign, pin.** Each workflow builds the image with `GIT_SHA`,
@@ -478,7 +540,7 @@ until a credentialed reviewer has done one (ruling R89).
 
 | Workflow                                                     | Trigger                                                        | Effect                                                                           |
 | ------------------------------------------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `deploy-voxa-api.yml`                                        | push to `main` touching `apps/api/**`, `packages/**`; dispatch | build, cosign-sign, pin digest in `k8s/production`, wait for `/health` to serve this commit's `build` |
+| `deploy-voxa-api.yml`                                        | push to `main` touching `apps/api/**`, `packages/**`, `pnpm-lock.yaml` or the root `package.json`; dispatch | build, cosign-sign, pin digest in `k8s/production`, wait for `/health` to serve this commit's `build` |
 | `deploy-voxa-web.yml`                                        | push to `main` touching `apps/web/**`, `packages/**`; dispatch | same for web (`/api/health` `build`); then smoke `/demo`, `/_next/image` → 404 and the strict auth public-origin smoke on both production web hosts |
 | `deploy-voxa-api-staging.yml`, `deploy-voxa-web-staging.yml` | push to `main` with the same paths (plus the workflow file); dispatch | build, cosign-sign, pin digest in `k8s/staging`, wait for the staging host to serve this commit's `build` (web: then the strict auth smoke on both staging web hosts); never gates production. Skipped unless the repository variable `STAGING_ENABLED` is `true` (staging retired 2026-10-18) |
 | `mobile-eas.yml`, `mobile-eas-submit.yml`, `ghcr-public.yml` | dispatch only                                                  | EAS build/submit, package visibility                                             |
@@ -528,47 +590,44 @@ blocks production use, **P1** next, **P2** planned, **P3** cleanup.
 
 | Item                                                                                                                                                                                                                         | Why it matters                                                                                                                                                                          | Priority | Kind                                                                            | Tracking |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------- | -------- |
-| **Clinical review of record is pending (ruling R89).** No credentialed speech-language pathologist has reviewed the es-MX core vocabulary, the core-size order, the Spanish symbol keywords, the Spanish predictor table or the agreement rules. The June 2026 "SLP sign-off" was an internal product check and is withdrawn (`docs/launch/SLP_SIGNOFF.md`). | Clinical accuracy for real communicators; public copy must keep saying "pending clinical review". | P1 | Owner (engage a reviewer of record) | R89 |
+| **Clinical review of record is pending (ruling R89).** No credentialed speech-language pathologist has reviewed the es-MX core vocabulary, the core-size order, the Spanish symbol keywords, the Spanish predictor table or the agreement rules. The June 2026 "SLP sign-off" was an internal product check and is withdrawn (`docs/launch/SLP_SIGNOFF.md`). | Clinical accuracy for real communicators; public copy must keep saying "pending clinical review". | P1 | Owner (engage a reviewer of record; the packet to hand them is `pnpm --filter @voxa/clinical-review packet`, see `docs/launch/SLP_SIGNOFF.md`) | R89 |
 | **Mobile store builds are not set up.** The app is on Expo SDK 57, shows symbols and bundles in CI, but the EAS project, the App Store Connect and Google Play listings and the repository variables and secrets the mobile workflows read do not exist yet. | No preview or store build has ever been produced; the workflows stop with a message naming each missing variable. | P1 | Owner setup (names and commands in `docs/launch/MOBILE_GA.md`) | — |
-| **Three mobile build-tool advisories have no compatible fix.** `node-forge` (Expo CLI code signing; no patched release), `braces` (Metro file watcher and the shadcn CLI; no patched release) and `decode-uri-component` 0.2 under `expo-router`'s `query-string` 7 (the fix, 0.5, is ESM-only and `query-string` 7 loads it with `require`). | Dev and build tooling, except `decode-uri-component`, which ships in the app and only parses the app's own deep links. | P3 | Upstream (re-check on each Expo SDK release) | — |
-| **Staging is retired.** Staging was retired on 2026-10-18 (its Argo CD app and namespace were removed); the staging hostnames answer 502. The staging deploy workflows and the daily signed-in specs are skipped while the repository variable `STAGING_ENABLED` is unset. `k8s/staging/` stays in git for a future staging. | Changes reach production without a staging rehearsal; the CI `a11y` job and the production deploy smokes are the remaining pre- and post-merge checks. | P2 | Owner decision (bring staging back or remove `k8s/staging/` and the staging workflows); to restore: recreate the environment, then set `STAGING_ENABLED=true` | — |
-| **Paid tiers are not grantable yet.** The API reads the plan tier from the Janua `voxa_tier` claim. As of 2026-11-26 the push that writes the claim for user subscriptions (billing → Janua) exists in code but is not verified live: self-serve checkout is off in production and a failed purchase-time notice is logged, not retried. Treat paid tiers as not grantable until one is observed. | Nobody can hold `family` or `clinic`, so every user gets the free limits (one board). Fails safe: no one gets a paid tier they did not buy. | P1 | Ecosystem work outside this repo; no Voxa change is needed once tokens carry the claim | Y1 |
-| **Production and staging do not bind `REDIS_URL` yet.** Both API Deployments read it from `voxa-secrets` (optional), but production's `/health/ready` reports `syncHub: local`, so the key is not set there (staging unverified). | With two production replicas, a co-editor on the other pod sees no live change and presence counts one pod. Data is safe (writes are compare-and-set). | P1 | Platform operator: add `REDIS_URL` (shared Redis with AUTH, this app's own DB index) to `voxa-secrets` for each environment, then `REQUIRE_REDIS=1 ./scripts/launch/verify-prod-redis.sh` | — |
+| **Three packages under the mobile tooling keep an advisory whose fix does not fit.** `glob` 13 (Expo CLI; one of its two fixes is only in 14), `minimatch` 10 (`glob` and `@expo/fingerprint`; the fix is in 11) and `decode-uri-component` 0.2 under `expo-router`'s `query-string` 7 (the fix, 0.5.1, is ESM-only and `query-string` 7 loads it with `require`). | Build tooling, except `decode-uri-component`, which ships in the app and only parses the app's own deep links. | P3 | Upstream (re-check on each Expo SDK release) | — |
+| **Staging is retired.** Staging was retired on 2026-10-18 (its Argo CD app and namespace were removed); the staging hostnames answer 502. The staging deploy workflows and the daily signed-in specs are skipped while the repository variable `STAGING_ENABLED` is unset. `k8s/staging/` stays in git for a future staging. | The API's releases are rehearsed on the pull request (`release-rehearsal.yml`: migrations, rolling update, live edits across versions, rollback, restored backup) and the web's in the CI `a11y` job against the built server. What no rehearsal covers: the cluster itself, the real identity service and real traffic. | P3 | Owner decision (bring staging back or remove `k8s/staging/` and the staging workflows); to restore: recreate the environment, then set `STAGING_ENABLED=true` | — |
+| **No paid plan has been observed end to end yet.** The chain is built: billing sends the identity service the plan id (`voxa_family`, `voxa_clinic`) and retries until it lands, the identity service puts `voxa_tier` in every token it mints, and the API grants that plan's limits. The hosted checkout is off in the billing service, so nobody has bought one. | Until one purchase is watched from payment to limits, treat the chain as untested in production. Fails safe: no one gets a paid plan they did not buy. | P1 | Owner: open the checkout for `voxa` in the billing service and buy the first Family plan. No Voxa change is needed: the landing's buttons follow the billing service | Y1 |
+| **Production has no Redis address yet.** The API Deployment reads `REDIS_URL` from the `voxa-api-runtime` ExternalSecret; until the platform's secret intake writes the value, `/health/ready` reports `syncHub: local`. | With two production replicas, a co-editor on the other pod sees no live change and presence counts one pod. Data is safe (writes are compare-and-set). | P1 | Platform operator: write `redis_url` through the intake target `voxa/api-runtime` (shared Redis with AUTH, this app's own DB index), then `REQUIRE_REDIS=1 ./scripts/launch/verify-prod-redis.sh` | — |
 | **Media bytes live in the shared PostgreSQL.** Uploads are size-capped, type-checked and quota-bound per user, but the bytes are stored in `media_assets.data`. | Large media grows the shared database, its backups and WAL. | P2 | Owner ruling (object storage behind signed URLs) | — |
 | **Prettier is not enforced.** `pnpm format` exists but CI does not check it, and several files predate it.                                                                                                                   | Formatting drifts and creates noise in unrelated PRs.                                                                                                                                   | P3       | Engineering work (one reformat, then a CI check)                                | —        |
 | **Selva predictions are off.** `SELVA_ENABLED` defaults to `false`, so every text suggestion comes from the local predictor. Turning it on needs a Janua service client for this edge, its id and secret delivered to the API, and a local model behind Selva for `restricted` requests. | Until then suggestions are rule-based only. Turning it on early is safe (every failure falls back to local) but pointless. | P2 | Ecosystem and operator work; no Voxa code change is needed | — |
-| **The privacy policy does not list the `settings_sync` purpose yet.** Settings sync (invariant 18) is opt-in and its in-product consent text says what is shared, but the public privacy policy (`legal.privacy` in the catalogs) predates it. | Access settings can reveal a disability (sensitive data); the policy should name every purpose that stores personal data. | P1 | Owner and counsel (policy wording), then a copy change in the three catalogs | voxa#47 |
 | **Kyverno signature exceptions are still in both overlays.** `k8s/*/signature-policyexception.yaml` exempt the Voxa Deployments from image-signature verification. Removing them is voxa#34, which waits on read-only cluster checks (Argo diff mode and prune policy) so the removal cannot stall the Argo apps. | Signed images are not verified at admission until then. | P2 | Owner (run the checks in voxa#34, then merge it) | voxa#34 |
 | **cosign is held at v2 (cosign-installer v3).** cosign v3 signatures are OCI 1.1 referrer bundles, which the cluster's Kyverno does not verify yet. | Taking cosign v3 before Kyverno verifies it would fail admission once the exceptions above are gone. | P3 | Ecosystem work in Enclii (Kyverno that verifies the bundle format), then the installer major | voxa#46 |
-| **Deploy workflow comments still describe the removed `AUTH_URL` pin.** The comment above the strict auth smoke in `deploy-voxa-web.yml` and `deploy-voxa-web-staging.yml` says the manifest still pins `AUTH_URL`; the code is right (strict smoke, no pin). | Misleading to a reader; no behaviour change. | P3 | Engineering work (fold into the next web change; editing the staging workflow re-runs the staging web deploy) | — |
 | **One internal literal left in deploy-functional files.** The Kubernetes web deployments still carry the OAuth client id as a literal. (The `apps/web/src/lib/pricing.ts` comment that pointed at a now-private pricing document was reworded on 2026-10-04.) | The operational and commercial docs moved out on 2026-10-03; this needs a deploy-touching change. | P2 | Engineering work (read the client id from configuration) | — |
 
 The Next image optimizer gap listed here before 2026-10-02 is closed (#13,
 invariant 6).
 
-## Commercial pipeline state (2026-11-26)
+## Commercial pipeline state (2026-12-22)
 
 What is true for Voxa at each stage of MADFAM's commercial pipeline, read on
-`main` and against the public hosts on 2026-11-26:
+`main` and against the public hosts on 2026-12-22:
 
 - **Discovery.** `voxa.madfam.io` serves `robots.txt`, `sitemap.xml` and
   `llms.txt` (built in `apps/web/src/lib/crawling.ts`; guarded by the
   "Crawling and security headers" row under [Guards](#guards)). No visitor
   analytics loads on it.
-- **Conversion.** Family and Clinic are purchasable tiers in Dhanam's
-  catalogue. The landing shows their prices from `apps/web/src/lib/pricing.ts`,
-  typed to match the catalogue rather than read from it. There is no
-  self-serve checkout: every paid-plan call to action goes to a discovery call
-  on the MADFAM booking page.
+- **Conversion.** The landing reads Family's and the institutional plan's prices
+  from the billing catalogue. Family's button opens the hosted checkout when the
+  billing service sells it, and a discovery call on the MADFAM booking page
+  until then (today). The institutional plan is always quoted after a call.
 - **Fulfillment.** The API grants limits from the Janua `voxa_tier` claim; no
-  paid tier has been observed granted end to end (row "Paid tiers are not
-  grantable yet" under [Pending work and known gaps](#pending-work-and-known-gaps)).
+  paid plan has been observed granted end to end (row "No paid plan has been
+  observed end to end yet" under [Pending work and known gaps](#pending-work-and-known-gaps)).
 - **Customer success.** Contact is the `hola@madfam.io` role mailbox; public
-  copy claims no SLA (the claims stop-list guard). `status.madfam.io` does not
-  list Voxa yet ([README › Environments](./README.md#environments)).
-- **Virality and expansion.** No bundle or partner plan exists. Clinic is
-  priced per seat on the landing, but Dhanam's checkout sends a quantity of
-  one, so seats cannot be bought online.
+  copy claims no SLA (the claims stop-list guard). `status.madfam.io` lists
+  Voxa's landing, app and API.
+- **Virality and expansion.** No bundle or partner plan exists. The
+  institutional plan is priced per seat and checkout sends a quantity of one, so
+  its seats are invoiced, not bought online.
 
 Cross-repo source: the
 [2026-11-26 business pipeline audit](https://github.com/madfam-org/internal-devops/blob/main/audits/2026-11-26-business-pipeline/README.md)
@@ -604,14 +663,14 @@ in MADFAM's private operations repository.
   Janua access token: `voxa_tier`, one of `free`, `family`, `clinic`.
   `src/lib/entitlement.ts` reads it from the token `teamAuth()` has already
   verified (`TeamContext.tierClaim`) and holds the one tier → features table
-  (`boards:N`, `ai:*`, `team:N`, `reports`). Dhanam (billing) is the only
+  (`boards:N`, `ai:basic`, `team:N`). Dhanam (billing) is the only
   writer of the claim and writes it through Janua; Voxa never calls Dhanam.
   Exact values only (never a plan or SKU id); a missing, malformed or unknown
   claim resolves to `free` and logs one line without the claim value.
   `GET /v1/billing/entitlement` answers `{ tier, features, source: 'janua' }`.
-  A tier change reaches Voxa when the user's next token is minted. The push
-  that writes the claim for user subscriptions is not built yet (gate Y1), so
-  paid tiers are not grantable and every user resolves to `free`.
+  A tier change reaches Voxa when the user's next token is minted (Settings can
+  ask for one). Billing sends the plan id, never its own tier names; the
+  identity service reads `voxa_clinic` as product `voxa`, tier `clinic`.
 - **Selva (model gateway).** Text predictions use Selva's OpenAI-compatible
   `/v1/chat/completions` (`src/lib/selva.ts`), authenticated by a Janua
   `client_credentials` token for this service's own client (scope

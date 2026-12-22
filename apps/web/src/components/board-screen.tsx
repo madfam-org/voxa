@@ -60,10 +60,13 @@ import {
 import {
   accountMayEditBoard,
   editorModeAllowed,
+  isSharedEditor,
   isTrustedEditorSession,
+  managesBoard,
   ownsBoard,
   remoteEditorRole,
 } from '@/lib/editor-access';
+import { leaveSharedBoard } from '@/lib/board-sharing';
 import { logButtonActivation } from '@/lib/log-activation';
 import { speakButton, speakText, subscribeSpeechActivity } from '@/lib/play-button-speech';
 import { presentBoardForDisplay } from '@/lib/board-presentation';
@@ -78,6 +81,8 @@ import { GridSettingsPanel } from '@/components/grid-settings-panel';
 import { RecordedMediaPanel } from '@/components/recorded-media-panel';
 import { WordFormsPanel } from '@/components/word-forms-panel';
 import { BoardAuditPanel } from '@/components/board-audit-panel';
+import { SharePanel } from '@/components/share-panel';
+import { usePanelsCoverBoard } from '@/components/side-panel';
 import { SyncStatusBanner } from '@/components/sync-status-banner';
 import { DraggableButtonShell, EditorGridCell } from '@/components/editor-grid-cell';
 import { VisualScheduleView } from '@/components/visual-schedule-view';
@@ -125,6 +130,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
   const [babbleActive, setBabbleActive] = useState(false);
   const [speechActive, setSpeechActive] = useState(false);
@@ -147,8 +153,10 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     renameBoard,
     duplicateBoard,
     deleteBoard,
+    forgetBoard,
     setBoard,
     syncStatus,
+    accessNotice,
     error,
     warnings,
     pendingSave,
@@ -176,9 +184,12 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     userId: sessionUserId,
   });
 
+  const boardAccess = boardCatalog.find((item) => item.id === boardId)?.access;
   const editorAccess = {
     boardId,
     boardOwnerUserId: board.ownerUserId,
+    boardOrgId: board.orgId,
+    boardAccess,
     isAuthenticated,
     sessionUserId,
     sessionTeamRole,
@@ -187,6 +198,9 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
   const ownBoard = ownsBoard(editorAccess);
   const canEnterEditor = editorModeAllowed(editorAccess);
   const accountCanEdit = accountMayEditBoard(editorAccess);
+  const sharedEditor = isSharedEditor(editorAccess);
+  const canManage = managesBoard(editorAccess);
+  const onDemoBoard = boardId === DEMO_BOARD_ID;
 
   const displaySettings = effectiveDisplaySettings(settings, board.display);
 
@@ -196,13 +210,22 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     if (!remoteEditor || !isAuthenticated) return;
     setRole(
       remoteEditorRole(
-        { boardId, boardOwnerUserId: board.ownerUserId, isAuthenticated, sessionUserId, sessionTeamRole },
+        {
+          boardId,
+          boardOwnerUserId: board.ownerUserId,
+          boardOrgId: board.orgId,
+          boardAccess,
+          isAuthenticated,
+          sessionUserId,
+          sessionTeamRole,
+        },
         !editorPinIsConfigured() || isEditorUnlocked(),
       ),
     );
-  }, [remoteEditor, isAuthenticated, sessionTeamRole, sessionUserId, boardId, board.ownerUserId]);
+  }, [remoteEditor, isAuthenticated, sessionTeamRole, sessionUserId, boardId, board.ownerUserId, board.orgId, boardAccess]);
 
-  // The demo board is read-only: leave editor mode whenever it is shown.
+  // The demo board, and a board shared only to use, are read-only: leave editor
+  // mode whenever one is shown.
   useEffect(() => {
     if (canEnterEditor) return;
     setRole('communicator');
@@ -212,6 +235,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
   useEffect(() => {
     setBabbleActive(false);
     setCompletedStepIds(new Set());
+    setShareOpen(false);
   }, [boardId]);
 
   const viewBoard = useMemo(
@@ -356,7 +380,9 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     [formatSuggestion, settings.whisperMode, speechLocale],
   );
 
-  const switchScanEnabled = settings.accessMode === 'switch' && !isEditor;
+  // Scanning a board that Settings hides would choose buttons nobody can see.
+  const boardHidden = usePanelsCoverBoard() && settingsOpen;
+  const switchScanEnabled = settings.accessMode === 'switch' && !isEditor && !boardHidden;
   const eyeDwellEnabled = settings.accessMode === 'eye-tracking' && !isEditor;
   const scanPaused = settings.pauseScanWhileSpeaking && speechActive;
 
@@ -490,6 +516,26 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     }
   }, [createBoard, dialogs, newBoardTemplate, reportFailure, settings.contentLocale, tcx]);
 
+  // A board someone shared with this account: stop using it. It leaves the list
+  // and this device; whoever shared it can make a new link.
+  const handleLeaveBoard = useCallback(async () => {
+    const confirmed = await dialogs.confirm(tcx('leaveBoardConfirm', { name: board.name }), {
+      confirmLabel: tcx('leaveBoard'),
+    });
+    if (!confirmed) return;
+    setBusy(true);
+    try {
+      await leaveSharedBoard(boardId);
+      setSettingsOpen(false);
+      await forgetBoard();
+      reloadCatalog();
+    } catch (err) {
+      void reportFailure(err);
+    } finally {
+      setBusy(false);
+    }
+  }, [board.name, boardId, dialogs, forgetBoard, reloadCatalog, reportFailure, tcx]);
+
   // First-run setup: once per user and device, for a signed-in user with no
   // board yet, on the communicator screen only (never /app/edit or /demo).
   useEffect(() => {
@@ -501,11 +547,17 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
         catalog: boardCatalog,
         userId: sessionUserId,
         done: isFirstRunDone(sessionUserId),
+        noticeShowing: accessNotice !== null,
       })
     ) {
       setFirstRunOpen(true);
     }
-  }, [boardCatalog, catalogStatus, isAuthenticated, remoteEditor, sessionUserId]);
+  }, [accessNotice, boardCatalog, catalogStatus, isAuthenticated, remoteEditor, sessionUserId]);
+
+  // The list can load, and offer the setup, before the API refuses the board.
+  useEffect(() => {
+    if (accessNotice) setFirstRunOpen(false);
+  }, [accessNotice]);
 
   const handleFirstRunCreate = useCallback(
     async (templateId: StarterTemplateId, contentLocale: string, name: string): Promise<FirstRunCreateResult> => {
@@ -914,10 +966,10 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           }}
         >
           {!canEnterEditor ? (
-            <>{tcx('remoteDemoReadOnly')}</>
-          ) : ownBoard && !trustedEditorSession && !isEditor ? (
+            <>{tcx(onDemoBoard ? 'remoteDemoReadOnly' : 'remoteSharedReadOnly')}</>
+          ) : (ownBoard || sharedEditor) && !trustedEditorSession && !isEditor ? (
             <>
-              {tcx('remoteOwnBoard')}{' '}
+              {tcx(ownBoard ? 'remoteOwnBoard' : 'remoteSharedBoard')}{' '}
               <button type="button" onClick={() => void handleRoleChange('editor')} style={secondaryBtn}>
                 {tcx('editMyBoard')}
               </button>
@@ -974,7 +1026,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           <span style={{ opacity: 0.7, fontSize: '0.875rem' }}>{board.name}</span>
         )}
 
-        {isAuthenticated && (isEditor || !canEnterEditor) && (
+        {isAuthenticated && (isEditor || onDemoBoard) && (
           <>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8125rem' }}>
               {tcx('template')}
@@ -1006,7 +1058,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
                 </button>
               </>
             ) : null}
-            {isEditor && boardId !== DEMO_BOARD_ID ? (
+            {isEditor && canManage ? (
               <button type="button" onClick={() => void handleDeleteBoard()} disabled={busy} style={secondaryBtn}>
                 {tcx('delete')}
               </button>
@@ -1029,7 +1081,9 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           style={selectStyle}
           aria-label={tcx('teamRole')}
           disabled={remoteEditor || !canEnterEditor}
-          title={canEnterEditor ? undefined : tcx('demoReadOnlyShort')}
+          title={
+            canEnterEditor ? undefined : tcx(onDemoBoard ? 'demoReadOnlyShort' : 'sharedReadOnlyShort')
+          }
         >
           <option value="communicator">{tcx('roleCommunicator')}</option>
           <option value="editor">{tcx('roleEditor')}</option>
@@ -1059,6 +1113,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           type="button"
           onClick={() => {
             setUsageOpen(false);
+            setShareOpen(false);
             setSettingsOpen((v) => !v);
           }}
           style={secondaryBtn}
@@ -1066,12 +1121,26 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           {tc('settings')}
         </button>
 
-        {isEditor && isAuthenticated ? (
+        {isEditor && canManage ? (
           <>
             <button
               type="button"
               onClick={() => {
                 setSettingsOpen(false);
+                setAuditOpen(false);
+                setUsageOpen(false);
+                setShareOpen((v) => !v);
+              }}
+              aria-expanded={shareOpen}
+              style={secondaryBtn}
+            >
+              {tcx('share')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsOpen(false);
+                setShareOpen(false);
                 setAuditOpen((v) => !v);
                 setUsageOpen(false);
               }}
@@ -1083,6 +1152,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
               type="button"
               onClick={() => {
                 setSettingsOpen(false);
+                setShareOpen(false);
                 setUsageOpen((v) => !v);
                 setAuditOpen(false);
               }}
@@ -1215,7 +1285,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
       {importLimit ? (
         <ImportLimitNotice
           limit={importLimit.limit}
-          canDelete={accountCanEdit}
+          canDelete={canManage}
           busy={busy}
           onExportObf={() => void handleExport()}
           onExportObz={() => void handleExportObz()}
@@ -1384,6 +1454,11 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
             signedIn={isAuthenticated}
             speechLocale={speechLocale}
             deviceVoices={deviceVoices}
+            onLeaveBoard={
+              !remoteEditor && isAuthenticated && !onDemoBoard && (boardAccess === 'read' || sharedEditor)
+                ? handleLeaveBoard
+                : undefined
+            }
             settingsSync={remoteEditor ? undefined : settingsSync}
             onOpenFirstRun={
               !remoteEditor && isAuthenticated
@@ -1396,7 +1471,15 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           />
         )}
 
-        {usageOpen && isEditor && isAuthenticated ? (
+        {shareOpen && isEditor && canManage ? (
+          <SharePanel
+            boardId={boardId}
+            opensOthers={board.grid.buttons.some((btn) => btn.navigateToBoardId && btn.navigateToBoardId !== board.id)}
+            onClose={() => setShareOpen(false)}
+          />
+        ) : null}
+
+        {usageOpen && isEditor && canManage ? (
           <UsageReportPanel
             boardId={boardId}
             signedIn={isAuthenticated}
@@ -1405,7 +1488,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
           />
         ) : null}
 
-        {auditOpen && isEditor && isAuthenticated ? (
+        {auditOpen && isEditor && canManage ? (
           <BoardAuditPanel
             boardId={boardId}
             signedIn={isAuthenticated}

@@ -196,6 +196,21 @@ export async function getMediaAsset(
   };
 }
 
+/**
+ * File driver: media of the deleted boards goes with them; what the person
+ * added to other boards stays there, no longer under their id.
+ */
+export function reassignMedia(
+  fromUserId: string,
+  toUserId: string,
+  deletedBoardIds: readonly string[],
+): void {
+  for (const [id, asset] of fileMedia) {
+    if (deletedBoardIds.includes(asset.boardId)) fileMedia.delete(id);
+    else if (asset.ownerUserId === fromUserId) fileMedia.set(id, { ...asset, ownerUserId: toUserId });
+  }
+}
+
 /** Test helper */
 export function resetFileMediaForTests(): void {
   fileMedia.clear();

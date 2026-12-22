@@ -13,7 +13,7 @@
 
 - `apps/api/src/app.ts`: Hono app; middleware order on `/v1/*` (address rate limit, body limits, auth-failure limit, `teamAuth`, user rate limit); routes under `/v1/*`, `/health`, `/health/ready`, WebSocket `/v1/ws`; `app.onError` scrubs database errors.
 - `apps/api/src/index.ts`: startup (store, migrations under an advisory lock, sync hub, utterance-retention timer), fail-closed without `DATABASE_URL` in production, graceful shutdown (`src/lib/graceful-shutdown.ts`: readiness 503, WebSockets closed with 1001, in-flight requests drained, exit within `SHUTDOWN_DEADLINE_MS`).
-- `apps/api/src/db/`: `client.ts` (`getSharedDb()`, one pool per process), `startup-retry.ts`, `schema.ts`; migrations in `apps/api/drizzle/migrations/` (`0000`–`0009`, `meta/_journal.json`, snapshots).
+- `apps/api/src/db/`: `client.ts` (`getSharedDb()`, one pool per process), `startup-retry.ts`, `schema.ts`; migrations in `apps/api/drizzle/migrations/` (`0000`–`0010`, `meta/_journal.json`, snapshots).
 - `apps/api/src/store/`: PostgreSQL store (compare-and-set writes, scoped queries) and the atomic JSON file store; `board-import.ts` (imports create new boards).
 - `apps/api/src/lib/`: `janua.ts` (JWKS verification), `board-access.ts` (roles and org scope), `entitlement.ts` (`voxa_tier` claim), `consents.ts` and `utterance-retention.ts`, `user-settings.ts` (opt-in settings sync), `ws-tickets.ts` (single-use WebSocket tickets), `graceful-shutdown.ts`, `selva.ts` (optional model gateway, off), `media-store.ts` and `media-sniff.ts`, `build-info.ts`.
 - `apps/api/src/middleware/`: rate limits, body limits, security headers, `teamAuth`. `apps/api/src/ws/`: sync hub (local or Redis).

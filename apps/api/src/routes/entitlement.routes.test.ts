@@ -84,7 +84,7 @@ describe('entitlement from the Janua voxa_tier claim', () => {
     assert.equal(body.tier, 'clinic');
     assert.equal(body.source, 'janua');
     assert.ok(body.features.includes('boards:unlimited'));
-    assert.ok(body.features.includes('ai:full'));
+    assert.ok(body.features.includes('team:unlimited'));
   });
 
   it('a token without the claim resolves to free', async () => {

@@ -31,6 +31,7 @@ export const PUBLIC_PAGES = [
   '/demo',
   '/legal/privacy',
   '/legal/terms',
+  '/legal/organizations',
   '/legal/accessibility',
   '/legal/symbols',
 ] as const;
@@ -38,7 +39,7 @@ export const PUBLIC_PAGES = [
 /** Path prefixes crawlers may read (each also under every non-default locale). */
 const ALLOWED_PREFIXES = ['/demo', '/legal/'] as const;
 
-const DISALLOWED_PREFIXES = ['/app', '/auth', '/api'] as const;
+const DISALLOWED_PREFIXES = ['/app', '/auth', '/join', '/api'] as const;
 
 /** Lower-cased host without port, or '' when absent. */
 export function normalizeHost(host: string | null | undefined): string {
@@ -269,9 +270,10 @@ export function buildLlmsFullTxt(origin: string): string {
     '- Shipped: boards saved to the cloud and opened on any signed-in device; when two people save the same version, one save wins and the other is told, so nothing is overwritten silently.',
     '- Shipped: roles (communicator, editor, admin) come from the person\'s MADFAM account and are limited to their organization.',
     '- Shipped: live updates between devices while a board is open.',
+    '- Shipped (web): share one board with another person by a single-use link, to use it or to edit it, and stop at any time; Voxa sends no email. How many people may edit follows the plan.',
     '- Shipped: sign-in with the MADFAM account, with "switch account" and "sign in as someone else" for shared tablets; signing out or switching clears the previous account\'s boards and pending changes from the device.',
     '- Shipped (web, opt-in): communicator and access settings that follow the person between their devices, turned on with a separate consent; the chosen voice stays on each device, changes made offline catch up later, and turning it off deletes the server copy.',
-    '- Not yet: inviting a care team from inside Voxa; settings sync in the mobile app; a therapist changing a communicator\'s settings from their own account.',
+    '- Not yet: giving an organization\'s colleagues their role from inside Voxa; settings sync in the mobile app; a therapist changing a communicator\'s settings from their own account.',
     '',
     '## Privacy and consent',
     '',

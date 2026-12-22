@@ -219,3 +219,11 @@ export const tokens = {
 } as const;
 
 export type Tokens = typeof tokens;
+
+/**
+ * The typeface of everything that is not a board button: the device's own
+ * sans-serif, so there is nothing to download and it is the same offline.
+ * Without one the browser falls back to its default serif. Board buttons keep
+ * the browser's control font, the one their words have always had.
+ */
+export const textFont = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
