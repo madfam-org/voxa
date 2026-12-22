@@ -5,6 +5,11 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ## [Unreleased]
 
+### Legal
+
+- The privacy notice names the company, every kind of data Voxa stores, each purpose and whether it is optional, the processors, how long data is kept and how to exercise ARCO rights, under Mexico's 2025 data-protection law. The terms are under Mexican law (they named Delaware's) and say how plans, cancellation and the pending clinical review work.
+- New terms for organizations (`/legal/organizations`): seats, permissions, and the agreement under which MADFAM handles personal data on an organization's behalf.
+
 ### Deleting one's data
 
 - Settings has «Borrar mis datos de Voxa»: it says what goes and what stays with the account's own numbers, asks for a typed word (and the editor PIN when the tablet has one), deletes it on the server, empties the browser and signs out (`GET/DELETE /v1/me/data`). Boards of an organization stay with it, and what the person added to other people's boards stays there without their id. The Janua account and the plan are not touched.

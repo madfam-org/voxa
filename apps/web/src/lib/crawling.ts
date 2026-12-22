@@ -31,6 +31,7 @@ export const PUBLIC_PAGES = [
   '/demo',
   '/legal/privacy',
   '/legal/terms',
+  '/legal/organizations',
   '/legal/accessibility',
   '/legal/symbols',
 ] as const;

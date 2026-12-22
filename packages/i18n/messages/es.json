@@ -33,7 +33,8 @@
     "terms": "Términos",
     "accessibility": "Accesibilidad",
     "footerTagline": "Voxa es comunicación aumentativa y alternativa (CAA) para familias, terapeutas y aulas — planificación motora, diseño accesible para CVI y sincronización en la nube cuando estés listo.",
-    "symbolCredits": "Créditos de símbolos"
+    "symbolCredits": "Créditos de símbolos",
+    "organizations": "Para organizaciones"
   },
   "consent": {
     "ariaLabel": "Opciones de privacidad",
@@ -472,84 +473,152 @@
       "lastUpdatedLabel": "Última actualización: {date}"
     },
     "privacy": {
-      "title": "Política de privacidad",
-      "lastUpdated": "7 de junio de 2026",
-      "intro": "Voxa es una plataforma de comunicación aumentativa y alternativa (CAA) operada por MADFAM. Esta política describe cómo recopilamos, usamos y protegemos la información cuando utilizas voxa.madfam.io y servicios relacionados.",
+      "title": "Aviso de privacidad",
+      "lastUpdated": "22 de diciembre de 2026",
+      "intro": "Este aviso explica qué datos personales trata Voxa, para qué, con quién se comparten y cómo ejercer tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares vigente. Voxa es una herramienta de comunicación aumentativa y alternativa: no es un expediente clínico ni lo sustituye.",
       "sections": [
         {
-          "title": "Información que recopilamos",
-          "content": "Recopilamos información de cuenta de Janua SSO (nombre, correo, id de usuario), datos de tableros de comunicación que creas o sincronizas, telemetría de uso opcional si optas por participar, y registros estándar del servicio (dirección IP, agente de usuario, marcas de tiempo) para seguridad y fiabilidad."
+          "title": "Quién responde por tus datos",
+          "content": "El responsable es Innovaciones MADFAM S.A.S. de C.V. («MADFAM»), sociedad mexicana con domicilio en Río Pánuco 101, Col. Vista Hermosa, C.P. 62290, Cuernavaca, Morelos, México, que opera Voxa. Nuestro departamento de datos personales atiende tus solicitudes en privacy@madfam.io. Cuando una escuela, una clínica o un centro contrata Voxa para su equipo, esa organización es la responsable de los datos de las personas a las que atiende, y MADFAM los trata por su cuenta: en ese caso aplica también el aviso de privacidad de la organización, y las reglas que nos obligan están en los Términos para organizaciones."
         },
         {
-          "title": "Cómo usamos la información",
-          "content": "Usamos tus datos para proporcionar sincronización de tableros CAA, colaboración en equipo, funciones de accesibilidad y predicciones opcionales asistidas por IA. No vendemos enunciados ni datos de tableros a terceros. Las funciones de IA envían solo el contexto mínimo necesario y solo cuando has optado por participar."
+          "title": "Qué datos tratamos",
+          "content": "Solo los que hacen falta para que Voxa funcione y los que decidas compartir:",
+          "subsections": [
+            {
+              "title": "Cuenta",
+              "content": "Tu nombre, correo e identificador, que recibimos de Janua, el servicio de identidad de MADFAM, y los permisos y la organización que tenga tu cuenta."
+            },
+            {
+              "title": "Tableros",
+              "content": "Sus nombres, palabras y frases, y las fotos, grabaciones de voz y videos que subas o importes."
+            },
+            {
+              "title": "Ajustes de comunicación y acceso",
+              "content": "Por ejemplo, el escaneo por interruptor o la permanencia del puntero. Se guardan en tu dispositivo; en nuestro servidor, solo si activas la sincronización de ajustes."
+            },
+            {
+              "title": "Conteo de uso, solo si lo permites",
+              "content": "Qué botón se pulsó y cuándo. Nunca lo que se dijo."
+            },
+            {
+              "title": "Tableros compartidos",
+              "content": "Qué cuentas pueden abrir un tablero, con qué permiso, y la palabra que escribas para reconocerlas. No pedimos el correo de las personas con quienes compartes."
+            },
+            {
+              "title": "Tus decisiones de privacidad",
+              "content": "Qué permitiste o retiraste y en qué fecha, para poder demostrar que las respetamos."
+            },
+            {
+              "title": "Pago y factura, si contratas un plan",
+              "content": "Tu plan, tu historial de pagos y los datos fiscales que nos des para tu CFDI. Los datos de tu tarjeta los recibe directamente el procesador de pagos."
+            },
+            {
+              "title": "Datos técnicos",
+              "content": "Dirección IP, tipo de navegador y registros de funcionamiento y de seguridad del servicio."
+            }
+          ]
         },
         {
-          "title": "Menores y tutores",
-          "content": "Voxa puede usarse por menores con supervisión de tutores o clínicos. La creación de cuentas y la facturación las gestionan adultos. No recopilamos intencionalmente perfiles de marketing de menores. Los tutores pueden solicitar acceso, corrección o eliminación de los datos del dependiente contactándonos."
+          "title": "Datos sensibles, y datos de menores",
+          "content": "Usar un comunicador, los ajustes de acceso o las palabras de un tablero pueden revelar una discapacidad o el estado de salud de una persona. Son datos personales sensibles: los tratamos solo para dar el servicio y con consentimiento expreso. Si la persona que se comunica es menor de edad, o no puede consentir por sí misma, lo da quien ejerce la patria potestad o la tutela. No escribas diagnósticos, medicamentos ni notas clínicas en los tableros: Voxa no los necesita. No hacemos perfiles publicitarios de nadie."
         },
         {
-          "title": "Almacenamiento y retención",
-          "content": "Los datos de tableros se almacenan en PostgreSQL cifrado en nuestra infraestructura en la nube. Puedes exportar tableros en Open Board Format (OBF). Conservamos los datos mientras tu cuenta esté activa y por un periodo limitado tras el cierre para integridad de copias de seguridad, salvo que la ley exija más tiempo."
+          "title": "Para qué los usamos",
+          "content": "Distinguimos lo necesario de lo que tú eliges:",
+          "subsections": [
+            {
+              "title": "Necesario para el servicio",
+              "content": "Crear y proteger tu cuenta; guardar tus tableros y abrirlos en tus dispositivos; mostrarlos a las personas con quienes los compartas; cobrar tu plan y emitir tu CFDI; darte soporte; cuidar la seguridad del servicio, y cumplir obligaciones legales."
+            },
+            {
+              "title": "Solo si lo permites",
+              "content": "Sugerir palabras mientras armas un mensaje; contar qué botones se usan, para la persona dueña del tablero y su terapeuta, y llevar tus ajustes de un dispositivo a otro. Cada una es una opción aparte, todas empiezan apagadas y Voxa funciona sin ninguna. Las cambias cuando quieras en Ajustes, en Privacidad."
+            },
+            {
+              "title": "Texto de lo que se dice",
+              "content": "No lo guardamos. La única excepción posible es una organización con contrato y convenio de tratamiento de datos, con una autorización aparte de la persona o de quien la representa; en ese caso se borra a los 90 días. Hoy ninguna organización lo tiene activado."
+            }
+          ]
         },
         {
-          "title": "Compartición",
-          "content": "Compartimos datos solo con proveedores de infraestructura (alojamiento, identidad, pagos cuando aplique) bajo contrato, o cuando lo exija la ley. Los registros clínicos pertenecen a los sistemas de tu proveedor de salud — Voxa es una herramienta de comunicación, no un historial clínico electrónico."
+          "title": "Sugerencias de palabras",
+          "content": "Las calcula el propio servidor de Voxa con reglas escritas por el proyecto. El mensaje que armas no se guarda ni se envía a ningún servicio de inteligencia artificial externo. Si eso cambiara, te lo avisaríamos antes y te pediríamos permiso."
         },
         {
-          "title": "Tus opciones",
-          "content": "Puedes optar por no participar en telemetría de IA en Ajustes. Puedes exportar o eliminar tableros según tu rol. Puedes cerrar sesión en cualquier momento para terminar tu sesión del navegador."
+          "title": "Con quién los compartimos",
+          "content": "No vendemos datos personales. Los tratan por cuenta nuestra, y según nuestras instrucciones, estos encargados: Hetzner Online GmbH (servidores en Alemania y Finlandia), Cloudflare, Inc. (entrega del sitio y seguridad, Estados Unidos y presencia global), Stripe (pagos), Facturapi, de Wandu Technologies S.A.P.I. de C.V. (timbrado de CFDI, México), y Resend, Inc. (correos del servicio, Estados Unidos). La identidad (Janua), el cobro (Dhanam) y la facturación (Karafiel) son servicios de la propia MADFAM. Fuera de eso, solo los comunicamos a terceros en los casos que la ley permite o cuando una autoridad competente lo exige."
+        },
+        {
+          "title": "Cuánto tiempo los conservamos",
+          "content": "Tus tableros y sus archivos, hasta que los borres o cierres tu cuenta. El conteo de uso, hasta que la persona dueña borre ese historial o el tablero. Los ajustes sincronizados, hasta que apagues la sincronización: en ese momento se borran del servidor. Un enlace para compartir, siete días o hasta que se use. Los registros de pago y fiscales, el plazo que exigen las leyes, de al menos cinco años. Las copias de respaldo se renuevan por ciclos: lo que borras desaparece de ellas al cumplirse el ciclo."
+        },
+        {
+          "title": "Tus derechos",
+          "content": "Puedes acceder a tus datos, corregirlos, cancelarlos y oponerte a su tratamiento (derechos ARCO), y revocar tu consentimiento. Muchas cosas las haces sin pedirlas: exportar tus tableros en Open Board Format, borrarlos, dejar de compartirlos y cambiar tus opciones de privacidad. Para lo demás, escribe a privacy@madfam.io desde el correo de tu cuenta, o acredita de otra forma tu identidad o tu representación (por ejemplo, la patria potestad), y dinos qué derecho quieres ejercer y sobre qué datos. Te respondemos en un plazo máximo de 20 días hábiles y, si procede, lo hacemos efectivo en los 15 días hábiles siguientes. Es gratuito. Si no estás conforme, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno. Si tus datos los trata una organización, dirige la solicitud a ella; nosotros la ayudamos a responderte."
+        },
+        {
+          "title": "Cookies y almacenamiento en tu dispositivo",
+          "content": "Usamos una cookie cifrada para mantener tu sesión y las que necesita el inicio de sesión. No usamos cookies de publicidad ni de analítica. Para funcionar sin conexión, Voxa guarda en tu dispositivo los tableros que abriste, los cambios pendientes y tus ajustes; al cerrar sesión o cambiar de cuenta borra los tableros y los cambios pendientes."
         },
         {
           "title": "Seguridad",
-          "content": "Usamos TLS en tránsito, controles de acceso y prácticas de seguridad de la plataforma MADFAM. Ningún método es 100% seguro; reporta inquietudes a hola@madfam.io."
+          "content": "Ciframos los datos en tránsito y limitamos quién puede ver cada tablero a su dueña o dueño, a las personas con quienes lo comparte y al equipo de su organización. Si una vulneración afecta de forma significativa tus derechos, te lo informaremos de inmediato para que puedas tomar medidas. Para reportar un problema de seguridad, escribe a security@madfam.io."
         },
         {
-          "title": "Cambios",
-          "content": "Publicaremos actualizaciones en esta página con una fecha revisada de “Última actualización”. Los cambios materiales pueden notificarse por correo o aviso en el producto."
+          "title": "Cambios a este aviso",
+          "content": "Publicamos aquí cada versión con su fecha. Si el cambio es relevante, como una finalidad nueva, te avisamos por correo o dentro de Voxa antes de que aplique y, cuando la ley lo pide, te pedimos otra vez tu consentimiento."
         }
       ]
     },
     "terms": {
       "title": "Términos del servicio",
-      "lastUpdated": "7 de junio de 2026",
-      "intro": "Estos términos rigen tu uso de Voxa en voxa.madfam.io y servicios MADFAM relacionados. Al usar Voxa, aceptas estos términos.",
+      "lastUpdated": "22 de diciembre de 2026",
+      "intro": "Estos términos rigen el uso de Voxa, que opera Innovaciones MADFAM S.A.S. de C.V. («MADFAM»). Al crear una cuenta o usar Voxa los aceptas. Si contratas para una escuela, una clínica o un centro, aplican además los Términos para organizaciones.",
       "sections": [
         {
-          "title": "Descripción del servicio",
-          "content": "Voxa proporciona tableros CAA sincronizados en la nube, edición en equipo para cuidadores y terapeutas de lenguaje, modos de accesibilidad y funciones opcionales asistidas por IA. El servicio se ofrece “según disponibilidad” durante fases de vista previa y disponibilidad general."
+          "title": "Qué es Voxa",
+          "content": "Un tablero de comunicación aumentativa y alternativa que convierte toques, interruptores o permanencia del puntero en voz. Incluye sincronización, tableros compartidos, opciones de accesibilidad y sugerencias de palabras opcionales. Lo que existe hoy, y lo que todavía no, está en la lista pública de capacidades del proyecto."
         },
         {
-          "title": "Cuentas",
-          "content": "Inicias sesión a través de Janua (auth.madfam.io). Eres responsable de la actividad bajo tu cuenta y de mantener la confidencialidad de tu sesión. Notifícanos de inmediato cualquier acceso no autorizado."
+          "title": "Tu cuenta",
+          "content": "Entras con tu cuenta MADFAM. Cuida tu acceso y avísanos en cuanto sospeches que alguien más lo usa. Las cuentas y las compras las hacen personas adultas; una persona menor de edad usa Voxa con el permiso y la guía de quien ejerce la patria potestad o la tutela."
+        },
+        {
+          "title": "Tu contenido",
+          "content": "Tus tableros, fotos y grabaciones son tuyos. Nos permites guardarlos, sincronizarlos y mostrarlos a quien tú decidas, y nada más. Sube solo contenido que puedas usar, y fotos de otras personas con su permiso. Puedes llevarte tus tableros en Open Board Format cuando quieras."
         },
         {
           "title": "Uso aceptable",
-          "content": "No uses Voxa para acosar, subir contenido ilegal, eludir seguridad o interferir con el servicio. No uses símbolos o voz generados para suplantar identidades o violar la ley aplicable."
+          "content": "No uses Voxa para dañar, acosar o hacerte pasar por alguien, para subir contenido ilegal ni para eludir la seguridad del servicio."
         },
         {
-          "title": "Contenido y propiedad",
-          "content": "Conservas la propiedad de los tableros y medios que subes. Concedes a MADFAM una licencia limitada para alojar, sincronizar y mostrar ese contenido solo para operar el servicio. La exportación OBF sigue disponible para evitar dependencia."
+          "title": "Voxa no es atención clínica",
+          "content": "Voxa no es un dispositivo médico, no diagnostica y no sustituye a una terapeuta del lenguaje. El vocabulario en español, el orden de los tableros núcleo, las palabras clave de los símbolos, las sugerencias y las reglas de concordancia los escribió el proyecto: ninguna especialista en lenguaje con cédula los ha revisado todavía. Lo decimos aquí y en la aplicación hasta que esa revisión exista. No dependas de Voxa como único medio para pedir ayuda en una emergencia."
         },
         {
-          "title": "Aviso clínico",
-          "content": "Voxa no es un dispositivo médico salvo que se indique y apruebe expresamente. No proporciona diagnóstico ni tratamiento. Los clínicos siguen siendo responsables de la evaluación y las decisiones terapéuticas."
+          "title": "Planes y pagos",
+          "content": "El plan gratuito no requiere tarjeta. Los precios, lo que incluye cada plan y sus límites están en la página de precios, en pesos mexicanos y con IVA incluido; antes de pagar ves el total. El cobro lo hace Dhanam, el servicio de cobros de MADFAM, mediante un procesador de pagos, y emitimos un CFDI por cada pago. Una suscripción se renueva sola al final de cada periodo hasta que la canceles; al cancelar conservas el plan hasta el final del periodo pagado y no se cobra otro. Después tu cuenta pasa al plan gratuito: conservas todos tus tableros y puedes usarlos y exportarlos, pero no crear más allá del límite del plan. El plan para organizaciones se cotiza y se factura aparte."
         },
         {
-          "title": "Planes de pago",
-          "content": "Cuando la facturación esté habilitada a través de MADFAM (Dhanam), los términos de suscripción, reembolsos e impuestos se presentarán al pagar. Los niveles gratuitos pueden tener límites de uso."
+          "title": "Disponibilidad y soporte",
+          "content": "Hacemos lo razonable para que Voxa funcione siempre, y los tableros que abriste siguen funcionando sin conexión, pero no prometemos un porcentaje de disponibilidad. El estado del servicio se publica en status.madfam.io. El soporte es por correo, en hola@madfam.io."
         },
         {
-          "title": "Terminación",
-          "content": "Puedes dejar de usar Voxa en cualquier momento. Podemos suspender el acceso por violaciones de estos términos o para proteger la plataforma. Al terminar, exporta tus tableros cuando sea posible antes del cierre de cuenta."
+          "title": "Terminar",
+          "content": "Puedes dejar de usar Voxa y pedir el cierre de tu cuenta cuando quieras; cancela antes tu plan. Podemos suspender una cuenta que incumpla estos términos o ponga en riesgo a otras personas, y te diremos el motivo. Si cerramos tu cuenta sin que hayas incumplido, o dejamos de ofrecer Voxa, te avisaremos antes, podrás exportar tus tableros y te reembolsaremos la parte no usada del periodo pagado."
         },
         {
-          "title": "Limitación de responsabilidad",
-          "content": "En la máxima medida permitida por la ley, MADFAM no es responsable de daños indirectos o consecuentes. Nuestra responsabilidad agregada se limita a las tarifas pagadas en los doce meses anteriores al reclamo, o cincuenta dólares estadounidenses si no se pagaron tarifas."
+          "title": "Responsabilidad",
+          "content": "Ofrecemos Voxa tal como está. No respondemos por servicios de terceros que no controlamos ni por daños causados por caso fortuito o fuerza mayor. Nada en estos términos limita los derechos que te da la Ley Federal de Protección al Consumidor ni nuestra responsabilidad por dolo o negligencia grave."
         },
         {
           "title": "Ley aplicable",
-          "content": "Estos términos se rigen por las leyes del Estado de Delaware, EE. UU., sin considerar reglas de conflicto de leyes, excepto donde las protecciones obligatorias al consumidor de tu jurisdicción apliquen."
+          "content": "Se rigen por las leyes de los Estados Unidos Mexicanos. Si algo no te parece, escríbenos primero a hola@madfam.io. Si no lo resolvemos, son competentes los tribunales de Cuernavaca, Morelos, sin perjuicio de tu derecho a acudir a la Procuraduría Federal del Consumidor (PROFECO). Si hay diferencias entre idiomas, prevalece el texto en español."
+        },
+        {
+          "title": "Cambios",
+          "content": "Publicamos cada versión con su fecha. Si el cambio es relevante, como el precio o lo que incluye tu plan, te avisamos por correo al menos 30 días naturales antes, y puedes cancelar sin penalización."
         }
       ]
     },
@@ -628,6 +697,69 @@
               "href": "https://github.com/madfam-org/voxa"
             }
           ]
+        }
+      ]
+    },
+    "organizations": {
+      "title": "Términos para organizaciones",
+      "lastUpdated": "22 de diciembre de 2026",
+      "intro": "Para escuelas, clínicas y centros que contratan el plan institucional de Voxa. Completan los Términos del servicio e incluyen el convenio por el que MADFAM trata datos personales por cuenta de la organización. Se aceptan al firmar la cotización o la orden de servicio que los menciona.",
+      "sections": [
+        {
+          "title": "Lo que contratas",
+          "content": "Un plan mensual para tu organización, con tableros ilimitados y el informe de uso por tablero. El precio es una base por organización más un monto por asiento, con el mínimo de asientos que diga tu cotización. Se factura cada mes con CFDI."
+        },
+        {
+          "title": "Qué es un asiento",
+          "content": "Cada persona de tu equipo con un permiso de Voxa: edición, terapia del lenguaje o administración. Las niñas, los niños, las personas usuarias y sus familias no ocupan asiento, aunque tengan su propia cuenta o un tablero compartido. Puedes cambiar a quién le das un asiento cuando quieras. Si sumas personas a tu equipo, el monto se ajusta desde la siguiente factura."
+        },
+        {
+          "title": "Tu equipo y sus permisos",
+          "content": "La organización nombra al menos a una persona administradora. Ella da y retira los permisos de su equipo, y responde de que cada cuenta la use una sola persona. Quien edita ve todos los tableros de la organización; quien no tiene permiso, solo los que le compartan. Retira los permisos de quien deje tu equipo el mismo día."
+        },
+        {
+          "title": "Tratamiento de datos: quién es quién",
+          "content": "La organización es la responsable de los datos personales de las personas a las que atiende, y MADFAM es la encargada: los trata por cuenta de la organización, solo para alojar, sincronizar, respaldar y mostrar sus tableros, y siguiendo sus instrucciones. Los datos incluyen los de menores y pueden ser sensibles, porque usar un comunicador o sus ajustes de acceso puede revelar una discapacidad."
+        },
+        {
+          "title": "Lo que le toca a la organización",
+          "content": "Tener un aviso de privacidad que cubra este uso. Obtener y conservar el consentimiento expreso y por escrito para tratar datos sensibles, de la persona o de quien ejerza la patria potestad o la tutela. Darnos instrucciones lícitas. Atender las solicitudes de derechos ARCO. Nombrar los tableros con una clave o un nombre de pila y no escribir en ellos diagnósticos, medicamentos ni notas clínicas: Voxa no es un expediente clínico."
+        },
+        {
+          "title": "Lo que le toca a MADFAM",
+          "content": "Tratar los datos solo según las instrucciones de la organización y no usarlos para nada más, tampoco para entrenar modelos de inteligencia artificial. No transferirlos a terceros, salvo instrucción de la organización o requerimiento de una autoridad competente, que le avisaremos si la ley lo permite. Guardar confidencialidad, también después de terminar la relación. Ayudar a responder una solicitud ARCO en los 5 días hábiles siguientes a que nos la pida, sin costo."
+        },
+        {
+          "title": "Seguridad",
+          "content": "Mantenemos, como mínimo: cifrado en tránsito y en reposo; control de acceso por roles con el menor privilegio necesario; registro de cambios en los tableros; respaldos periódicos con verificación de restauración; separación lógica entre los datos de cada organización, y gestión de vulnerabilidades. No reduciremos estas medidas mientras tratemos tus datos."
+        },
+        {
+          "title": "Si hay una vulneración",
+          "content": "Si una vulneración de seguridad afecta datos de la organización, le avisamos sin dilación y, en todo caso, dentro de las 48 horas siguientes a conocerla, con la información que necesite para informar a las personas afectadas."
+        },
+        {
+          "title": "Subencargados",
+          "content": "La organización autoriza que nos apoyemos en: Hetzner Online GmbH (servidores, Alemania y Finlandia), Cloudflare, Inc. (red y seguridad, Estados Unidos y presencia global), Facturapi, de Wandu Technologies S.A.P.I. de C.V. (timbrado de CFDI, México), y Resend, Inc. (correos del servicio, Estados Unidos). Respondemos por ellos como si actuáramos nosotros. Avisamos de uno nuevo con al menos 30 días naturales de anticipación, y la organización puede oponerse por causa justificada."
+        },
+        {
+          "title": "Al terminar",
+          "content": "Entregamos a la organización todos sus tableros en Open Board Format, un formato abierto que leen otras aplicaciones, dentro de los 15 días naturales siguientes y sin condicionarlo a ningún pago. A los 30 días naturales de la entrega borramos los datos de nuestros sistemas, incluidos los respaldos según sus ciclos de rotación, salvo lo que la ley nos obligue a conservar, y damos constancia por escrito."
+        },
+        {
+          "title": "Verificación",
+          "content": "La organización puede comprobar el cumplimiento de estos términos una vez al año, con una solicitud de información o una auditoría avisada con 10 días hábiles, en horario laboral."
+        },
+        {
+          "title": "Registro del texto hablado",
+          "content": "Está apagado. Voxa solo guarda lo que se dice si la organización lo pide por escrito y además cada persona, o quien la representa, lo autoriza aparte. En ese caso se borra a los 90 días."
+        },
+        {
+          "title": "Revisión clínica",
+          "content": "Ninguna especialista en lenguaje con cédula ha revisado todavía el vocabulario, el orden de los tableros, las palabras clave, las sugerencias ni las reglas de concordancia de Voxa. Tu equipo decide qué usar con cada persona. Avisaremos a las organizaciones cuando esa revisión exista y qué cambió con ella."
+        },
+        {
+          "title": "Vigencia",
+          "content": "El plan es mensual y puedes cancelarlo antes de la siguiente factura. Las obligaciones sobre datos personales siguen vigentes hasta que terminemos de borrarlos."
         }
       ]
     }
