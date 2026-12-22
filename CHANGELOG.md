@@ -5,6 +5,10 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ## [Unreleased]
 
+### Dependencies
+
+- Current releases of the packages under the API server (`hono`, `@hono/node-server` 2, `@hono/node-ws`, `ws`) and under the mobile and build tooling. The `shadcn` command-line tool, which nothing used, is no longer installed.
+
 ### Operations docs and tests
 
 - Availability and alerting docs say what is true ([#54](https://github.com/madfam-org/voxa/pull/54)). `replicas:` in `k8s/production` records the intended floor (web 2, API 2); the Argo CD app ignores `/spec/replicas`, so a replica change in git does not reach the cluster and the platform operator scales and verifies live (`docs/deploy/ENCLII.md`, `docs/ops/RUNBOOK.md`, `AGENTS.md` invariant 20). The runbook and deploy guide now say how an outage reaches on-call (critical platform alerts through Alertmanager and Courier), what covers Voxa today, the pending platform change that adds the production `voxa` namespace to the client availability alerting, including the critical `ClientDeploymentUnavailable` ([enclii#695](https://github.com/madfam-org/enclii/pull/695)), and that the status page is not an alert path.
