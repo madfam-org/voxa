@@ -41,6 +41,10 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 - Current releases of the packages under the API server (`hono`, `@hono/node-server` 2, `@hono/node-ws`, `ws`) and under the mobile and build tooling. The `shadcn` command-line tool, which nothing used, is no longer installed.
 
+### Text
+
+- Text outside the board's buttons uses the device's sans-serif typeface; none was set, so browsers showed their default serif. The words on the buttons do not change.
+
 ### Operations docs and tests
 
 - API releases are rehearsed on the pull request, in place of the retired staging: the image production runs and the new one side by side, through the migration, a rolling update, live edits between the two, a rollback and a restored backup, on throwaway services with synthetic data (`release-rehearsal.yml`).
