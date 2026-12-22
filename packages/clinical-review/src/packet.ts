@@ -123,6 +123,44 @@ function coreWords(): ReviewSection {
   };
 }
 
+/** Words that sit on more than one button of the same board, with the English word behind each. */
+function repeatedWords(): ReviewSection {
+  const boards = [
+    ['core-60', 'Núcleo 60'],
+    ['core-47', 'Núcleo 47'],
+    ['core-100', 'Núcleo 100'],
+  ] as const;
+  const items = boards.flatMap(([templateId, name]) => {
+    const english = new Map(
+      createStarterBoard(templateId, { locale: 'en-US' }).grid.buttons.map((button) => [button.id, word(button)]),
+    );
+    const places = new Map<string, BoardButton[]>();
+    for (const button of byPlace(spanishBoard(templateId))) {
+      places.set(word(button), [...(places.get(word(button)) ?? []), button]);
+    }
+    return [...places]
+      .filter(([, buttons]) => buttons.length > 1)
+      .map(([label, buttons]) => ({
+        id: `repetidas/${templateId}/${label}`,
+        cells: [
+          label,
+          name,
+          buttons.map((b) => `fila ${b.position.row + 1}, columna ${b.position.column + 1}`).join('; '),
+          buttons.map((b) => english.get(b.id) ?? '').join('; '),
+        ],
+      }));
+  });
+  return {
+    id: 'repetidas',
+    title: 'Palabras que aparecen dos veces en un tablero',
+    guide:
+      'Cada botón traduce una palabra distinta del tablero en inglés, y a veces las dos traducciones coinciden. Decide si el segundo botón se queda, si debe decir otra cosa o si ese lugar sirve mejor a otra palabra. Cambiarlo cambia el plan motor de quien ya lo aprendió.',
+    columns: ['Palabra', 'Tablero', 'Dónde está', 'En inglés'],
+    pictures: false,
+    items,
+  };
+}
+
 /** What a tapped message becomes: every core verb in every person, then whole messages. */
 function agreement(): ReviewSection {
   const board = spanishBoard('core-100');
@@ -188,7 +226,7 @@ function symbolKeywords(): ReviewSection {
 }
 
 export function reviewSections(): ReviewSection[] {
-  return [coreOrder(), coreWords(), agreement(), suggestions(), symbolKeywords()];
+  return [coreOrder(), coreWords(), repeatedWords(), agreement(), suggestions(), symbolKeywords()];
 }
 
 const csvCell = (value: string) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
