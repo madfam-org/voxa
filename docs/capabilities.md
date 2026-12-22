@@ -123,7 +123,8 @@ of clinical review until one has happened.
 | Capability | Status | Evidence |
 | --- | --- | --- |
 | Settings shows the plan the account holds and what it allows, and picks up a plan bought a moment ago without signing in again | Shipped (web) | `apps/web/src/lib/auth-session.test.ts`, `apps/api/src/lib/entitlement.test.ts` |
-| Buying the Family plan online | Not yet: the checkout is not open; the button books a call | `apps/web/src/lib/plan-offers.test.ts` |
+| Buying the Family plan online | Not yet: the checkout is not open; the button books a call. Once it opens, the button leads to it by itself and the buyer comes back to their boards | `apps/web/src/lib/plan-offers.test.ts` |
+| Managing or cancelling a Family plan paid online: a link in Settings to Dhanam, MADFAM's billing service | Shipped (web) | `apps/web/src/components/plan-section.tsx` |
 | The institutional plan, by seats | Quoted after a call and invoiced | — |
 
 ## Team sync and co-editing

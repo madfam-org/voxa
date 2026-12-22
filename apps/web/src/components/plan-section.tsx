@@ -4,14 +4,15 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { VOXA_PLANS, type VoxaPlanName } from '@voxa/core';
 import { Link } from '@/i18n/navigation';
-import { loadPlan, refreshPlan } from '@/lib/plan';
+import { loadPlan, MANAGE_PLAN_URL, refreshPlan } from '@/lib/plan';
 import { brand, neutral, status, surface } from '@/lib/tokens';
 
 type Note = { kind: 'changed'; plan: VoxaPlanName } | { kind: 'unchanged' | 'failed' };
 
 /**
  * Settings section: the plan this account holds and what it allows, as the API
- * grants it, and a way to pick up a plan bought a moment ago.
+ * grants it, a way to pick up a plan bought a moment ago, and the way to
+ * manage or cancel a plan paid online.
  */
 export function PlanSection(): React.ReactNode {
   const t = useTranslations('plan');
@@ -78,6 +79,15 @@ export function PlanSection(): React.ReactNode {
           <Link href="/#pricing" style={{ color: brand.link, fontSize: '0.875rem' }}>
             {t('seePlans')}
           </Link>
+        ) : null}
+        {/* Family is paid online, so its payer cancels online. An institutional plan is invoiced apart. */}
+        {plan === 'family' ? (
+          <a
+            href={MANAGE_PLAN_URL}
+            style={{ color: brand.link, fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
+          >
+            {t('manage')}
+          </a>
         ) : null}
       </div>
     </section>

@@ -1,6 +1,9 @@
 import { isVoxaPlanName, type VoxaPlanName } from '@voxa/core';
 import { apiFetch } from './api-client';
 
+/** Where a plan paid online is managed and cancelled: Dhanam, MADFAM's billing service. */
+export const MANAGE_PLAN_URL = 'https://app.dhan.am/billing';
+
 /** The plan the API grants the signed-in account now (`voxa_tier` of its token). */
 export async function loadPlan(): Promise<VoxaPlanName> {
   const res = await apiFetch('/v1/billing/entitlement', { cache: 'no-store' });
