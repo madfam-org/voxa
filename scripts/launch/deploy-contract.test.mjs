@@ -20,6 +20,10 @@
 //    replica count (minAvailable below replicas), or node drains block. This
 //    reads git only: Argo CD ignores /spec/replicas, so the live count is the
 //    platform operator's to scale and verify (docs/deploy/ENCLII.md).
+// 4. A dependency fix reaches production. A fix to a transitive dependency
+//    changes only pnpm-lock.yaml (and `pnpm.overrides` in package.json), so
+//    every deploy workflow must start on those files, or the fix is merged and
+//    never runs.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -146,6 +150,39 @@ describe('deploy contract: cosign-installer held at v3 (voxa#46)', () => {
   it('the pin helper reads the version comment', () => {
     const sha = '398d4b0eeef1380460a10c8013a76f728fb906ac';
     assert.deepEqual(cosignInstallerPins(`        uses: sigstore/cosign-installer@${sha} # v4.1.2`), [{ sha, version: 'v4.1.2' }]);
+  });
+});
+
+/** The `on.push.paths` entries of a workflow, comments and quotes removed. */
+export function pushPaths(workflow) {
+  const paths = [];
+  let inside = false;
+  for (const line of workflow.split('\n')) {
+    if (/^\s+paths:\s*$/.test(line)) inside = true;
+    else if (inside && /^\s*#/.test(line)) continue;
+    else if (inside) {
+      const match = /^\s+-\s*["']?([^"'#]+?)["']?\s*(?:#.*)?$/.exec(line);
+      if (!match) break;
+      paths.push(match[1]);
+    }
+  }
+  return paths;
+}
+
+describe('deploy contract: a dependency fix is deployed', () => {
+  for (const rel of DEPLOY_WORKFLOWS) {
+    it(`${path.basename(rel)} starts when only the lockfile or the overrides change`, () => {
+      const paths = pushPaths(read(rel));
+      assert.ok(paths.includes('packages/**'), `${rel}: push paths not read (no packages/** entry)`);
+      for (const file of ['pnpm-lock.yaml', 'package.json']) {
+        assert.ok(paths.includes(file), `${rel}: a change to ${file} alone deploys nothing`);
+      }
+    });
+  }
+
+  it('the helper stops at the end of the list and skips comments', () => {
+    const workflow = 'on:\n  push:\n    paths:\n      - "a/**"\n      # why\n      - b.yaml # note\n\npermissions:\n  - "c"\n';
+    assert.deepEqual(pushPaths(workflow), ['a/**', 'b.yaml']);
   });
 });
 

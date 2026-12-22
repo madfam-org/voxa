@@ -8,6 +8,9 @@ on:
       - "apps/api/**"
       - "packages/**"
       - "apps/api/Dockerfile"
+      # A fixed dependency changes only these, and is not fixed until it runs.
+      - "pnpm-lock.yaml"
+      - "package.json"
       - ".github/workflows/deploy-voxa-api-staging.yml"
       - "!k8s/staging/kustomization.yaml"
 
