@@ -20,6 +20,10 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 - One table says what each plan includes, and the API, the landing and Settings read it. The plan descriptions no longer name what does not differ between plans (usage reports, word suggestions) or does not exist («profiles»).
 - Settings shows the account's plan and can pick up a new one at once.
 
+### On a phone
+
+- Settings, sharing, usage, the audit trail and the grid size open over the whole screen on a phone, where they used to share it with the board. Escape and the back gesture close them; turning the phone keeps what was on them.
+
 ### Sharing a board
 
 - Whoever manages a board can share it by link, to use it or to use and edit it. The link works once, for seven days; Voxa sends nothing and asks for no email. The panel shows who has the board, by a word the person who shared wrote, and ends it at any time. A child or a relative opens it from their own account; someone it was shared with can leave it (`/v1/boards/:id/sharing|invites|members`, `/v1/board-invites`, migration `0010_board_sharing`).

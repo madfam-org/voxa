@@ -39,6 +39,7 @@ import { PlanSection } from '@/components/plan-section';
 import { SettingsSyncSection } from '@/components/settings-sync-section';
 import type { SettingsSyncControl } from '@/hooks/use-settings-sync';
 import { useAppDialog } from '@/components/app-dialog';
+import { SidePanel } from '@/components/side-panel';
 import { VoiceSettingsSection } from '@/components/voice-settings-section';
 import type { DeviceVoices } from '@/hooks/use-device-voices';
 import { neutral, surface } from '@/lib/tokens';
@@ -84,18 +85,7 @@ export function SettingsPanel({
   const dialogs = useAppDialog();
 
   return (
-    <aside
-      role="dialog"
-      aria-label={t('title')}
-      style={{
-        width: 320,
-        background: surface.section,
-        color: neutral.textSubtle,
-        borderLeft: `1px solid ${neutral.borderSubtle}`,
-        padding: 16,
-        overflowY: 'auto',
-      }}
-    >
+    <SidePanel label={t('title')} width={353} onClose={onClose}>
       {dialogs.dialog}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('title')}</h2>
@@ -546,7 +536,7 @@ export function SettingsPanel({
       ) : null}
 
       {signedIn ? <DeleteDataSection dialogs={dialogs} /> : null}
-    </aside>
+    </SidePanel>
   );
 }
 
