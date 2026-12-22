@@ -47,6 +47,14 @@ curl -sS -H 'X-Voxa-User-Id: smoke' https://voxa-api.madfam.io/v1/boards
 
 6. Spot-check boards in web UI and run e2e smoke against staging before prod.
 
+## What is checked, and what is not
+
+Every pull request that reaches the API image dumps a synthetic database on
+PostgreSQL 15, restores it into an empty one, compares every table's row count
+and serves it with the new release (`scripts/launch/release-rehearsal.mjs`). That
+proves the schema and the procedure. It does not prove that the platform's
+scheduled backups hold Voxa's data: only the operator's restore drill does.
+
 ## Disaster recovery RPO/RTO targets (GA)
 
 | Metric | Target |
