@@ -309,3 +309,41 @@ describe('deploy contract: availability floor (AGENTS.md invariant 20)', () => {
     assert.equal(allowedDisruptions({ maxUnavailable: '50%' }, 1), 0);
   });
 });
+
+/** Secret names an ExternalSecret manifest produces, with whether it sits in a sync wave. */
+export function externalSecrets(text) {
+  return text
+    .split(/^---\s*$/m)
+    .map((doc) => doc.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n'))
+    .filter((doc) => /^kind:\s*ExternalSecret\s*$/m.test(doc))
+    .map((doc) => ({
+      target: /^ {2}target:\s*\n(?: {4}.*\n)*? {4}name:\s*(\S+)/m.exec(doc)?.[1],
+      wave: /argocd\.argoproj\.io\/sync-wave/.test(doc),
+      keys: [...doc.matchAll(/^\s*- secretKey:\s*(\S+)/gm)].map((match) => match[1]),
+      properties: [...doc.matchAll(/^\s*property:\s*(\S+)/gm)].map((match) => match[1]),
+    }));
+}
+
+describe('deploy contract: the Redis address (co-editing across replicas)', () => {
+  const kustomization = read('k8s/production/kustomization.yaml');
+  const file = 'voxa-api-runtime-externalsecret.yaml';
+  const [secret] = externalSecrets(read(`k8s/production/${file}`));
+  const deployment = read('k8s/production/voxa-api-deployment.yaml');
+
+  it('the API reads REDIS_URL from the Secret the overlay creates, optionally, and rolls when it changes', () => {
+    assert.ok(kustomization.includes(`- ${file}`), `kustomization.yaml does not list ${file}`);
+    assert.deepEqual(secret.keys, ['REDIS_URL']);
+    const ref = /- name: REDIS_URL\s*\n\s*valueFrom:\s*\n\s*secretKeyRef:\s*\n\s*name:\s*(\S+)\s*\n\s*key:\s*(\S+)\s*\n\s*optional:\s*(\S+)/.exec(deployment);
+    assert.ok(ref, 'voxa-api-deployment.yaml: REDIS_URL is not read from a Secret');
+    assert.deepEqual(ref.slice(1), [secret.target, 'REDIS_URL', 'true']);
+    assert.match(deployment, new RegExp(`secret\\.reloader\\.stakater\\.com/reload: "[^"]*\\b${secret.target}\\b`));
+  });
+
+  it('a value that is not written yet cannot hold the Deployments back', () => {
+    assert.equal(secret.wave, false, `${file} is in a sync wave: Argo CD would wait for it`);
+  });
+
+  it('maps the lowercase property the intake writes', () => {
+    assert.deepEqual(secret.properties, ['redis_url']);
+  });
+});

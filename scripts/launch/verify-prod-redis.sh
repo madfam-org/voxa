@@ -5,7 +5,8 @@
 #   ./scripts/launch/verify-prod-redis.sh
 #   REQUIRE_REDIS=1 ./scripts/launch/verify-prod-redis.sh
 #
-# Apply REDIS_URL using deploy/secrets-template.yaml before requiring redis mode.
+# REDIS_URL comes from the voxa-api-runtime ExternalSecret (docs/deploy/ENCLII.md);
+# the platform operator writes its value through the secret intake first.
 
 set -euo pipefail
 
@@ -31,11 +32,11 @@ if [[ "${sync_hub}" == "redis" ]]; then
 fi
 
 if [[ "${REQUIRE_REDIS}" == "1" ]]; then
-  echo "FAIL Production syncHub is '${sync_hub}' — set REDIS_URL in cluster secrets" >&2
-  echo "  See deploy/secrets-template.yaml (operator rollout procedure is private)" >&2
+  echo "FAIL Production syncHub is '${sync_hub}' — REDIS_URL is not written yet, or Redis does not answer" >&2
+  echo "  See docs/deploy/ENCLII.md, Real-time co-editing across replicas (operator procedure is private)" >&2
   exit 1
 fi
 
 echo "WARN Production syncHub is '${sync_hub}' (expected redis after REDIS_URL rollout)"
-echo "  Ops: apply REDIS_URL → verify with REQUIRE_REDIS=1 ./scripts/launch/verify-prod-redis.sh"
+echo "  Ops: write REDIS_URL through the secret intake → verify with REQUIRE_REDIS=1 ./scripts/launch/verify-prod-redis.sh"
 exit 0

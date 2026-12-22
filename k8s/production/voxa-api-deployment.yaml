@@ -31,6 +31,10 @@ spec:
         enclii.dev/managed-by: switchyard
       annotations:
         kubectl.kubernetes.io/restartedAt: "2026-06-07T10:30:00Z"
+        # REDIS_URL is read once at startup: roll the pods when it is written
+        # or rotated.
+        reloader.stakater.com/match: "true"
+        secret.reloader.stakater.com/reload: "voxa-api-runtime"
     spec:
       terminationGracePeriodSeconds: 30
       topologySpreadConstraints:
@@ -68,14 +72,15 @@ spec:
             - name: CORS_ALLOWED_ORIGINS
               value: "https://voxa.madfam.io,https://voxa-app.madfam.io"
             # Cross-replica co-editing (WebSocket fan-out and presence). The URL
-            # carries the shared Redis password and this app's DB index, so it is
-            # a key of voxa-secrets, never a literal here. Optional: without it
-            # (or with Redis unreachable) the API runs the local hub and
-            # /health/ready reports syncHub=local plus a syncHubWarning.
+            # carries the shared Redis password and this app's DB index, so it
+            # comes from the voxa-api-runtime ExternalSecret (secret intake),
+            # never a literal here. Optional: without it (or with Redis
+            # unreachable) the API runs the local hub and /health/ready reports
+            # syncHub=local (plus a syncHubWarning when Redis does not answer).
             - name: REDIS_URL
               valueFrom:
                 secretKeyRef:
-                  name: voxa-secrets
+                  name: voxa-api-runtime
                   key: REDIS_URL
                   optional: true
           envFrom:
