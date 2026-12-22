@@ -73,6 +73,8 @@ export interface FirstRunGate {
   catalog: readonly FirstRunBoardSummary[];
   userId: string;
   done: boolean;
+  /** The screen is saying why a board is gone: the setup would cover it, so it waits. */
+  noticeShowing: boolean;
 }
 
 /** Show the setup automatically: signed in, list loaded, no usable board, not shown before. */
@@ -82,6 +84,7 @@ export function shouldOfferFirstRun(gate: FirstRunGate): boolean {
     gate.signedIn &&
     gate.catalogLoaded &&
     !gate.done &&
+    !gate.noticeShowing &&
     existingBoardFor(gate.catalog, gate.userId) === undefined
   );
 }

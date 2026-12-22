@@ -19,6 +19,7 @@ const gate = (patch: Partial<FirstRunGate> = {}): FirstRunGate => ({
   catalog: [{ id: 'demo-core', name: 'Demo' }],
   userId: 'u1',
   done: false,
+  noticeShowing: false,
   ...patch,
 });
 
@@ -35,6 +36,7 @@ describe('first-run gate', () => {
     assert.equal(shouldOfferFirstRun(gate({ catalogLoaded: false })), false);
     assert.equal(shouldOfferFirstRun(gate({ communicatorScreen: false })), false);
     assert.equal(shouldOfferFirstRun(gate({ done: true })), false);
+    assert.equal(shouldOfferFirstRun(gate({ noticeShowing: true })), false);
   });
 
   it('picks the existing board to open: owned first, else a shared one, never the demo', () => {

@@ -162,6 +162,8 @@ test('a link opens the board for one person, once, and removing them ends it', a
 
   // The open page hears of it: the board leaves the screen and the device.
   await expect(guest.getByText(ui('sync.accessEnded'))).toBeVisible({ timeout: 15_000 });
+  // Left without a board, they read why first: the first-run setup does not cover it.
+  await expect(guest.locator('[data-voxa-first-run]')).toHaveCount(0);
   await expect(word(guest)).toHaveCount(0);
   const kept = await guest.evaluate((id) => {
     const copies = Object.entries({ ...localStorage }).filter(([key, value]) => `${key}${value}`.includes(id));
