@@ -55,6 +55,12 @@ and serves it with the new release (`scripts/launch/release-rehearsal.mjs`). Tha
 proves the schema and the procedure. It does not prove that the platform's
 scheduled backups hold Voxa's data: only the operator's restore drill does.
 
+The operator's drill was run on 2026-12-22 and passed. A dump of the production
+database was restored into an empty PostgreSQL 15 inside the cluster, with every
+table, row count and foreign key equal, and the platform's nightly backup was
+restored whole, Voxa's database included. The next one is due within a
+quarter.
+
 ## Disaster recovery RPO/RTO targets (GA)
 
 | Metric | Target |

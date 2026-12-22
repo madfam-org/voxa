@@ -18,7 +18,7 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 - The landing reads prices from the billing catalogue and offers the checkout only while the billing service sells the plan; until then paid plans book a call, as before. A daily check fails when the landing, its fallback copy or a plan's limits differ from the catalogue.
 - One table says what each plan includes, and the API, the landing and Settings read it. The plan descriptions no longer name what does not differ between plans (usage reports, word suggestions) or does not exist («profiles»).
-- Settings shows the account's plan and can pick up a new one at once.
+- Settings shows the account's plan and can pick up a new one at once. A plan paid online can be managed or cancelled from there, and once the checkout opens the buyer comes back to their boards after paying.
 - The Family plan is MX$129 a month and MX$1,290 a year with IVA (it was MX$231 and MX$2,203), as soon as the billing catalogue publishes it.
 - The institutional plan's card says what a seat is: each person on the team with a Voxa permission. The people the organization serves and their families take none.
 

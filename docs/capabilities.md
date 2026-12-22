@@ -1,8 +1,9 @@
 # What Voxa does today
 
-> Last checked against `main`: 2026-10-05. Rows name the pull request that
-> delivered the capability (for the October 2026 wave) and the tests that hold
-> it. If a row and the code disagree, the code wins: please open an issue.
+> Last checked against `main`: 2026-10-05; plans, sharing and deletion on
+> 2026-12-22. Rows name the pull request that delivered the capability (for the
+> October 2026 wave) and the tests that hold it. If a row and the code disagree,
+> the code wins: please open an issue.
 
 Voxa is an augmentative and alternative communication (AAC) app: a
 communication board that turns taps, switch presses and pointer dwell into
