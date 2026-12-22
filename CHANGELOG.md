@@ -7,7 +7,7 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ### On a phone
 
-- Settings, sharing, usage, the audit trail and the grid size open over the whole screen on a phone, where they used to share it with the board. Escape and the back gesture close them; turning the phone keeps what was on them.
+- Settings, sharing, usage, the audit trail and the grid size open over the whole screen on a phone, where they used to share it with the board. Escape and the back gesture close them; turning the phone keeps what was on them. While Settings covers the board, switch scanning stops, so a switch press chooses nothing that cannot be seen.
 
 ### Sharing a board
 
