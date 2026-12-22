@@ -397,16 +397,27 @@ pnpm build
     board (owner, or editor/admin of its organization) share it as `editor` or
     `communicator`. The link's secret works once, for seven days, is stored only
     as a hash, lives in the URL fragment (`/join#…`) and travels in a request
-    body, never in a path or query string. Voxa sends nothing and stores no
-    name, email or account id where the API shows it: members are named by the
-    label the person who shared wrote. Editors count against `team:N` once per
-    person across the owner's boards, checked when a link is made and again
-    when it is used, under a per-owner advisory lock; people who only use a
-    board never count. Members never manage: every route asks
-    `resolveBoardAccess`, never `canEditBoard` directly. Ending sharing closes
-    the person's live connections (on every replica only with Redis). Tested by
-    one list of cases on both stores (`src/test-support/board-sharing-cases.ts`)
-    and `e2e/specs/board-sharing.spec.ts`.
+    body, never in a path or query string. Voxa sends nothing. Members are
+    named by the label the person who shared wrote, and a board's answers carry
+    `ownerUserId` and `orgId` only for people who manage it (`visibleBoard` in
+    `routes/boards.ts`); live events still carry the opaque id of who changed the
+    board, which a client needs to skip its own. Editors count against `team:N`
+    once per person across the owner's boards, checked when a link is made and
+    again when it is used, under a per-owner advisory lock; people who only use a
+    board never count, and a smaller plan later takes nobody away. A link opened
+    by someone who already has the board that way is not used up. Members never
+    manage: every route asks `resolveBoardAccess`, never `canEditBoard` directly.
+    Ending sharing, or deleting the board, closes the live connections at once
+    (every replica with Redis) and otherwise within a minute, because each
+    connection asks again (`src/ws/access-watch.ts`). The person's device then
+    forgets its copy and queued save, but only on the API's own refusal
+    (`BOARD_FORBIDDEN`, `BOARD_NOT_FOUND`) of a board shared with that account
+    (`isBoardAccessEnded` in `@voxa/sync`): offline, an expired sign-in, a server
+    error, or a refusal of the account's own or its organization's board keeps
+    the copy, because it may be how someone speaks. Boards that a shared board's
+    buttons open are shared one by one. Tested by one list of cases on both
+    stores (`src/test-support/board-sharing-cases.ts`), `src/ws/*.test.ts`,
+    `packages/sync/src/*.test.ts` and `e2e/specs/board-sharing.spec.ts`.
 
 22. **Prices and the buy button come from the billing service.** The landing
     reads Voxa's prices from the public billing catalogue and asks it whether a

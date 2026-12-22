@@ -92,13 +92,13 @@ export async function summarizePersonalData(
 
 /**
  * Deletes it, in one transaction on PostgreSQL. Safe to repeat. Returns the
- * boards that stay and that this person may have open, so their live
- * connections can be closed.
+ * boards that went, which anybody may have open, and those that stay and that
+ * this person may have open, so the live connections can be closed.
  */
 export async function deletePersonalData(
   databaseUrl: string | undefined,
   userId: string,
-): Promise<{ keptBoardIds: string[] }> {
+): Promise<{ deletedBoardIds: string[]; keptBoardIds: string[] }> {
   if (!useDatabase(databaseUrl)) {
     const store = getStore();
     if (!store.forgetPerson) throw new Error('This store cannot delete a person’s data');
@@ -109,14 +109,17 @@ export async function deletePersonalData(
     deleteConsents(userId);
     await deleteUserSettings(databaseUrl, userId);
     deleteWsTicketsOf(userId);
-    return { keptBoardIds: [...kept, ...left] };
+    return { deletedBoardIds: deleted, keptBoardIds: [...kept, ...left] };
   }
 
   const { db } = getSharedDb(databaseUrl);
   return db.transaction(async (tx) => {
     // Their boards take their history, usage counts, media, members and links
     // with them (`on delete cascade`).
-    await tx.delete(boards).where(and(eq(boards.ownerUserId, userId), isNull(boards.orgId)));
+    const deleted = await tx
+      .delete(boards)
+      .where(and(eq(boards.ownerUserId, userId), isNull(boards.orgId)))
+      .returning({ boardId: boards.id });
     const kept = await tx
       .update(boards)
       .set({ ownerUserId: null })
@@ -141,6 +144,9 @@ export async function deletePersonalData(
     await tx.delete(consents).where(eq(consents.userId, userId));
     await tx.delete(consentEvents).where(eq(consentEvents.userId, userId));
     await tx.delete(wsTickets).where(eq(wsTickets.userId, userId));
-    return { keptBoardIds: [...kept, ...left].map((row) => row.boardId) };
+    return {
+      deletedBoardIds: deleted.map((row) => row.boardId),
+      keptBoardIds: [...kept, ...left].map((row) => row.boardId),
+    };
   });
 }

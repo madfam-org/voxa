@@ -643,7 +643,9 @@
     "saveQueued": "Save queued — will sync when back online",
     "motorPlanRejected": "Not saved: this change moves a locked (motor-plan) button. Only an admin can override a lock; otherwise unlock the button first. The board was reloaded from the server.",
     "saveRejected": "Not saved: the server refused this change ({detail}). It will not be retried.",
-    "pendingDroppedOtherAccount": "Offline changes made under another account on this device were discarded and not sent."
+    "pendingDroppedOtherAccount": "Offline changes made under another account on this device were discarded and not sent.",
+    "accessEnded": "This board is no longer shared with you, so it was removed from this device. If you need it, ask whoever shared it for a new link.",
+    "boardNotShared": "That board is not shared with you, or no longer exists. You are still on the previous one."
   },
   "pwa": {
     "installApp": "Install app",
@@ -841,6 +843,7 @@
   "sharing": {
     "title": "Share board",
     "description": "Make a link and hand it to whoever you want. Voxa sends no email and never asks for anyone’s address.",
+    "opensOthers": "This board has buttons that open other boards. Share each of those too, or the buttons will not open them.",
     "roleLegend": "What will they be able to do?",
     "roles": {
       "communicator": "Use the board",
@@ -869,6 +872,7 @@
     "withdrawNamed": "Withdraw the link for {name}",
     "editorsUsed": "{used} of your plan’s {limit} editors, counting you.",
     "editorLimit": "{limit, plural, one {Your plan includes only you as an editor.} other {Your plan includes {limit} editors, counting you, and they are all taken.}}",
+    "editorLimitOthers": "All of your plan’s editors are taken. This link will only work for someone who already edits another of your boards.",
     "seePlans": "See plans",
     "loadFailed": "The list could not be loaded. Check your connection and open this panel again.",
     "errors": {

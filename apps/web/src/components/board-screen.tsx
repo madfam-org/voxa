@@ -152,6 +152,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     renameBoard,
     duplicateBoard,
     deleteBoard,
+    forgetBoard,
     setBoard,
     syncStatus,
     error,
@@ -185,6 +186,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
   const editorAccess = {
     boardId,
     boardOwnerUserId: board.ownerUserId,
+    boardOrgId: board.orgId,
     boardAccess,
     isAuthenticated,
     sessionUserId,
@@ -209,6 +211,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
         {
           boardId,
           boardOwnerUserId: board.ownerUserId,
+          boardOrgId: board.orgId,
           boardAccess,
           isAuthenticated,
           sessionUserId,
@@ -217,7 +220,7 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
         !editorPinIsConfigured() || isEditorUnlocked(),
       ),
     );
-  }, [remoteEditor, isAuthenticated, sessionTeamRole, sessionUserId, boardId, board.ownerUserId, boardAccess]);
+  }, [remoteEditor, isAuthenticated, sessionTeamRole, sessionUserId, boardId, board.ownerUserId, board.orgId, boardAccess]);
 
   // The demo board, and a board shared only to use, are read-only: leave editor
   // mode whenever one is shown.
@@ -520,14 +523,14 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
     try {
       await leaveSharedBoard(boardId);
       setSettingsOpen(false);
-      setBoardId(DEMO_BOARD_ID);
+      await forgetBoard();
       reloadCatalog();
     } catch (err) {
       void reportFailure(err);
     } finally {
       setBusy(false);
     }
-  }, [board.name, boardId, dialogs, reloadCatalog, reportFailure, setBoardId, tcx]);
+  }, [board.name, boardId, dialogs, forgetBoard, reloadCatalog, reportFailure, tcx]);
 
   // First-run setup: once per user and device, for a signed-in user with no
   // board yet, on the communicator screen only (never /app/edit or /demo).
@@ -1459,7 +1462,11 @@ export function BoardScreen({ mode = 'communicator' }: BoardScreenProps): React.
         )}
 
         {shareOpen && isEditor && canManage ? (
-          <SharePanel boardId={boardId} onClose={() => setShareOpen(false)} />
+          <SharePanel
+            boardId={boardId}
+            opensOthers={board.grid.buttons.some((btn) => btn.navigateToBoardId && btn.navigateToBoardId !== board.id)}
+            onClose={() => setShareOpen(false)}
+          />
         ) : null}
 
         {usageOpen && isEditor && canManage ? (
