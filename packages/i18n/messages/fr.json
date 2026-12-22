@@ -1050,6 +1050,7 @@
     "editors": "{limit, plural, one {Vous seul modifiez.} other {Jusqu’à {limit} personnes modifient, vous compris.}}",
     "editorsUnlimited": "Autant de personnes que vous voulez modifient.",
     "seePlans": "Voir les forfaits",
+    "manage": "Gérer ou annuler mon forfait sur Dhanam",
     "refresh": "Je viens de payer : mettre à jour mon forfait",
     "refreshing": "Mise à jour…",
     "unchanged": "Votre forfait n’a pas changé. Si vous venez de payer, cela peut prendre quelques minutes ; sinon, écrivez à hola@madfam.io.",

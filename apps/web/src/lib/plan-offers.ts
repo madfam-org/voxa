@@ -22,6 +22,8 @@ export interface PlanOffers {
 
 const DEFAULT_BILLING_URL = 'https://api.dhan.am';
 const CHECKOUT_URL = 'https://app.dhan.am/checkout';
+/** Where the checkout sends the buyer back to, paid or not: their boards. */
+const AFTER_CHECKOUT_URL = 'https://voxa-app.madfam.io/app';
 const REFRESH_AFTER_MS = 10 * 60 * 1000;
 const RETRY_AFTER_MS = 60 * 1000;
 const TIMEOUT_MS = 5_000;
@@ -100,7 +102,7 @@ export function createOfferSource(
       body: null,
     }));
     const sellable = status === 200 && (body as { status?: unknown } | null)?.status === 'purchasable';
-    return sellable ? `${CHECKOUT_URL}?plan=${plan}` : null;
+    return sellable ? `${CHECKOUT_URL}?${new URLSearchParams({ plan, return_url: AFTER_CHECKOUT_URL })}` : null;
   }
 
   async function read(): Promise<PlanOffers> {

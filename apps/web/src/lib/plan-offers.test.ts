@@ -81,7 +81,9 @@ describe('plan offers', () => {
     };
     const open = createOfferSource({ billingUrl: URL_, ...billing({ catalogue: catalogue(), plans }) });
     assert.deepEqual((await open.refresh()).familyCheckout, {
-      monthly: 'https://app.dhan.am/checkout?plan=voxa_family',
+      // Paid or not, the buyer comes back to their boards.
+      monthly:
+        'https://app.dhan.am/checkout?plan=voxa_family&return_url=https%3A%2F%2Fvoxa-app.madfam.io%2Fapp',
       yearly: null,
     });
   });

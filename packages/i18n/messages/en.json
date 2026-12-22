@@ -1050,6 +1050,7 @@
     "editors": "{limit, plural, one {Only you edit.} other {Up to {limit} people edit, counting you.}}",
     "editorsUnlimited": "As many people as you want edit.",
     "seePlans": "See plans",
+    "manage": "Manage or cancel my plan on Dhanam",
     "refresh": "I just paid: update my plan",
     "refreshing": "Updating…",
     "unchanged": "Your plan is still the same. If you just paid, it can take a few minutes; if it does not change, write to hola@madfam.io.",
