@@ -55,7 +55,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/madfam-org/voxa/voxa-api@sha256:0cc435d22ca11faab6044a1ef557ded9277cd4cbe1ccc78d9b4c1e2127dae42d
+          image: ghcr.io/madfam-org/voxa/voxa-api@sha256:39b5166cf60d1170d22c35ddf218eba3fe63c71b31f8edb9d6c7e8f3993d4367
           ports:
             - name: http
               containerPort: 8080
