@@ -73,6 +73,10 @@ describe('sync hub', () => {
     ];
     disconnectFromBoard('board-a', 'person-1');
     assert.deepEqual(closed.sort(), ['removed-phone:4403', 'removed-tablet:4403']);
+    // A deleted board: everybody on it, and nobody on another one.
+    closed.length = 0;
+    disconnectFromBoard('board-b');
+    assert.deepEqual(closed, ['same-person-other-board:4403']);
     clients.forEach(unregisterClient);
   });
 

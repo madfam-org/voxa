@@ -99,9 +99,9 @@ export async function initSyncHub(): Promise<void> {
         disconnect?: { boardId?: unknown; userId?: unknown };
       };
       if (parsed.originInstanceId === redis.instanceId) return;
-      const { disconnect } = parsed;
-      if (typeof disconnect?.boardId === 'string' && typeof disconnect.userId === 'string') {
-        localHub.disconnectFromBoard(disconnect.boardId, disconnect.userId);
+      const { boardId, userId } = parsed.disconnect ?? {};
+      if (typeof boardId === 'string' && (userId === undefined || typeof userId === 'string')) {
+        localHub.disconnectFromBoard(boardId, userId);
       }
       if (parsed.event) localHub.broadcastBoardEvent(parsed.event);
     } catch {
@@ -173,11 +173,12 @@ export function broadcastBoardEvent(event: SyncEvent): void {
 }
 
 /**
- * Ends a person's live connections to a board that is no longer shared with
- * them, on every replica in Redis mode. Without Redis a connection on another
- * replica lives until its access token expires; every API call is refused at once.
+ * Ends live connections to a board, on every replica in Redis mode: one
+ * person's, when it is no longer shared with them, or everybody's when it was
+ * deleted. Without Redis a connection on another replica ends at its next
+ * access check (`access-watch.ts`); every API call is refused at once.
  */
-export function disconnectFromBoard(boardId: string, userId: string): void {
+export function disconnectFromBoard(boardId: string, userId?: string): void {
   localHub.disconnectFromBoard(boardId, userId);
   publish({ disconnect: { boardId, userId } });
 }

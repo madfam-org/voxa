@@ -39,6 +39,13 @@ describe('share links', () => {
     assert.equal(takePendingInvite(first.win), null);
   });
 
+  it('a damaged link opens nothing, not even a link this tab opened before', () => {
+    const tab = fakeWindow(`#${TOKEN}`);
+    takePendingInvite(tab.win);
+    (tab.win.location as { hash: string }).hash = `#${TOKEN.slice(0, 30)}`;
+    assert.equal(takePendingInvite(tab.win), null);
+  });
+
   it('ignores anything that is not a link secret', () => {
     for (const hash of ['', '#', '#x', `#${TOKEN}!`, `#${TOKEN}a`]) {
       assert.equal(takePendingInvite(fakeWindow(hash).win), null, hash);

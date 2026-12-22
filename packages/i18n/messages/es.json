@@ -779,7 +779,9 @@
     "saveQueued": "Guardado en cola: se sincronizará cuando vuelva la conexión",
     "motorPlanRejected": "No se guardó: este cambio mueve un botón bloqueado (planificación motora). Solo un administrador puede anular un bloqueo; si no, desbloquea el botón primero. El tablero se recargó desde el servidor.",
     "saveRejected": "No se guardó: el servidor rechazó este cambio ({detail}). No se reintentará.",
-    "pendingDroppedOtherAccount": "Se descartaron cambios sin conexión hechos con otra cuenta en este dispositivo; no se enviaron."
+    "pendingDroppedOtherAccount": "Se descartaron cambios sin conexión hechos con otra cuenta en este dispositivo; no se enviaron.",
+    "accessEnded": "Este tablero ya no se comparte contigo, así que se quitó de este dispositivo. Si lo necesitas, pide un enlace nuevo a quien te lo compartió.",
+    "boardNotShared": "Ese tablero no está compartido contigo o ya no existe. Sigues en el anterior."
   },
   "pwa": {
     "installApp": "Instalar app",
@@ -977,6 +979,7 @@
   "sharing": {
     "title": "Compartir tablero",
     "description": "Crea un enlace y entrégalo a quien quieras. Voxa no envía correos ni te pide el correo de nadie.",
+    "opensOthers": "Este tablero tiene botones que abren otros tableros. Comparte también cada uno; si no, esos botones no los abrirán.",
     "roleLegend": "¿Qué podrá hacer?",
     "roles": {
       "communicator": "Usar el tablero",
@@ -1005,6 +1008,7 @@
     "withdrawNamed": "Retirar el enlace de {name}",
     "editorsUsed": "{used} de {limit} editores de tu plan, contándote a ti.",
     "editorLimit": "{limit, plural, one {Tu plan solo te incluye a ti como editor.} other {Tu plan incluye {limit} editores, contándote a ti, y ya están todos.}}",
+    "editorLimitOthers": "Tu plan ya tiene todos sus editores. Este enlace solo le servirá a alguien que ya edita otro de tus tableros.",
     "seePlans": "Ver planes",
     "loadFailed": "No se pudo cargar la lista. Revisa tu conexión y vuelve a abrir este panel.",
     "errors": {

@@ -20,7 +20,8 @@ meDataRoutes.get('/', async (c) => {
 
 meDataRoutes.delete('/', async (c) => {
   const { userId } = c.get('team');
-  const { keptBoardIds } = await deletePersonalData(process.env.DATABASE_URL, userId);
+  const { deletedBoardIds, keptBoardIds } = await deletePersonalData(process.env.DATABASE_URL, userId);
+  for (const boardId of deletedBoardIds) disconnectFromBoard(boardId);
   for (const boardId of keptBoardIds) disconnectFromBoard(boardId, userId);
   return c.body(null, 204);
 });

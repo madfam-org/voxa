@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { and, asc, count, countDistinct, eq, gt, lte, ne, sql } from 'drizzle-orm';
-import { DEMO_BOARD_ID, type Board, type TeamRole } from '@voxa/core';
+import { createBoardId, DEMO_BOARD_ID, type Board, type TeamRole } from '@voxa/core';
 import { getSharedDb } from '../db/client.js';
 import { boardInvites, boardMembers, boards } from '../db/schema.js';
 import { fileStoreDataDir, writeFileAtomic } from '../store/file-board-store.js';
@@ -215,34 +215,64 @@ export async function listSharing(
   return { members: members.map(toMember), invites: invites.map(toInvite) };
 }
 
-/**
- * People who edit the boards `ownerUserId` owns: the owner, plus every distinct
- * invited editor, plus one per editor link still waiting.
- */
-export async function editorSeatsUsed(
+export interface EditorSeats {
+  /**
+   * People who edit the boards of one owner: the owner, plus every distinct
+   * invited editor, plus one per editor link still waiting.
+   */
+  used: number;
+  /**
+   * Invited editors of the owner's other boards who do not edit this one yet: a
+   * link to this board takes no new seat when one of them opens it.
+   */
+  onOtherBoards: number;
+}
+
+export async function editorSeats(
   databaseUrl: string | undefined,
   ownerUserId: string,
-): Promise<number> {
+  boardId: string,
+): Promise<EditorSeats> {
   if (!useDatabase(databaseUrl)) {
     const owned = await boardIdsOwnedBy(ownerUserId);
-    const state = loadFile(Date.now());
-    const people = new Set(
-      state.members
-        .filter((m) => owned.has(m.boardId) && m.role === 'editor' && m.userId !== ownerUserId)
-        .map((m) => m.userId),
-    );
-    const waiting = state.invites.filter((i) => owned.has(i.boardId) && i.role === 'editor').length;
-    return 1 + people.size + waiting;
+    return countEditorSeatsInFile(loadFile(Date.now()), owned, ownerUserId, boardId);
   }
   const { db } = getSharedDb(databaseUrl);
-  return countEditorSeats(db, ownerUserId, new Date().toISOString());
+  return countEditorSeats(db, ownerUserId, boardId, new Date().toISOString());
+}
+
+/** A new editor link is refused when nobody could use it within the plan. */
+const noSeatLeft = (seats: EditorSeats, limit: number) =>
+  seats.used + 1 > limit && seats.onOtherBoards === 0;
+
+function countEditorSeatsInFile(
+  state: FileState,
+  owned: Set<string>,
+  ownerUserId: string,
+  boardId: string,
+): EditorSeats {
+  const editors = state.members.filter(
+    (m) => owned.has(m.boardId) && m.role === 'editor' && m.userId !== ownerUserId,
+  );
+  const people = new Set(editors.map((m) => m.userId));
+  const here = new Set(editors.filter((m) => m.boardId === boardId).map((m) => m.userId));
+  const waiting = state.invites.filter((i) => owned.has(i.boardId) && i.role === 'editor').length;
+  return { used: 1 + people.size + waiting, onOtherBoards: people.size - here.size };
 }
 
 type Queryable = Pick<ReturnType<typeof getSharedDb>['db'], 'select'>;
 
-async function countEditorSeats(db: Queryable, ownerUserId: string, nowIso: string): Promise<number> {
+async function countEditorSeats(
+  db: Queryable,
+  ownerUserId: string,
+  boardId: string,
+  nowIso: string,
+): Promise<EditorSeats> {
   const people = await db
-    .select({ value: countDistinct(boardMembers.userId) })
+    .select({
+      all: countDistinct(boardMembers.userId),
+      here: sql<string>`count(distinct ${boardMembers.userId}) filter (where ${boardMembers.boardId} = ${boardId})`,
+    })
     .from(boardMembers)
     .innerJoin(boards, eq(boards.id, boardMembers.boardId))
     .where(
@@ -263,11 +293,38 @@ async function countEditorSeats(db: Queryable, ownerUserId: string, nowIso: stri
         gt(boardInvites.expiresAt, nowIso),
       ),
     );
-  return 1 + Number(people[0]?.value ?? 0) + Number(waiting[0]?.value ?? 0);
+  const all = Number(people[0]?.all ?? 0);
+  return {
+    used: 1 + all + Number(waiting[0]?.value ?? 0),
+    onOtherBoards: all - Number(people[0]?.here ?? 0),
+  };
 }
 
 // ---------------------------------------------------------------------------
 // Access
+
+/** Whose board it is, without loading its content; undefined when there is none. */
+export async function boardOwnership(
+  databaseUrl: string | undefined,
+  boardId: string,
+): Promise<Pick<Board, 'id' | 'ownerUserId' | 'orgId'> | undefined> {
+  if (!useDatabase(databaseUrl)) return getStore().getBoard(boardId);
+  const { db } = getSharedDb(databaseUrl);
+  const rows = await db
+    .select({ ownerUserId: boards.ownerUserId, orgId: boards.orgId })
+    .from(boards)
+    .where(eq(boards.id, boardId))
+    .limit(1);
+  const row = rows[0];
+  return (
+    row && {
+      id: createBoardId(boardId),
+      ownerUserId: row.ownerUserId ?? undefined,
+      orgId: row.orgId ?? undefined,
+    }
+  );
+}
+
 /**
  * What one person may do with one board, strongest right first:
  *
@@ -344,15 +401,18 @@ export async function createInvite(
     createdAt: new Date(now).toISOString(),
     expiresAt: new Date(now + INVITE_TTL_MS).toISOString(),
   };
-  const overLimit = (seats: number) => input.role === 'editor' && seats + 1 > input.editorLimit;
+  const editorLink = input.role === 'editor';
   const limited = { ok: false, problem: 'EDITOR_LIMIT', limit: input.editorLimit } as const;
 
   if (!useDatabase(databaseUrl)) {
+    // Read the file after the last await: from here to saveFile nothing else runs.
+    const owned = await boardIdsOwnedBy(input.ownerUserId);
     const state = loadFile(now);
     if (state.invites.filter((i) => i.boardId === input.boardId).length >= MAX_INVITES_PER_BOARD) {
       return { ok: false, problem: 'TOO_MANY_INVITES' };
     }
-    if (overLimit(await editorSeatsUsed(databaseUrl, input.ownerUserId))) return limited;
+    const seats = countEditorSeatsInFile(state, owned, input.ownerUserId, input.boardId);
+    if (editorLink && noSeatLeft(seats, input.editorLimit)) return limited;
     state.invites.push({ ...invite, tokenHash: hashToken(token) });
     saveFile(state);
     return { ok: true, invite, token };
@@ -370,7 +430,8 @@ export async function createInvite(
     if (Number(waiting[0]?.value ?? 0) >= MAX_INVITES_PER_BOARD) {
       return { ok: false, problem: 'TOO_MANY_INVITES' };
     }
-    if (overLimit(await countEditorSeats(tx, input.ownerUserId, invite.createdAt))) return limited;
+    const seats = await countEditorSeats(tx, input.ownerUserId, input.boardId, invite.createdAt);
+    if (editorLink && noSeatLeft(seats, input.editorLimit)) return limited;
     await tx.insert(boardInvites).values({
       ...invite,
       label: invite.label ?? null,
@@ -401,15 +462,17 @@ export async function findInvite(
   return rows[0] ? toInvite(rows[0]) : undefined;
 }
 
-/** Editor if either says so: accepting a second link never takes a right away. */
-function strongerRole(current: MemberRole | undefined, invited: MemberRole): MemberRole {
-  return current === 'editor' ? 'editor' : invited;
+/** The person's role when it already gives what the link offers (an editor also uses the board). */
+function roleCovering(current: MemberRole | undefined, invited: MemberRole): MemberRole | undefined {
+  return current === 'editor' || current === invited ? current : undefined;
 }
 
 /**
  * Uses a link once: the person becomes a member of its board and the link stops
- * working. The plan limit is checked again, because the owner may have shared
- * with others since the link was made.
+ * working. Someone the board is already shared with that way neither uses the
+ * link up nor takes the name written on it: it stays for the person it was made
+ * for. The plan limit is checked again, because the owner may have shared with
+ * others since the link was made, or be on a smaller plan by now.
  */
 export async function acceptInvite(
   databaseUrl: string | undefined,
@@ -422,15 +485,18 @@ export async function acceptInvite(
   const nowIso = new Date(now).toISOString();
 
   if (!useDatabase(databaseUrl)) {
+    // Read the file after the last await: from here to saveFile nothing else runs.
+    const owned = await boardIdsOwnedBy(ownerUserId);
     const state = loadFile(now);
     const invite = state.invites.find((i) => i.tokenHash === tokenHash);
     if (!invite) return { ok: false, problem: 'NOT_FOUND' };
     const current = state.members.find((m) => m.boardId === invite.boardId && m.userId === userId);
+    const kept = roleCovering(current?.role, invite.role);
+    if (kept) return { ok: true, boardId: invite.boardId, role: kept };
     if (!current && state.members.filter((m) => m.boardId === invite.boardId).length >= MAX_MEMBERS_PER_BOARD) {
       return { ok: false, problem: 'TOO_MANY_MEMBERS' };
     }
     if (invite.role === 'editor' && invite.editorLimit !== null) {
-      const owned = await boardIdsOwnedBy(ownerUserId);
       const editors = new Set(
         state.members
           .filter((m) => owned.has(m.boardId) && m.role === 'editor' && m.userId !== ownerUserId)
@@ -439,20 +505,19 @@ export async function acceptInvite(
       editors.add(userId);
       if (1 + editors.size > invite.editorLimit) return { ok: false, problem: 'EDITOR_LIMIT' };
     }
-    const role = strongerRole(current?.role, invite.role);
     state.invites = state.invites.filter((i) => i !== invite);
     state.members = state.members.filter((m) => m !== current);
     state.members.push({
       id: current?.id ?? randomUUID(),
       boardId: invite.boardId,
       userId,
-      role,
+      role: invite.role,
       label: invite.label ?? current?.label,
       addedBy: invite.createdBy,
       createdAt: current?.createdAt ?? nowIso,
     });
     saveFile(state);
-    return { ok: true, boardId: invite.boardId, role };
+    return { ok: true, boardId: invite.boardId, role: invite.role };
   }
 
   const { db } = getSharedDb(databaseUrl);
@@ -469,10 +534,14 @@ export async function acceptInvite(
       .from(boardMembers)
       .where(eq(boardMembers.boardId, invite.boardId));
     const current = members.find((m) => m.userId === userId);
-    // A refusal below must leave the link usable: undo the delete.
-    const refuse = (problem: InviteProblem): never => {
-      throw new InviteRefused(problem);
+    // Both answers leave the link usable: undo the delete.
+    const answerUnused = (result: AcceptInviteResult): never => {
+      throw new InviteNotUsed(result);
     };
+    const refuse = (problem: InviteProblem) => answerUnused({ ok: false, problem });
+    const role = invite.role as MemberRole;
+    const kept = roleCovering(current?.role as MemberRole | undefined, role);
+    if (kept) answerUnused({ ok: true, boardId: invite.boardId, role: kept });
     if (!current && members.length >= MAX_MEMBERS_PER_BOARD) refuse('TOO_MANY_MEMBERS');
     if (invite.role === 'editor' && invite.editorLimit !== null) {
       const others = await tx
@@ -489,7 +558,6 @@ export async function acceptInvite(
         );
       if (1 + Number(others[0]?.value ?? 0) + 1 > invite.editorLimit) refuse('EDITOR_LIMIT');
     }
-    const role = strongerRole(current?.role as MemberRole | undefined, invite.role as MemberRole);
     await tx
       .insert(boardMembers)
       .values({
@@ -507,14 +575,15 @@ export async function acceptInvite(
       });
     return { ok: true, boardId: invite.boardId, role };
   }).catch((err: unknown) => {
-    if (err instanceof InviteRefused) return { ok: false, problem: err.problem };
+    if (err instanceof InviteNotUsed) return err.result;
     throw err;
   });
 }
 
-class InviteRefused extends Error {
-  constructor(readonly problem: InviteProblem) {
-    super(problem);
+/** Rolls the transaction back, so the link stays, and carries the answer out. */
+class InviteNotUsed extends Error {
+  constructor(readonly result: AcceptInviteResult) {
+    super('The link was not used');
   }
 }
 
@@ -537,6 +606,16 @@ export async function withdrawInvite(
     .where(and(eq(boardInvites.boardId, boardId), eq(boardInvites.id, inviteId)))
     .returning({ id: boardInvites.id });
   return rows.length > 0;
+}
+
+/** Deletes links nobody used within their seven days, with the word written on them. */
+export async function purgeExpiredInvites(databaseUrl: string, now: number = Date.now()): Promise<number> {
+  const { db } = getSharedDb(databaseUrl);
+  const rows = await db
+    .delete(boardInvites)
+    .where(lte(boardInvites.expiresAt, new Date(now).toISOString()))
+    .returning({ id: boardInvites.id });
+  return rows.length;
 }
 
 /** Stops sharing with one member. Returns who it was, so their live connection can be closed. */

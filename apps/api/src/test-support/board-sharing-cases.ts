@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { it } from 'node:test';
+import { after, before, it } from 'node:test';
 import type { Board } from '@voxa/core';
 import app from '../app.js';
-import { acceptInvite, createInvite, findInvite, INVITE_TTL_MS } from '../lib/board-sharing.js';
+import { acceptInvite, createInvite, findInvite, INVITE_TTL_MS, removeMember } from '../lib/board-sharing.js';
 import { getStore } from '../store/index.js';
+import { putConsents } from './consents.js';
 import type { TestTokenIssuer } from './janua-tokens.js';
+import { listen, type ListeningApp } from './listening-app.js';
+import type { TestWsClient } from './ws-client.js';
 
 /**
  * What sharing a board promises, as one list of cases that both store drivers
@@ -132,7 +135,7 @@ export function boardSharingCases(tokens: () => TestTokenIssuer): void {
     const sharing = (await (await request('GET', `/v1/boards/${first}/sharing`, owner)).json()) as {
       editors: unknown;
     };
-    assert.deepEqual(sharing.editors, { used: 3, limit: 3 });
+    assert.deepEqual(sharing.editors, { used: 3, limit: 3, onOtherBoards: 0 });
   });
 
   it('an organization on the institutional plan shares without a limit, with people outside it too', async () => {
@@ -154,7 +157,7 @@ export function boardSharingCases(tokens: () => TestTokenIssuer): void {
     const sharing = (await (await request('GET', `/v1/boards/${boardId}/sharing`, therapist)).json()) as {
       editors: unknown;
     };
-    assert.deepEqual(sharing.editors, { used: 6, limit: null });
+    assert.deepEqual(sharing.editors, { used: 6, limit: null, onOtherBoards: 0 });
   });
 
   it('a link works once, for seven days, and not after it is withdrawn', async () => {
@@ -180,7 +183,12 @@ export function boardSharingCases(tokens: () => TestTokenIssuer): void {
 
     const late = await invite(owner, boardId, 'communicator');
     assert.ok(await findInvite(databaseUrl(), late));
-    assert.equal(await findInvite(databaseUrl(), late, Date.now() + INVITE_TTL_MS + 1000), undefined);
+    const afterExpiry = Date.now() + INVITE_TTL_MS + 1000;
+    assert.equal(await findInvite(databaseUrl(), late, afterExpiry), undefined);
+    assert.deepEqual(
+      await acceptInvite(databaseUrl(), { token: late, userId: id('late'), ownerUserId: id('x') }, afterExpiry),
+      { ok: false, problem: 'NOT_FOUND' },
+    );
     for (const nonsense of [undefined, '', 'x', 42, `${late}x`]) {
       assert.equal((await request('POST', '/v1/board-invites/accept', second, { token: nonsense })).status, 404);
     }
@@ -200,17 +208,130 @@ export function boardSharingCases(tokens: () => TestTokenIssuer): void {
     const use = (userId: string) =>
       acceptInvite(databaseUrl(), { token: made.token, userId, ownerUserId: ownerId });
     assert.deepEqual(await use(id('late')), { ok: false, problem: 'EDITOR_LIMIT' });
-    // Someone who already edits takes no new seat, so the same link still works for them.
+    // Someone who already edits this board is told so; the link stays for its person.
     assert.deepEqual(await use(otherPerson), { ok: true, boardId, role: 'editor' });
+    assert.ok(await findInvite(databaseUrl(), made.token));
   });
 
-  it('a second link never takes an editor’s right away', async () => {
+  it('a full plan still shares another board with someone who already edits one', async () => {
     const owner = await person(id('owner'), { voxa_tier: 'family' });
+    const [first, second] = [await newBoard(owner), await newBoard(owner)];
+    const [aunt, uncle] = [await person(id('aunt')), await person(id('uncle'))];
+    for (const editor of [aunt, uncle]) {
+      assert.equal((await accept(editor, await invite(owner, first, 'editor'))).status, 200);
+    }
+    const editorsOf = async (boardId: string) => {
+      const res = await request('GET', `/v1/boards/${boardId}/sharing`, owner);
+      return ((await res.json()) as { editors: unknown }).editors;
+    };
+    assert.deepEqual(await editorsOf(second), { used: 3, limit: 3, onOtherBoards: 2 });
+    // Nobody left on the first board could use another editor link to it.
+    assert.equal((await request('POST', `/v1/boards/${first}/invites`, owner, { role: 'editor' })).status, 402);
+
+    const token = await invite(owner, second, 'editor');
+    // The waiting link takes no seat beyond the plan, and lets no stranger in.
+    assert.deepEqual(await editorsOf(second), { used: 3, limit: 3, onOtherBoards: 2 });
+    const stranger = await accept(await person(id('stranger')), token);
+    assert.equal(stranger.status, 409);
+    assert.equal(((await stranger.json()) as { code: string }).code, 'EDITOR_LIMIT');
+    assert.equal((await accept(aunt, token)).status, 200);
+    assert.equal(await accessTo(aunt, second), 'edit');
+  });
+
+  it('a link made for someone else is not used up, renamed or weakened by who already has the board', async () => {
+    const owner = await person(id('owner'), { voxa_tier: 'family' });
+    const editor = await person(id('editor'));
+    const child = await person(id('child'));
+    const boardId = await newBoard(owner);
+    assert.equal((await accept(editor, await invite(owner, boardId, 'editor', 'Abuela'))).status, 200);
+    const token = await invite(owner, boardId, 'communicator', 'Tablet del salón');
+    const again = await accept(editor, token);
+    assert.deepEqual(await again.json(), { boardId, role: 'editor' });
+    assert.equal((await accept(child, token)).status, 200);
+    // Still there for the child, who can then be made an editor with a stronger link.
+    assert.equal((await accept(child, await invite(owner, boardId, 'editor'))).status, 200);
+    assert.equal(await accessTo(child, boardId), 'edit');
+    const { members } = (await (await request('GET', `/v1/boards/${boardId}/sharing`, owner)).json()) as {
+      members: Array<{ label?: string; role: string }>;
+    };
+    assert.deepEqual(
+      members.map((m) => [m.label, m.role]),
+      [
+        ['Abuela', 'editor'],
+        ['Tablet del salón', 'editor'],
+      ],
+    );
+  });
+
+  it('people a board is shared with never learn whose it is, and cannot change that', async () => {
+    const [ownerId, orgId] = [id('owner'), id('org')];
+    const owner = await person(ownerId, { org_id: orgId, voxa_tier: 'clinic', roles: ['voxa:editor'] });
     const editor = await person(id('editor'));
     const boardId = await newBoard(owner);
     assert.equal((await accept(editor, await invite(owner, boardId, 'editor'))).status, 200);
-    const again = await accept(editor, await invite(owner, boardId, 'communicator'));
-    assert.deepEqual(await again.json(), { boardId, role: 'editor' });
+    const answers = [
+      await request('GET', '/v1/boards', editor),
+      await request('GET', `/v1/boards/${boardId}`, editor),
+    ];
+    const opened = (await answers[1]!.clone().json()) as Board;
+    answers.push(
+      await request('PUT', `/v1/boards/${boardId}`, editor, { ...opened, name: 'Cambiado', expectedVersion: opened.version }),
+    );
+    for (const res of answers) {
+      assert.equal(res.status, 200);
+      const text = await res.text();
+      assert.ok(!text.includes(ownerId) && !text.includes(orgId), text);
+    }
+    const stored = (await getStore().getBoard(boardId)) as Board;
+    assert.deepEqual([stored.name, stored.ownerUserId, stored.orgId], ['Cambiado', ownerId, orgId]);
+    const own = (await (await request('GET', `/v1/boards/${boardId}`, owner)).json()) as Board;
+    assert.deepEqual([own.ownerUserId, own.orgId], [ownerId, orgId]);
+  });
+
+  it('says with its own code that a board is refused or gone', async () => {
+    const owner = await person(id('owner'));
+    const stranger = await person(id('stranger'));
+    const boardId = await newBoard(owner);
+    const answer = async (path: string) => {
+      const res = await request('GET', path, stranger);
+      return [res.status, ((await res.json()) as { code?: string }).code];
+    };
+    assert.deepEqual(await answer(`/v1/boards/${boardId}`), [403, 'BOARD_FORBIDDEN']);
+    assert.deepEqual(await answer(`/v1/boards/${id('missing')}`), [404, 'BOARD_NOT_FOUND']);
+  });
+
+  it('photos, recordings and activity follow what was shared', async () => {
+    const owner = await person(id('owner'), { voxa_tier: 'family' });
+    const [editor, child, stranger] = [await person(id('editor')), await person(id('child')), await person(id('x'))];
+    const boardId = await newBoard(owner);
+    assert.equal((await accept(editor, await invite(owner, boardId, 'editor'))).status, 200);
+    assert.equal((await accept(child, await invite(owner, boardId, 'communicator', 'Tablet'))).status, 200);
+
+    const upload = (headers: Headers) => {
+      const form = new FormData();
+      form.set('boardId', boardId);
+      form.set('file', new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'photo.png', { type: 'image/png' }));
+      return app.request('/v1/media', {
+        method: 'POST',
+        headers: { Authorization: headers.Authorization! },
+        body: form,
+      });
+    };
+    assert.equal((await upload(child)).status, 403);
+    const saved = await upload(editor);
+    assert.equal(saved.status, 201, await saved.clone().text());
+    const { id: mediaId } = (await saved.json()) as { id: string };
+    const activity = (headers: Headers) =>
+      request('POST', '/v1/events/activations', headers, { boardId, buttonId: 'agua' });
+    for (const headers of [child, stranger]) {
+      await putConsents(app, headers, { ai_processing: false, usage_analytics: true });
+    }
+    const media = (headers: Headers) => request('GET', `/v1/media/${mediaId}`, headers);
+    assert.deepEqual([(await media(child)).status, (await activity(child)).status], [200, 201]);
+    assert.deepEqual([(await media(stranger)).status, (await activity(stranger)).status], [403, 403]);
+
+    assert.equal((await request('DELETE', `/v1/boards/${boardId}/members/me`, child)).status, 204);
+    assert.deepEqual([(await media(child)).status, (await activity(child)).status], [403, 403]);
   });
 
   it('whoever manages the board does not use up a link made for someone else', async () => {
@@ -260,6 +381,61 @@ export function boardSharingCases(tokens: () => TestTokenIssuer): void {
     // A new board that reuses the id starts unshared.
     await newBoard(owner, boardId);
     assert.equal((await request('GET', `/v1/boards/${boardId}`, guest)).status, 403);
+  });
+
+  let live: ListeningApp;
+  before(async () => {
+    live = await listen();
+  });
+  after(() => live.close());
+
+  const isConnected = (m: unknown) => (m as { type?: string }).type === 'connected';
+  const closed = async (socket: TestWsClient) =>
+    ((await socket.waitFor((m) => (m as { type?: string }).type === '__close')) as { code?: number }).code;
+
+  it('live connections follow what was shared, and end with it', async () => {
+    const owner = await person(id('owner'));
+    const boardId = await newBoard(owner);
+    const people = {
+      removed: await person(id('removed')),
+      left: await person(id('left')),
+      stays: await person(id('stays')),
+      elsewhere: id('elsewhere'),
+    };
+    const elsewhere = await person(people.elsewhere);
+    for (const headers of [people.removed, people.left, people.stays, elsewhere]) {
+      assert.equal((await accept(headers, await invite(owner, boardId, 'communicator', 'x'))).status, 200);
+    }
+    assert.equal(await closed(await live.connect(await person(id('stranger')), boardId)), 4403);
+    assert.equal(await closed(await live.connect(owner, id('missing'))), 4403);
+
+    const sockets = {
+      owner: await live.connect(owner, boardId),
+      removed: await live.connect(people.removed, boardId),
+      left: await live.connect(people.left, boardId),
+      stays: await live.connect(people.stays, boardId),
+      elsewhere: await live.connect(elsewhere, boardId),
+    };
+    await Promise.all(Object.values(sockets).map((socket) => socket.waitFor(isConnected)));
+
+    const { members } = (await (await request('GET', `/v1/boards/${boardId}/sharing`, owner)).json()) as {
+      members: Array<{ id: string }>;
+    };
+    assert.equal((await request('DELETE', `/v1/boards/${boardId}/members/${members[0]!.id}`, owner)).status, 204);
+    assert.equal(await closed(sockets.removed), 4403);
+    assert.equal((await request('DELETE', `/v1/boards/${boardId}/members/me`, people.left)).status, 204);
+    assert.equal(await closed(sockets.left), 4403);
+    // Removed by a replica that cannot tell this one: the connection asks again by itself.
+    assert.ok(await removeMember(databaseUrl(), boardId, { userId: people.elsewhere }));
+    assert.equal(await closed(sockets.elsewhere), 4403);
+
+    // The others still hear about changes…
+    assert.equal((await rename(owner, boardId)).status, 200);
+    const isChange = (m: unknown) => (m as { type?: string }).type === 'sync';
+    await Promise.all([sockets.owner.waitFor(isChange), sockets.stays.waitFor(isChange)]);
+    // …until the board is deleted, which ends everybody's connection.
+    assert.equal((await request('DELETE', `/v1/boards/${boardId}`, owner)).status, 204);
+    assert.deepEqual([await closed(sockets.owner), await closed(sockets.stays)], [4403, 4403]);
   });
 
   it('refuses the demo board, unknown roles and labels that are too long', async () => {

@@ -23,8 +23,12 @@ export interface WaitingLink extends SharedPerson {
 export interface BoardSharing {
   members: SharedPerson[];
   invites: WaitingLink[];
-  /** People who edit this owner's boards, the owner included; `limit` null = no limit. */
-  editors: { used: number; limit: number | null };
+  /**
+   * People who edit this owner's boards, the owner included; `limit` null = no
+   * limit. `onOtherBoards`: editors of the owner's other boards who do not edit
+   * this one, so a link for one of them takes no new place in the plan.
+   */
+  editors: { used: number; limit: number | null; onOtherBoards: number };
 }
 
 export interface InvitePreview {
@@ -114,7 +118,8 @@ export function tokenFromFragment(fragment: string): string | null {
 /**
  * The invitation this tab is opening. The secret leaves the address bar at
  * once (so it is not in history, a screenshot or a shared screen) and waits in
- * this tab's session storage while the person signs in.
+ * this tab's session storage while the person signs in. A link that arrived
+ * damaged opens nothing, not even one this tab opened before.
  */
 export function takePendingInvite(win: Window): string | null {
   const fromLink = tokenFromFragment(win.location.hash);
@@ -127,6 +132,7 @@ export function takePendingInvite(win: Window): string | null {
     win.history.replaceState(win.history.state, '', win.location.pathname + win.location.search);
     return fromLink;
   }
+  if (win.location.hash.length > 1) return null;
   try {
     return tokenFromFragment(win.sessionStorage.getItem(PENDING_INVITE_KEY) ?? '');
   } catch {

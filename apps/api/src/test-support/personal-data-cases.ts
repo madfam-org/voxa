@@ -5,6 +5,7 @@ import { FORMER_USER_ID, type Board, type SyncEvent } from '@voxa/core';
 import app from '../app.js';
 import { getActivationSummary, recordActivation } from '../lib/activations.js';
 import { getMediaAsset, mediaBytesUsedBy, saveMediaAsset } from '../lib/media-store.js';
+import { deletePersonalData } from '../lib/personal-data.js';
 import { mintWsTicket } from '../lib/ws-tickets.js';
 import { getStore } from '../store/index.js';
 import type { TestTokenIssuer } from './janua-tokens.js';
@@ -60,6 +61,20 @@ export function personalDataCases(
       mimeType: 'audio/webm',
       data: Buffer.from('synthetic recording'),
     });
+
+  it('names the boards whose live connections have to end: theirs for everybody, the rest for them', async () => {
+    const leaving = id('leaving');
+    const me = await person(leaving, { voxa_tier: 'family' });
+    const meAtWork = await person(leaving, { voxa_tier: 'clinic', org_id: id('organization') });
+    const other = await person(id('relative'));
+    const mine = await newBoard(me, 'mine');
+    const theirs = await newBoard(other, 'theirs');
+    const work = await newBoard(meAtWork, 'work');
+    await share(other, theirs, 'communicator', me);
+    const { deletedBoardIds, keptBoardIds } = await deletePersonalData(databaseUrl(), leaving);
+    assert.deepEqual(deletedBoardIds, [mine]);
+    assert.deepEqual([...keptBoardIds].sort(), [theirs, work].sort());
+  });
 
   it('deletes what is theirs, leaves other people’s boards working, and keeps their id nowhere', async () => {
     const leaving = id('leaving');
