@@ -7,13 +7,15 @@ import { API_ROBOTS_TXT, securityHeaders } from './middleware/security-headers.j
 import { teamAuth } from './middleware/team-auth.js';
 import { aiRoutes } from './routes/ai.js';
 import { billingRoutes } from './routes/billing.js';
+import { boardInviteRoutes, boardSharingRoutes } from './routes/board-sharing.js';
 import { boardRoutes } from './routes/boards.js';
 import { consentRoutes } from './routes/consents.js';
 import { eventRoutes } from './routes/events.js';
+import { meDataRoutes } from './routes/me-data.js';
 import { mediaRoutes } from './routes/media.js';
 import { meSettingsRoutes } from './routes/me-settings.js';
 import { symbolRoutes } from './routes/symbols.js';
-import { canAccessBoard } from './lib/board-access.js';
+import { resolveBoardAccess } from './lib/board-sharing.js';
 import { buildSha } from './lib/build-info.js';
 import { unwrapDbError } from './lib/db-errors.js';
 import { devAuthEnabled } from './lib/dev-auth.js';
@@ -21,6 +23,7 @@ import { closeSockets, isShuttingDown } from './lib/graceful-shutdown.js';
 import { wsTicketGate } from './lib/ws-auth.js';
 import { closeAtTokenExpiry, mintWsTicket } from './lib/ws-tickets.js';
 import { checkStoreReady, getStore, getStoreDriver, storeIsAcceptable } from './store/index.js';
+import type { WsClient } from './ws/hub.js';
 import { getSyncHubStatus, presenceCount, registerClient, unregisterClient } from './ws/sync-hub.js';
 
 export const API_VERSION = '1.0.0';
@@ -103,10 +106,13 @@ app.get('/health/ready', async (c) => {
 });
 
 app.route('/v1/boards', boardRoutes);
+app.route('/v1/boards', boardSharingRoutes);
+app.route('/v1/board-invites', boardInviteRoutes);
 app.route('/v1/billing', billingRoutes);
 app.route('/v1/consents', consentRoutes);
 app.route('/v1/events', eventRoutes);
 app.route('/v1/media', mediaRoutes);
+app.route('/v1/me/data', meDataRoutes);
 app.route('/v1/me/settings', meSettingsRoutes);
 app.route('/v1/symbols', symbolRoutes);
 app.route('/v1/ai', aiRoutes);
@@ -128,7 +134,7 @@ app.get(
   upgradeWebSocket((c) => {
     const boardId = c.req.query('boardId') ?? 'demo-core';
     const team = c.get('wsGrant');
-    let clientRef: { send: (data: string) => void; boardId?: string } | null = null;
+    let clientRef: WsClient | null = null;
     let authorized = false;
     let cancelExpiryClose: (() => void) | null = null;
 
@@ -140,14 +146,7 @@ app.get(
           const board = await getStore().getBoard(boardId);
           if (
             !board ||
-            !canAccessBoard(
-              boardId,
-              board.ownerUserId,
-              team.userId,
-              team.role,
-              board.orgId,
-              team.orgId,
-            )
+            (await resolveBoardAccess(process.env.DATABASE_URL, board, team)) === 'none'
           ) {
             ws.close(4403, 'Forbidden');
             return;
@@ -156,7 +155,9 @@ app.get(
           authorized = true;
           clientRef = {
             boardId,
+            userId: team.userId,
             send: (data: string) => ws.send(data),
+            close: (code, reason) => ws.close(code, reason),
           };
           await registerClient(clientRef);
           ws.send(

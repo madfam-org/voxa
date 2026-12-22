@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { canAccessBoard, canEditBoard } from '../lib/board-access.js';
+import { resolveBoardAccess } from '../lib/board-sharing.js';
 import {
   getMediaAsset,
   isAllowedMediaMime,
@@ -18,8 +18,8 @@ function mediaPublicUrl(c: { req: { url: string } }, id: string): string {
   return `${url.origin}/v1/media/${id}`;
 }
 
-// Upload rights follow board edit rights (owner, or an editor of the board's
-// organization). The shared demo board accepts no uploads.
+// Upload rights follow board edit rights (owner, an editor of the board's
+// organization, or an editor it was shared with). The demo board accepts none.
 mediaRoutes.post('/', async (c) => {
   const body = await c.req.parseBody();
   const boardId = String(body.boardId ?? '');
@@ -41,7 +41,8 @@ mediaRoutes.post('/', async (c) => {
   const { userId, role, orgId } = c.get('team');
   const board = await getStore().getBoard(boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canEditBoard(boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  const access = await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId });
+  if (access !== 'manage' && access !== 'edit') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
@@ -93,7 +94,7 @@ mediaRoutes.get('/:id', async (c) => {
   const { userId, role, orgId } = c.get('team');
   const board = await getStore().getBoard(asset.boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canAccessBoard(asset.boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) === 'none') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 

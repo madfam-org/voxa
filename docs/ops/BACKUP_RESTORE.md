@@ -10,7 +10,7 @@ Voxa board data lives in PostgreSQL when `DATABASE_URL` is set (the platform's s
 |------|-------|-------|
 | Boards | `boards` | Includes grid JSON, owner, org |
 | Sync history | `sync_events` | Trimmed to 5000 rows per store logic |
-| Membership | `board_members` | Future sharing; schema ready |
+| Sharing | `board_members`, `board_invites` | Who a board is shared with; links not used yet (hashes only) |
 
 File-store fallback (`emptyDir` at `/app/data`) is **not** durable across pod restarts. Production must use Postgres.
 

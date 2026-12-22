@@ -5,6 +5,22 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ## [Unreleased]
 
+### Deleting one's data
+
+- Settings has «Borrar mis datos de Voxa»: it says what goes and what stays with the account's own numbers, asks for a typed word (and the editor PIN when the tablet has one), deletes it on the server, empties the browser and signs out (`GET/DELETE /v1/me/data`). Boards of an organization stay with it, and what the person added to other people's boards stays there without their id. The Janua account and the plan are not touched.
+
+### Plans and prices
+
+- The landing reads prices from the billing catalogue and offers the checkout only while the billing service sells the plan; until then paid plans book a call, as before. A daily check fails when the landing, its fallback copy or a plan's limits differ from the catalogue.
+- One table says what each plan includes, and the API, the landing and Settings read it. The plan descriptions no longer name what does not differ between plans (usage reports, word suggestions) or does not exist («profiles»).
+- Settings shows the account's plan and can pick up a new one at once.
+
+### Sharing a board
+
+- Whoever manages a board can share it by link, to use it or to use and edit it. The link works once, for seven days; Voxa sends nothing and asks for no email. The panel shows who has the board, by a word the person who shared wrote, and ends it at any time. A child or a relative opens it from their own account; someone it was shared with can leave it (`/v1/boards/:id/sharing|invites|members`, `/v1/board-invites`, migration `0010_board_sharing`).
+- The plans' `team:N` now limits something: people who may edit one account's boards, the owner included (free 1, Family 3, institutional unlimited). People who only use a shared board never count.
+- The audit trail and the usage report stay with whoever manages the board.
+
 ### Clinical review
 
 - The landing says, after the plans, that the clinical review is pending and what is waiting for it. No review has happened (ruling R89).

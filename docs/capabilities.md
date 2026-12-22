@@ -14,7 +14,9 @@ and computers; the native mobile app is not in the app stores yet.
 **Partial**: works with a stated limit, or built but switched off. **Not yet**:
 not available; listed so nobody assumes it is.
 
-Plans and prices are on the landing page, [voxa.madfam.io](https://voxa.madfam.io).
+Plans and prices are on the landing page, [voxa.madfam.io](https://voxa.madfam.io),
+read from MADFAM's billing catalogue. A plan changes how many boards an account
+owns and how many people may edit them; everything else below is on every plan.
 Engineering gaps and their priority are in
 [AGENTS.md, "Pending work and known gaps"](../AGENTS.md#pending-work-and-known-gaps).
 
@@ -116,6 +118,14 @@ of clinical review until one has happened.
 | Signing out also ends the MADFAM session, so the next person on a shared tablet is not signed back in as the previous one | Shipped | [#39](https://github.com/madfam-org/voxa/pull/39); `apps/web/src/lib/sign-out.test.ts` |
 | Signing out or switching clears the previous account's boards, pending changes and consent copy from the device (device settings such as the access method stay); a change queued under one account is never sent under another | Shipped | [#39](https://github.com/madfam-org/voxa/pull/39); `apps/web/src/lib/account-data.test.ts`, `apps/web/src/lib/pending-board-save.test.ts` |
 
+## Plans
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Settings shows the plan the account holds and what it allows, and picks up a plan bought a moment ago without signing in again | Shipped (web) | `apps/web/src/lib/auth-session.test.ts`, `apps/api/src/lib/entitlement.test.ts` |
+| Buying the Family plan online | Not yet: the checkout is not open; the button books a call | `apps/web/src/lib/plan-offers.test.ts` |
+| The institutional plan, by seats | Quoted after a call and invoiced | — |
+
 ## Team sync and co-editing
 
 | Capability | Status | Evidence |
@@ -125,7 +135,9 @@ of clinical review until one has happened.
 | Roles from the person's MADFAM account (communicator, editor, admin), limited to their own organization; owners edit their own boards | Shipped | [#16](https://github.com/madfam-org/voxa/pull/16); `apps/api/src/routes/authz.routes.test.ts` |
 | Live updates between devices while a board is open: each browser opens its live connection with a single-use ticket, and an edit saved on one device reaches the others | Shipped | [#39](https://github.com/madfam-org/voxa/pull/39); `e2e/specs/live-sync.spec.ts`, `apps/api/src/routes/ws-ticket.routes.test.ts` |
 | Live updates across server replicas (Redis) | Partial: built and tested, not enabled in production | [#37](https://github.com/madfam-org/voxa/pull/37); `apps/api/src/ws/sync-hub.redis.test.ts` |
-| Inviting a care team from inside Voxa | Not yet | Roles are granted in the MADFAM account |
+| Sharing one board by link: whoever manages it makes a single-use link (seven days) for someone to use the board, or to use and edit it, and hands it over; Voxa sends nothing and asks for no email. The list shows who has it, by a word they write, and ends it at any time | Shipped (web) | `apps/api/src/routes/board-sharing.routes.test.ts`, `apps/api/src/routes/board-sharing.pg.test.ts`, `e2e/specs/board-sharing.spec.ts` |
+| People who edit one account's boards follow the plan: only the owner on the free plan, three in all on Family, no limit on the institutional plan. People who only use a shared board never count | Shipped | `apps/api/src/routes/board-sharing.routes.test.ts` |
+| Giving colleagues of an organization their role from inside Voxa | Not yet | The organization's Voxa administrator gives roles in the MADFAM account |
 | Communicator and access settings that follow the person between devices (access method, scanning, dwell, keyguard, theme, display, voice rate, pitch and volume; the chosen voice stays on each device): off until the person turns it on in Settings, works offline and catches up later; when two devices changed the same setting, the newer change wins | Shipped (web; opt-in) | [#47](https://github.com/madfam-org/voxa/pull/47); `apps/api/src/routes/me-settings.routes.test.ts`, `apps/api/src/routes/me-settings.pg.test.ts`, `apps/web/src/lib/settings-sync.test.ts`, `e2e/specs/settings-sync.spec.ts` |
 | Settings sync in the mobile app | Not yet | The mobile app keeps its own settings |
 | A therapist changing a communicator's settings from their own account | Not yet | Settings sync covers the signed-in person's own settings only |
@@ -138,6 +150,7 @@ of clinical review until one has happened.
 | Usage logging keeps counts only (board and button), never what was said | Shipped | [#24](https://github.com/madfam-org/voxa/pull/24); `apps/api/src/routes/events.routes.test.ts` |
 | Spoken text is kept only for an organization with a data-processing agreement and a separate opt-in, and cleared after 90 days. No organization is enabled today | Shipped (off) | [#24](https://github.com/madfam-org/voxa/pull/24); `apps/api/src/routes/consent.pg.test.ts` |
 | Text stored before these rules was cleared | Shipped | [#25](https://github.com/madfam-org/voxa/pull/25) |
+| A person can delete everything Voxa's server keeps about them from Settings: their boards with photos, recordings and history, consents, synced settings, usage counts and access to shared boards. Boards of an organization stay with it; what they added to other people's boards stays without their id. It does not close the Janua account or cancel a plan | Shipped (web) | `apps/api/src/routes/me-data.routes.test.ts`, `apps/api/src/routes/me-data.pg.test.ts`, `e2e/specs/delete-my-data.spec.ts` |
 | A board owner can delete the board's usage history | Shipped | [#24](https://github.com/madfam-org/voxa/pull/24) |
 | Settings sync is a separate opt-in (access settings can reveal a disability); turning it off stops syncing and deletes the server copy. The public privacy policy does not list this purpose yet (the in-app consent text explains it) | Shipped; policy text pending | [#47](https://github.com/madfam-org/voxa/pull/47); `apps/api/src/routes/me-settings.routes.test.ts`, `apps/api/src/routes/me-settings.pg.test.ts` |
 | The editor lock (PIN) is kept on the device as a salted PBKDF2 hash, never as the PIN itself. It is a device lock: a 4-digit PIN can still be guessed offline by someone who can read the browser's storage | Shipped | [#44](https://github.com/madfam-org/voxa/pull/44); `apps/web/src/lib/editor-pin.test.ts` |

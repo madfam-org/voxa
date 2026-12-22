@@ -37,15 +37,36 @@ Index: `(board_id, version)` for incremental sync queries.
 
 ### `board_members`
 
+People a board is shared with. The owner and the organization's editors are not
+listed: they reach the board by the rules below.
+
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | `text` PK | Membership row id |
+| `id` | `text` PK | Membership row id (what the API shows; never the user id) |
 | `board_id` | `text` FK | Board |
 | `user_id` | `text` | Janua user id |
-| `role` | `text` | `communicator`, `editor`, or `admin` |
-| `created_at` | `timestamptz` | When access was granted |
+| `role` | `text` | `editor` (changes the board) or `communicator` (uses it) |
+| `label` | `text` | The word whoever shared wrote to recognise them; no name or email |
+| `added_by` | `text` | User id of whoever made the link |
+| `created_at` | `timestamptz` | When they joined |
 
-Unique index on `(board_id, user_id)`. Route ACLs currently enforce ownership; membership rows support future sharing.
+Unique index on `(board_id, user_id)`; index on `user_id` (boards shared with me).
+
+### `board_invites`
+
+Links not used yet (migration `0010_board_sharing`). A link works once, for seven
+days; only the SHA-256 of its secret is stored. The row is deleted when the link
+is used, withdrawn or found expired.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | `text` PK | Link id |
+| `token_hash` | `text` unique | SHA-256 of the secret |
+| `board_id` | `text` FK | Board |
+| `role`, `label` | `text` | As in `board_members` |
+| `created_by` | `text` | User id of whoever made it |
+| `editor_limit` | `integer` | The maker's plan limit (`team:N`; null = unlimited), checked again on use |
+| `created_at`, `expires_at` | `timestamptz` | |
 
 ## Access control
 
@@ -53,12 +74,21 @@ Unique index on `(board_id, user_id)`. Route ACLs currently enforce ownership; m
 - Other boards: the `owner_user_id` reads and edits; `editor`/`admin` (Janua
   `voxa:*` app roles) read and edit boards whose `org_id` equals their token's
   `org_id`. There is no cross-tenant role. See [auth/JANUA.md](./auth/JANUA.md#board-access).
+- A board shared with someone (`board_members`) is opened by them, and changed
+  if they were made an editor. Members never delete or share it, read its audit
+  trail or its usage report (`resolveBoardAccess` in
+  `apps/api/src/lib/board-sharing.ts`). `GET /v1/boards` answers what the caller
+  may do with each board beside the list (`access`: `manage`, `edit`, `read`).
 - `owner_user_id` and `org_id` come from the token at creation and never change
   through updates or imports.
 - Any signed-in user may create boards; creation respects the plan's
   `boards:N` limit, resolved from the `voxa_tier` claim of the Janua access
   token (`apps/api/src/lib/entitlement.ts`).
 - `sync_events` keeps the newest 5,000 events per board.
+
+## Deleting a person's data
+
+`GET /v1/me/data` answers how many boards would be deleted and how many stay; `DELETE /v1/me/data` deletes, for the signed-in person only and in one transaction: their own boards (history, usage counts, media, members and links go by cascade), `consents`, `consent_events`, `user_settings`, `ws_tickets`, their `activation_events`, their `board_members` rows and the `board_invites` they made. Boards with an `org_id` stay with `owner_user_id` empty, managed by the organization's editors. On boards that stay, `sync_events.actor_user_id` and `media_assets.owner_user_id` become `former-user`.
 
 ## Migrations
 

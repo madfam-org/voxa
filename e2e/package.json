@@ -16,7 +16,9 @@
     "test:staging:signed-in": "playwright test -c playwright.config.ts --workers=1 specs/staging-auth.spec.ts specs/clinical-workflow.spec.ts specs/editor-workflow.spec.ts specs/media-workflow.spec.ts specs/offline-sync.spec.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:session": "playwright test -c playwright.config.ts --workers=1 specs/session-account.spec.ts",
-    "test:live": "playwright test -c playwright.config.ts --workers=1 specs/live-sync.spec.ts"
+    "test:live": "playwright test -c playwright.config.ts --workers=1 specs/live-sync.spec.ts",
+    "test:sharing": "playwright test -c playwright.config.ts --workers=1 specs/board-sharing.spec.ts",
+    "test:delete-data": "playwright test -c playwright.config.ts --workers=1 specs/delete-my-data.spec.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",

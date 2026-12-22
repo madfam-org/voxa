@@ -71,6 +71,13 @@
       "when": 1791155520263,
       "tag": "0009_user_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797917102646,
+      "tag": "0010_board_sharing",
+      "breakpoints": true
     }
   ]
 }

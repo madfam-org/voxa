@@ -156,6 +156,9 @@ export interface SyncEvent {
   payload?: Record<string, unknown>;
 }
 
+/** Stands where the account id of a person who deleted their data was. */
+export const FORMER_USER_ID = 'former-user';
+
 export interface BoardUpdateResult {
   board: Board;
   event: SyncEvent;
@@ -286,6 +289,13 @@ export {
   scheduleProgress,
 } from './visual-schedule.js';
 export { mapTeamRoleFromClaims, VOXA_APP_ROLE_PREFIX } from './team-role.js';
+export {
+  isVoxaPlanName,
+  VOXA_PLAN_NAMES,
+  VOXA_PLANS,
+  type VoxaPlanLimits,
+  type VoxaPlanName,
+} from './plans.js';
 export {
   isSyncedSettingKey,
   isValidSyncedSettingValue,

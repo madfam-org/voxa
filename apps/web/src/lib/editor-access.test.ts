@@ -5,6 +5,7 @@ import {
   accountMayEditBoard,
   editorModeAllowed,
   initialBoardId,
+  managesBoard,
   ownsBoard,
   remoteEditorRole,
   type EditorAccessInput,
@@ -68,5 +69,30 @@ describe('editor access', () => {
     const input = { ...familyUser('board-org', 'patient-1'), sessionTeamRole: 'editor' as const };
     assert.equal(remoteEditorRole(input, false), 'editor');
     assert.equal(accountMayEditBoard(input), true);
+  });
+
+  it('a board shared to use never opens the editor, whatever the account’s own role', () => {
+    for (const sessionTeamRole of ['communicator', 'editor', 'admin'] as const) {
+      const input = { ...familyUser('board-x', 'someone'), boardAccess: 'read' as const, sessionTeamRole };
+      assert.equal(editorModeAllowed(input), false);
+      assert.equal(accountMayEditBoard(input), false);
+      assert.equal(managesBoard(input), false);
+      assert.equal(remoteEditorRole(input, true), 'communicator');
+    }
+  });
+
+  it('a board shared to edit is edited behind the device PIN, and not managed', () => {
+    const input = { ...familyUser('board-x', 'someone'), boardAccess: 'edit' as const };
+    assert.equal(accountMayEditBoard(input), true);
+    assert.equal(remoteEditorRole(input, true), 'editor');
+    assert.equal(remoteEditorRole(input, false), 'communicator');
+    assert.equal(managesBoard(input), false);
+  });
+
+  it('manages what the API says, and falls back to ownership before the list loads', () => {
+    assert.equal(managesBoard({ ...familyUser('board-x', 'someone'), boardAccess: 'manage' }), true);
+    assert.equal(managesBoard(familyUser('board-own', 'family-1')), true);
+    assert.equal(managesBoard(familyUser('board-x', 'someone')), false);
+    assert.equal(managesBoard({ ...familyUser(DEMO_BOARD_ID), boardAccess: 'manage' }), false);
   });
 });

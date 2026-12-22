@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   hasFeature,
   maxBoardCount,
+  maxTeamEditors,
   resolveEntitlement,
   resolveTierClaim,
   TIER_FEATURES,
@@ -57,21 +58,26 @@ describe('entitlement from the voxa_tier claim', () => {
     assert.ok(hasFeature(free, 'sync'));
     assert.ok(hasFeature(free, 'obf'));
     assert.ok(hasFeature(free, 'ai:basic'));
-    assert.ok(!hasFeature(free, 'ai:full'));
-    assert.ok(!hasFeature(free, 'reports'));
+    assert.equal(maxTeamEditors(free), 1);
   });
 
   it('maps family and clinic to the catalog limits', () => {
     const family = resolveEntitlement({ tierClaim: 'family' });
     assert.equal(maxBoardCount(family), 10);
-    assert.ok(hasFeature(family, 'team:3'));
-    assert.ok(!hasFeature(family, 'ai:full'));
+    assert.equal(maxTeamEditors(family), 3);
 
     const clinic = resolveEntitlement({ tierClaim: 'clinic' });
     assert.equal(maxBoardCount(clinic), Number.POSITIVE_INFINITY);
-    assert.ok(hasFeature(clinic, 'ai:full'));
+    assert.equal(maxTeamEditors(clinic), Number.POSITIVE_INFINITY);
     assert.ok(hasFeature(clinic, 'team:50'));
-    assert.ok(hasFeature(clinic, 'reports'));
+  });
+
+  it('lists nothing a plan does not change: a feature is on every plan, or a limit the API checks', () => {
+    const limited = /^(boards|team):(\d+|unlimited)$/;
+    const shared = TIER_FEATURES.free.filter((feature) => !limited.test(feature));
+    for (const features of Object.values(TIER_FEATURES)) {
+      assert.deepEqual(features.filter((feature) => !limited.test(feature)), shared);
+    }
   });
 
   it('hands out a copy of the feature list', () => {

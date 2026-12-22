@@ -84,7 +84,7 @@
     "demoCtaBody": "Explorez le vocabulaire de base avec symboles, clavier littératie, plannings visuels et modes d'accès (balayage et garde tactile) — sans inscription.",
     "openDemo": "Ouvrir la démo interactive →",
     "pricingTitle": "Tarifs simples et honnêtes",
-    "pricingSubtitle": "Toujours gratuit pour les parents individuels. Les plans institutionnels financent l'hébergement sécurisé et l'analytique.",
+    "pricingSubtitle": "Gratuit pour toujours pour une famille avec un tableau. Les forfaits payants font vivre le service.",
     "priceFree": "Gratuit",
     "pricePerMonth": "/mois",
     "priceFrom": "À partir de",
@@ -103,14 +103,13 @@
     "familyLabel": "FAMILLE ÉLARGIE",
     "family": "Famille",
     "familyBody": "Plus de tableaux pour différents lieux et routines.",
-    "familyLi1": "Plusieurs tableaux et profils",
     "everythingFree": "Tout le plan gratuit",
     "bookCall": "Planifier un appel",
     "instLabel": "ÉCOLES, CLINIQUES ET DISTRICTS",
     "institutional": "Institutionnel",
     "instBody": "Plan payant pour écoles, cliniques et districts qui ont besoin de tableaux illimités. Planifiez un appel pour préparer le déploiement.",
     "instLi1": "Tableaux illimités",
-    "instLi2": "Rapport d'usage par tableau",
+    "instLi2": "Votre équipe modifie et partage les mêmes tableaux, sans limite de personnes",
     "footerCtaTitle": "Commencez où vous êtes. Grandissez quand vous en avez besoin.",
     "footerCtaBody": "Essayez la démo en visiteur, créez un compte parent gratuit en minutes ou parlez-nous du déploiement dans votre organisation.",
     "tryDemoShort": "Essayer la démo",
@@ -147,7 +146,14 @@
     },
     "clinicalTitle": "Révision clinique : en attente",
     "clinicalBody": "Le projet a écrit le vocabulaire espagnol, l’ordre des tableaux, les suggestions et les règles d’accord à partir de l’usage courant au Mexique. Aucune orthophoniste diplômée ne les a encore révisés. Nous le dirons ici quand ce sera fait, avec son nom et ce qui a changé.",
-    "clinicalLink": "Ce qui reste à réviser"
+    "clinicalLink": "Ce qui reste à réviser",
+    "boardsUpTo": "Jusqu’à {boards} tableaux",
+    "editorsUpTo": "{others, plural, one {Vous et une autre personne les modifiez} other {Vous et {others} autres personnes les modifiez}}",
+    "instLi3": "Facture mensuelle, selon vos places",
+    "parentsLi5": "Un tableau, partagé avec la personne qui l’utilise",
+    "parentsLi6": "Rapport d’usage : quels boutons servent, en nombre seulement",
+    "buyMonthly": "Souscrire au mois",
+    "buyYearly": "Souscrire à l’année"
   },
   "demo": {
     "visitorLabel": "Démo visiteur",
@@ -306,7 +312,13 @@
     "exportObz": "Exporter OBZ",
     "editorHint": "Sélectionnez un bouton, puis Déplacer et touchez la case de destination (ou faites-le glisser à la souris) pour le déplacer ou l’échanger. Touchez une case + pour ajouter du vocabulaire. Les emplacements verrouillés affichent 🔒.",
     "predictionConfidence": "Confiance {percent} %",
-    "symbolConfidence": "Pictogramme · {percent} %"
+    "symbolConfidence": "Pictogramme · {percent} %",
+    "share": "Partager",
+    "leaveBoard": "Quitter ce tableau",
+    "leaveBoardConfirm": "Quitter le tableau « {name} » ? Il disparaîtra de votre compte. Il vous faudra un nouveau lien pour le rouvrir.",
+    "remoteSharedBoard": "Quelqu’un a partagé ce tableau avec vous pour le modifier.",
+    "remoteSharedReadOnly": "Ce tableau a été partagé avec vous pour l’utiliser, pas pour le modifier.",
+    "sharedReadOnlyShort": "Ce tableau a été partagé avec vous seulement pour l’utiliser"
   },
   "cviThemes": {
     "default": "Par défaut",
@@ -392,7 +404,10 @@
     "postSelectionPause": "Pause après une sélection ({ms} ms)",
     "gazeBridge": "Pont d’événements de regard (voxa:gaze, pour intégrateurs)",
     "gazeHintBridge": "Pour les intégrateurs : envoyez des coordonnées d'écran avec window.__voxaInjectGaze(x, y) ou un CustomEvent voxa:gaze ; Voxa applique le même maintien. Aucun pilote d'oculomètre n'est fourni avec Voxa.",
-    "firstRun": "Ouvrir la configuration initiale"
+    "firstRun": "Ouvrir la configuration initiale",
+    "sharedBoardTitle": "Tableau partagé",
+    "sharedBoardBody": "Une autre personne a partagé avec vous le tableau ouvert.",
+    "leaveBoard": "Quitter ce tableau"
   },
   "voice": {
     "title": "Voix",
@@ -753,7 +768,8 @@
     "eventCreated": "Tableau créé",
     "eventImportObf": "Vocabulaire OBF importé",
     "eventImportObz": "Paquet OBZ importé",
-    "eventSaved": "Vocabulaire enregistré (v{version})"
+    "eventSaved": "Vocabulaire enregistré (v{version})",
+    "formerUser": "une personne qui a supprimé ses données"
   },
   "recordedMedia": {
     "title": "Voix enregistrée",
@@ -824,5 +840,109 @@
     "openExisting": "Ouvrir « {name} »",
     "limitReached": "Votre forfait ne permet pas d'autre tableau. Ouvrez celui que vous avez.",
     "createFailed": "Le tableau n'a pas pu être créé : {detail}"
+  },
+  "sharing": {
+    "title": "Partager le tableau",
+    "description": "Créez un lien et remettez-le à qui vous voulez. Voxa n’envoie aucun courriel et ne demande l’adresse de personne.",
+    "roleLegend": "Que pourra faire la personne ?",
+    "roles": {
+      "communicator": "Utiliser le tableau",
+      "editor": "L’utiliser et le modifier"
+    },
+    "roleHelp": {
+      "communicator": "Elle l’ouvre dans son propre compte pour communiquer. Ne compte pas dans votre forfait.",
+      "editor": "Elle modifie aussi les boutons, les photos et les enregistrements. Compte comme éditeur de votre forfait."
+    },
+    "labelField": "Pour qui est-ce ? (facultatif)",
+    "labelHelp": "Un mot pour la reconnaître dans votre liste, comme « Mamie » ou « Tablette de la classe ». N’écrivez ni diagnostic ni donnée de santé.",
+    "createLink": "Créer un lien",
+    "linkReady": "Lien prêt à remettre",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "linkOnce": "Il fonctionne une seule fois et expire le {date}. Il ne sera plus affiché : copiez-le maintenant.",
+    "members": "Personnes avec qui vous le partagez",
+    "membersEmpty": "Personne pour l’instant.",
+    "waiting": "Liens non utilisés",
+    "unnamed": "Sans nom",
+    "expires": "Expire le {date}.",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {name}",
+    "removeConfirm": "Retirer {name} ? Cette personne ne verra plus ce tableau.",
+    "withdraw": "Annuler",
+    "withdrawNamed": "Annuler le lien pour {name}",
+    "editorsUsed": "{used} des {limit} éditeurs de votre forfait, vous compris.",
+    "editorLimit": "{limit, plural, one {Votre forfait ne comprend que vous comme éditeur.} other {Votre forfait comprend {limit} éditeurs, vous compris, et ils sont tous pris.}}",
+    "seePlans": "Voir les forfaits",
+    "loadFailed": "La liste n’a pas pu être chargée. Vérifiez votre connexion et rouvrez ce panneau.",
+    "errors": {
+      "EDITOR_LIMIT": "Votre forfait ne permet pas un autre éditeur.",
+      "TOO_MANY_INVITES": "Ce tableau a déjà trop de liens non utilisés. Annulez-en un et réessayez.",
+      "TOO_MANY_MEMBERS": "Ce tableau est déjà partagé avec le nombre maximal de personnes.",
+      "INVITE_NOT_FOUND": "Ce lien n’existe plus.",
+      "OTHER": "La modification n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez."
+    },
+    "join": {
+      "title": "Tableau partagé",
+      "loading": "Ouverture du lien…",
+      "offer": "Le tableau « {name} » a été partagé avec vous",
+      "can": {
+        "communicator": "Vous pourrez l’utiliser pour communiquer depuis votre compte, sur n’importe quel appareil.",
+        "editor": "Vous pourrez l’utiliser et le modifier : boutons, photos et enregistrements."
+      },
+      "open": "Ouvrir le tableau",
+      "signInBody": "Quelqu’un a partagé un tableau de communication avec vous. Connectez-vous ou créez votre compte gratuit pour l’ouvrir.",
+      "signIn": "Se connecter pour l’ouvrir",
+      "signedInAs": "Vous êtes connecté en tant que {account}. Ce n’est pas votre compte ?",
+      "gone": "Ce lien ne fonctionne plus",
+      "goneBody": "Chaque lien fonctionne une seule fois, pendant sept jours. Demandez-en un nouveau à la personne qui l’a partagé.",
+      "goToBoards": "Aller à mes tableaux",
+      "failed": "Le lien n’a pas pu être ouvert. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "ownerFull": "Le forfait de la personne qui l’a partagé n’a plus de place pour un autre éditeur. Demandez-lui un lien pour utiliser le tableau sans le modifier."
+    }
+  },
+  "plan": {
+    "title": "Votre forfait",
+    "names": {
+      "free": "Gratuit",
+      "family": "Famille",
+      "clinic": "Institutionnel"
+    },
+    "boards": "{limit, plural, one {Un tableau.} other {Jusqu’à {limit} tableaux.}}",
+    "boardsUnlimited": "Tableaux illimités.",
+    "editors": "{limit, plural, one {Vous seul modifiez.} other {Jusqu’à {limit} personnes modifient, vous compris.}}",
+    "editorsUnlimited": "Autant de personnes que vous voulez modifient.",
+    "seePlans": "Voir les forfaits",
+    "refresh": "Je viens de payer : mettre à jour mon forfait",
+    "refreshing": "Mise à jour…",
+    "unchanged": "Votre forfait n’a pas changé. Si vous venez de payer, cela peut prendre quelques minutes ; sinon, écrivez à hola@madfam.io.",
+    "changed": "C’est fait : votre forfait est maintenant {plan}.",
+    "failed": "Votre forfait n’a pas pu être vérifié. Vérifiez votre connexion et réessayez."
+  },
+  "deleteData": {
+    "title": "Supprimer mes données Voxa",
+    "intro": "Retire de nos serveurs vos tableaux et ce que Voxa conserve sur vous.",
+    "start": "Voir ce qui est supprimé",
+    "loading": "Vérification…",
+    "loadFailed": "Impossible de vérifier ce que Voxa conserve sur vous. Vérifiez votre connexion et réessayez.",
+    "pinPrompt": "Saisissez le code PIN d’édition pour continuer",
+    "pinWrong": "Ce code PIN n’est pas correct.",
+    "deleted": "Supprimé",
+    "boards": "{count, plural, one {Votre tableau, avec ses photos, ses enregistrements et son historique.} other {Vos {count} tableaux, avec leurs photos, leurs enregistrements et leur historique.}}",
+    "sharedBoards": "{count, plural, one {Une autre personne utilise aussi l’un d’eux et ne le verra plus.} other {D’autres personnes utilisent aussi {count} d’entre eux et ne les verront plus.}}",
+    "account": "Vos choix de confidentialité, vos réglages synchronisés et votre décompte d’utilisation.",
+    "sharedWithThem": "{count, plural, one {Votre accès à un tableau partagé avec vous.} other {Votre accès à {count} tableaux partagés avec vous.}}",
+    "kept": "Non supprimé",
+    "organizationBoards": "{count, plural, one {Un tableau créé dans votre organisation : il lui appartient.} other {{count} tableaux créés dans votre organisation : ils lui appartiennent.}}",
+    "contributions": "Ce que vous avez ajouté aux tableaux d’autres personnes. Cela y reste sans votre identifiant ; si vous ne le souhaitez pas, supprimez-le d’abord de ces tableaux.",
+    "plan": "Votre compte Janua et votre forfait. Si vous payez un forfait, résiliez-le séparément, car ceci n’arrête pas le paiement. Pour obtenir de l’aide, écrivez à hola@madfam.io.",
+    "device": "Les réglages d’accès de cet appareil, pour que le communicateur continue de fonctionner.",
+    "final": "Cette action est irréversible. Pour garder un tableau, exportez-le d’abord. Les sauvegardes sont renouvelées par cycles : ce que vous supprimez en disparaît à la fin du cycle.",
+    "word": "SUPPRIMER",
+    "confirmLabel": "Saisissez {word} pour confirmer",
+    "mismatch": "Saisissez {word} exactement comme affiché.",
+    "confirm": "Supprimer mes données",
+    "deleting": "Suppression…",
+    "failed": "Nous n’avons pas pu confirmer la suppression de vos données. Réessayez ; recommencer est sans danger."
   }
 }

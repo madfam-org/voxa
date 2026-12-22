@@ -22,7 +22,7 @@ import {
   reloadClientSession,
   type ClientSession,
 } from '@/lib/client-session';
-import { initialBoardId } from '@/lib/editor-access';
+import { initialBoardId, type BoardAccess } from '@/lib/editor-access';
 import { exportBoardObfJson } from '@/lib/local-obf-export';
 import { BOARD_CACHE_KEY, SELECTED_BOARD_KEY } from '@/lib/communicator-settings';
 import { registerBackgroundSync } from '@/lib/offline-idb';
@@ -38,6 +38,7 @@ export interface BoardSummary {
   id: string;
   name: string;
   ownerUserId?: string;
+  access?: BoardAccess;
 }
 
 /** Whether the board list came from the API ('ready'), is loading, failed, or there is no session ('idle'). */
@@ -189,10 +190,15 @@ export function useSyncedBoard(role: TeamRole) {
     setCatalogStatus('loading');
     (async () => {
       try {
-        const boards = await client.listBoards();
+        const { boards, access } = await client.listBoardsWithAccess();
         if (cancelled) return;
         setBoardCatalog(
-          boards.map((item) => ({ id: item.id as string, name: item.name, ownerUserId: item.ownerUserId })),
+          boards.map((item) => ({
+            id: item.id as string,
+            name: item.name,
+            ownerUserId: item.ownerUserId,
+            access: access[item.id as string],
+          })),
         );
         setCatalogStatus('ready');
       } catch {

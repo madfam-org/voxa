@@ -149,6 +149,13 @@ export async function consumeWsTicket(
   };
 }
 
+/** File driver: a person who deleted their data opens nothing with an unused ticket. */
+export function deleteWsTicketsOf(userId: string): void {
+  for (const [hash, row] of memoryTickets) {
+    if (row.userId === userId) memoryTickets.delete(hash);
+  }
+}
+
 /** Test helper: forget the in-memory tickets. */
 export function resetMemoryWsTicketsForTests(): void {
   memoryTickets.clear();

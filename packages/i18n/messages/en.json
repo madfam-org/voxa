@@ -84,7 +84,7 @@
     "demoCtaBody": "Explore core vocabulary with symbols, literacy keyboard, visual schedules, and access modes (switch scan + touch guard) — no signup required.",
     "openDemo": "Open interactive demo →",
     "pricingTitle": "Simple, honest pricing",
-    "pricingSubtitle": "Always free for individual parents. Institutional plans fund secure hosting and analytics for teams.",
+    "pricingSubtitle": "Free forever for a family with one board. Paid plans keep the service running.",
     "priceFree": "Free",
     "pricePerMonth": "/mo",
     "priceFrom": "From",
@@ -103,14 +103,13 @@
     "familyLabel": "EXTENDED FAMILY",
     "family": "Family",
     "familyBody": "More boards for different places and routines.",
-    "familyLi1": "Multiple boards & profiles",
     "everythingFree": "Everything in the free plan",
     "bookCall": "Book a call",
     "instLabel": "SCHOOLS, CLINICS & DISTRICTS",
     "institutional": "Institutional",
     "instBody": "Paid plan for schools, clinics, and districts that need unlimited boards. Book a call to plan the rollout.",
     "instLi1": "Unlimited boards",
-    "instLi2": "Usage report per board",
+    "instLi2": "Your team edits and shares the same boards, with no limit on people",
     "footerCtaTitle": "Start where you are. Grow when you need to.",
     "footerCtaBody": "Try the demo as a visitor, create a free parent account in minutes, or talk with us about rolling Voxa out across your organization.",
     "tryDemoShort": "Try demo",
@@ -147,7 +146,14 @@
     },
     "clinicalTitle": "Clinical review: pending",
     "clinicalBody": "The project wrote the Spanish vocabulary, the board order, the suggestions and the agreement rules from common Mexican usage. No credentialed speech-language pathologist has reviewed them yet. We will say so here when one does, with their name and what changed.",
-    "clinicalLink": "What is waiting for review"
+    "clinicalLink": "What is waiting for review",
+    "boardsUpTo": "Up to {boards} boards",
+    "editorsUpTo": "{others, plural, one {You and one more person edit them} other {You and {others} more people edit them}}",
+    "instLi3": "Monthly invoice, by your seats",
+    "parentsLi5": "One board, shared with whoever uses it",
+    "parentsLi6": "Usage report: which buttons are used, counts only",
+    "buyMonthly": "Buy monthly",
+    "buyYearly": "Buy yearly"
   },
   "demo": {
     "visitorLabel": "Visitor demo",
@@ -306,7 +312,13 @@
     "exportObz": "Export OBZ",
     "editorHint": "Select a button, then Move and tap the destination cell (or drag it with a mouse) to move or swap it. Tap a + cell to add vocabulary. Locked slots show 🔒.",
     "predictionConfidence": "Confidence {percent}%",
-    "symbolConfidence": "Symbol · {percent}%"
+    "symbolConfidence": "Symbol · {percent}%",
+    "share": "Share",
+    "leaveBoard": "Leave this board",
+    "leaveBoardConfirm": "Leave the board “{name}”? It will disappear from your account. You will need a new link to open it again.",
+    "remoteSharedBoard": "Someone shared this board with you to edit.",
+    "remoteSharedReadOnly": "This board was shared with you to use, not to edit.",
+    "sharedReadOnlyShort": "This board was shared with you only to use"
   },
   "cviThemes": {
     "default": "Default",
@@ -392,7 +404,10 @@
     "postSelectionPause": "Pause after a selection ({ms} ms)",
     "gazeBridge": "Gaze event bridge (voxa:gaze, for integrators)",
     "gazeHintBridge": "For integrators: send screen coordinates with window.__voxaInjectGaze(x, y) or a voxa:gaze CustomEvent; Voxa applies the same dwell. No eye-tracker driver ships with Voxa.",
-    "firstRun": "Open the first-run setup"
+    "firstRun": "Open the first-run setup",
+    "sharedBoardTitle": "Shared board",
+    "sharedBoardBody": "Someone else shared the board you have open with you.",
+    "leaveBoard": "Leave this board"
   },
   "voice": {
     "title": "Voice",
@@ -753,7 +768,8 @@
     "eventCreated": "Board created",
     "eventImportObf": "Imported OBF vocabulary",
     "eventImportObz": "Imported OBZ bundle",
-    "eventSaved": "Saved vocabulary (v{version})"
+    "eventSaved": "Saved vocabulary (v{version})",
+    "formerUser": "someone who deleted their data"
   },
   "recordedMedia": {
     "title": "Recorded speech",
@@ -824,5 +840,109 @@
     "openExisting": "Open “{name}”",
     "limitReached": "Your plan does not allow another board. Open the one you have.",
     "createFailed": "The board could not be created: {detail}"
+  },
+  "sharing": {
+    "title": "Share board",
+    "description": "Make a link and hand it to whoever you want. Voxa sends no email and never asks for anyone’s address.",
+    "roleLegend": "What will they be able to do?",
+    "roles": {
+      "communicator": "Use the board",
+      "editor": "Use and edit it"
+    },
+    "roleHelp": {
+      "communicator": "They open it in their own account to communicate. Does not count in your plan.",
+      "editor": "They also change buttons, photos and recordings. Counts as an editor in your plan."
+    },
+    "labelField": "Who is it for? (optional)",
+    "labelHelp": "A word to recognise them in your list, such as “Grandma” or “Classroom tablet”. Do not write diagnoses or health information.",
+    "createLink": "Create link",
+    "linkReady": "Link ready to hand over",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "linkOnce": "It works once and expires on {date}. It will not be shown again: copy it now.",
+    "members": "Who you share it with",
+    "membersEmpty": "Nobody yet.",
+    "waiting": "Unused links",
+    "unnamed": "No name",
+    "expires": "Expires on {date}.",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "removeConfirm": "Remove {name}? They will no longer see this board.",
+    "withdraw": "Withdraw",
+    "withdrawNamed": "Withdraw the link for {name}",
+    "editorsUsed": "{used} of your plan’s {limit} editors, counting you.",
+    "editorLimit": "{limit, plural, one {Your plan includes only you as an editor.} other {Your plan includes {limit} editors, counting you, and they are all taken.}}",
+    "seePlans": "See plans",
+    "loadFailed": "The list could not be loaded. Check your connection and open this panel again.",
+    "errors": {
+      "EDITOR_LIMIT": "Your plan does not allow another editor.",
+      "TOO_MANY_INVITES": "This board already has too many unused links. Withdraw one and try again.",
+      "TOO_MANY_MEMBERS": "This board is already shared with the maximum number of people.",
+      "INVITE_NOT_FOUND": "That link no longer exists.",
+      "OTHER": "The change could not be saved. Check your connection and try again."
+    },
+    "join": {
+      "title": "Shared board",
+      "loading": "Opening the link…",
+      "offer": "The board “{name}” was shared with you",
+      "can": {
+        "communicator": "You will be able to use it to communicate from your account, on any device.",
+        "editor": "You will be able to use it and edit it: buttons, photos and recordings."
+      },
+      "open": "Open the board",
+      "signInBody": "Someone shared a communication board with you. Sign in or create your free account to open it.",
+      "signIn": "Sign in to open it",
+      "signedInAs": "You are signed in as {account}. Not your account?",
+      "gone": "This link no longer works",
+      "goneBody": "Each link works once, for seven days. Ask whoever shared it for a new one.",
+      "goToBoards": "Go to my boards",
+      "failed": "The link could not be opened. Check your connection and try again.",
+      "retry": "Try again",
+      "ownerFull": "The plan of whoever shared it has no room for another editor. Ask them for a link to use the board without editing it."
+    }
+  },
+  "plan": {
+    "title": "Your plan",
+    "names": {
+      "free": "Free",
+      "family": "Family",
+      "clinic": "Institutional"
+    },
+    "boards": "{limit, plural, one {One board.} other {Up to {limit} boards.}}",
+    "boardsUnlimited": "Unlimited boards.",
+    "editors": "{limit, plural, one {Only you edit.} other {Up to {limit} people edit, counting you.}}",
+    "editorsUnlimited": "As many people as you want edit.",
+    "seePlans": "See plans",
+    "refresh": "I just paid: update my plan",
+    "refreshing": "Updating…",
+    "unchanged": "Your plan is still the same. If you just paid, it can take a few minutes; if it does not change, write to hola@madfam.io.",
+    "changed": "Done: your plan is now {plan}.",
+    "failed": "Your plan could not be checked. Check your connection and try again."
+  },
+  "deleteData": {
+    "title": "Delete my Voxa data",
+    "intro": "Removes your boards, and what Voxa keeps about you, from our servers.",
+    "start": "See what is deleted",
+    "loading": "Checking…",
+    "loadFailed": "We could not check what Voxa keeps about you. Check your connection and try again.",
+    "pinPrompt": "Enter the editor PIN to continue",
+    "pinWrong": "That PIN is not correct.",
+    "deleted": "Deleted",
+    "boards": "{count, plural, one {Your board, with its photos, recordings and history.} other {Your {count} boards, with their photos, recordings and history.}}",
+    "sharedBoards": "{count, plural, one {Someone else also uses one of them and will no longer see it.} other {Other people also use {count} of them and will no longer see them.}}",
+    "account": "Your privacy choices, your synced settings and your usage counts.",
+    "sharedWithThem": "{count, plural, one {Your access to a board shared with you.} other {Your access to {count} boards shared with you.}}",
+    "kept": "Not deleted",
+    "organizationBoards": "{count, plural, one {A board you made in your organization: it belongs to the organization.} other {{count} boards you made in your organization: they belong to the organization.}}",
+    "contributions": "What you added to other people’s boards. It stays there without your identifier; if you do not want that, delete it from those boards first.",
+    "plan": "Your Janua account and your plan. If you pay for a plan, cancel it separately, because this does not stop the charge. For help, write to hola@madfam.io.",
+    "device": "The access settings on this device, so the communicator keeps working.",
+    "final": "This cannot be undone. If you want to keep a board, export it first. Backups are renewed in cycles: what you delete leaves them when the cycle ends.",
+    "word": "DELETE",
+    "confirmLabel": "Type {word} to confirm",
+    "mismatch": "Type {word} exactly as shown.",
+    "confirm": "Delete my data",
+    "deleting": "Deleting…",
+    "failed": "We could not confirm that your data was deleted. Try again; repeating it does no harm."
   }
 }

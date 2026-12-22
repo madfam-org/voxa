@@ -93,10 +93,17 @@ export async function initSyncHub(): Promise<void> {
   redisConfigured = true;
   redis.onRedisMessage((payload) => {
     try {
-      const parsed = JSON.parse(payload) as { originInstanceId?: string; event?: SyncEvent };
-      if (!parsed.event) return;
+      const parsed = JSON.parse(payload) as {
+        originInstanceId?: string;
+        event?: SyncEvent;
+        disconnect?: { boardId?: unknown; userId?: unknown };
+      };
       if (parsed.originInstanceId === redis.instanceId) return;
-      localHub.broadcastBoardEvent(parsed.event);
+      const { disconnect } = parsed;
+      if (typeof disconnect?.boardId === 'string' && typeof disconnect.userId === 'string') {
+        localHub.disconnectFromBoard(disconnect.boardId, disconnect.userId);
+      }
+      if (parsed.event) localHub.broadcastBoardEvent(parsed.event);
     } catch {
       // Ignore malformed pub/sub payloads.
     }
@@ -153,19 +160,26 @@ export function subscribeClient(client: localHub.WsClient, boardId: string): voi
   localHub.subscribeClient(client, boardId);
 }
 
+function publish(message: Record<string, unknown>): void {
+  if (!redisActive()) return;
+  void redis
+    .publishSyncMessage(JSON.stringify({ originInstanceId: redis.instanceId, ...message }))
+    .catch(() => undefined);
+}
+
 export function broadcastBoardEvent(event: SyncEvent): void {
   localHub.broadcastBoardEvent(event);
+  publish({ event });
+}
 
-  if (!redisActive()) return;
-
-  void redis
-    .publishSyncMessage(
-      JSON.stringify({
-        originInstanceId: redis.instanceId,
-        event,
-      }),
-    )
-    .catch(() => undefined);
+/**
+ * Ends a person's live connections to a board that is no longer shared with
+ * them, on every replica in Redis mode. Without Redis a connection on another
+ * replica lives until its access token expires; every API call is refused at once.
+ */
+export function disconnectFromBoard(boardId: string, userId: string): void {
+  localHub.disconnectFromBoard(boardId, userId);
+  publish({ disconnect: { boardId, userId } });
 }
 
 /**

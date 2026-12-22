@@ -34,6 +34,8 @@ import {
 } from '@/lib/editor-pin';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrivacySettingsSection } from '@/components/consent-choices';
+import { DeleteDataSection } from '@/components/delete-data-section';
+import { PlanSection } from '@/components/plan-section';
 import { SettingsSyncSection } from '@/components/settings-sync-section';
 import type { SettingsSyncControl } from '@/hooks/use-settings-sync';
 import { useAppDialog } from '@/components/app-dialog';
@@ -54,6 +56,8 @@ interface SettingsPanelProps {
   speechLocale: string;
   deviceVoices: DeviceVoices;
   /** Reopen the first-run setup (signed-in communicator screen only). */
+  /** Set when the board on screen was shared with this account by someone else. */
+  onLeaveBoard?: () => void;
   onOpenFirstRun?: () => void;
   /** Opt-in settings sync between the user's devices (communicator screen). */
   settingsSync?: SettingsSyncControl;
@@ -70,6 +74,7 @@ export function SettingsPanel({
   speechLocale,
   deviceVoices,
   onOpenFirstRun,
+  onLeaveBoard,
   settingsSync,
 }: SettingsPanelProps): React.ReactNode {
   const t = useTranslations('settings');
@@ -108,6 +113,15 @@ export function SettingsPanel({
         >
           {t('firstRun')}
         </button>
+      ) : null}
+
+      {onLeaveBoard ? (
+        <section aria-label={t('sharedBoardTitle')} style={{ marginBottom: 16 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.875rem', lineHeight: 1.5 }}>{t('sharedBoardBody')}</p>
+          <button type="button" onClick={onLeaveBoard} style={{ ...closeBtn, width: '100%' }}>
+            {t('leaveBoard')}
+          </button>
+        </section>
       ) : null}
 
       <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -485,6 +499,7 @@ export function SettingsPanel({
       ) : null}
 
       {settingsSync ? <SettingsSyncSection control={settingsSync} /> : null}
+      {signedIn ? <PlanSection /> : null}
 
       <PrivacySettingsSection signedIn={signedIn} />
 
@@ -529,6 +544,8 @@ export function SettingsPanel({
           ) : null}
         </section>
       ) : null}
+
+      {signedIn ? <DeleteDataSection dialogs={dialogs} /> : null}
     </aside>
   );
 }

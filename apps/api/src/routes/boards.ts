@@ -9,7 +9,13 @@ import {
   type Board,
   type StarterTemplateId,
 } from '@voxa/core';
-import { canAccessBoard, canEditBoard, canOverrideMotorPlanning } from '../lib/board-access.js';
+import { canOverrideMotorPlanning } from '../lib/board-access.js';
+import {
+  boardAccessFor,
+  forgetBoardSharing,
+  membershipsOf,
+  resolveBoardAccess,
+} from '../lib/board-sharing.js';
 import { maxBoardCount, resolveEntitlement } from '../lib/entitlement.js';
 import { saveMediaAsset } from '../lib/media-store.js';
 import { isImportFormat, MAX_IMPORT_BYTES, planImport, type ImportPlan } from '../store/board-import.js';
@@ -24,9 +30,24 @@ export const boardRoutes = new Hono();
 
 boardRoutes.get('/', async (c) => {
   const { userId, role, orgId } = c.get('team');
-  // Filtered by the store (in SQL on PostgreSQL) with the canAccessBoard rule.
-  const boards = await getStore().listBoardsForActor({ userId, role, orgId });
-  return c.json({ boards });
+  // Filtered by the store (in SQL on PostgreSQL) with the canAccessBoard rule,
+  // plus the boards shared with this person. `access` says what they may do
+  // with each one (`manage`, `edit`, `read`); it is beside the boards, never in
+  // them, so a board a client saves back carries nothing of it.
+  const shared = await membershipsOf(process.env.DATABASE_URL, userId);
+  const boards = await getStore().listBoardsForActor({
+    userId,
+    role,
+    orgId,
+    sharedBoardIds: [...shared.keys()],
+  });
+  const access = Object.fromEntries(
+    boards.map((board) => [
+      board.id as string,
+      boardAccessFor(board, { userId, role, orgId }, shared.get(board.id as string)),
+    ]),
+  );
+  return c.json({ boards, access });
 });
 
 boardRoutes.get('/templates/list', async (c) => {
@@ -38,8 +59,8 @@ boardRoutes.get('/:boardId/audit', async (c) => {
   const { userId, role, orgId } = c.get('team');
   const board = await getStore().getBoard(boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  // The audit trail names who edited a board: only people who may edit it see it.
-  if (!canEditBoard(boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  // The audit trail names who edited a board: only people who manage it see it.
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) !== 'manage') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
@@ -59,7 +80,7 @@ boardRoutes.get('/:boardId', async (c) => {
   const { userId, role, orgId } = c.get('team');
   const board = await getStore().getBoard(boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canAccessBoard(boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) === 'none') {
     return c.json({ error: 'Forbidden' }, 403);
   }
   return c.json(board);
@@ -119,7 +140,8 @@ boardRoutes.put('/:boardId', async (c) => {
 
   const current = await getStore().getBoard(boardId);
   if (!current) return c.json({ error: 'Board not found' }, 404);
-  if (!canEditBoard(boardId, current.ownerUserId, userId, role, current.orgId, orgId)) {
+  const access = await resolveBoardAccess(process.env.DATABASE_URL, current, { userId, role, orgId });
+  if (access !== 'manage' && access !== 'edit') {
     return c.json({ error: 'Forbidden' }, 403);
   }
   // The motor-plan override is enforced here, not only in the client: asking
@@ -166,12 +188,13 @@ boardRoutes.delete('/:boardId', async (c) => {
 
   const current = await getStore().getBoard(boardId);
   if (!current) return c.json({ error: 'Board not found' }, 404);
-  if (!canEditBoard(boardId, current.ownerUserId, userId, role, current.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, current, { userId, role, orgId })) !== 'manage') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
   try {
     await getStore().deleteBoard(boardId, userId, role, orgId);
+    forgetBoardSharing(process.env.DATABASE_URL, boardId);
     return c.body(null, 204);
   } catch (err) {
     const error = unwrapDbError(err) as Error & { status?: number };
@@ -213,8 +236,11 @@ boardRoutes.post('/import/:format', importBodyLimit, async (c) => {
   const { userId, role, orgId } = team;
   const bytes = new Uint8Array(await c.req.arrayBuffer());
   // Scoped queries (never every board): what the importer may open, and a count.
+  const sharedBoardIds = [...(await membershipsOf(process.env.DATABASE_URL, userId)).keys()];
   const readable = new Set(
-    (await getStore().listBoardsForActor({ userId, role, orgId })).map((board) => board.id as string),
+    (await getStore().listBoardsForActor({ userId, role, orgId, sharedBoardIds })).map(
+      (board) => board.id as string,
+    ),
   );
   const entitlement = resolveEntitlement(team);
   const owned = await getStore().countBoardsOwnedBy(userId);
@@ -282,7 +308,7 @@ boardRoutes.get('/:boardId/export/obz', async (c) => {
 
   const board = await getStore().getBoard(boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canAccessBoard(boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) === 'none') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
@@ -305,7 +331,7 @@ boardRoutes.get('/:boardId/export/obf', async (c) => {
 
   const board = await getStore().getBoard(boardId);
   if (!board) return c.json({ error: 'Board not found' }, 404);
-  if (!canAccessBoard(boardId, board.ownerUserId, userId, role, board.orgId, orgId)) {
+  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) === 'none') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
