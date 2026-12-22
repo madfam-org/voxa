@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { GRID_MAX_CELLS, GRID_MAX_DIMENSION, GRID_MIN_CELLS, GRID_MIN_DIMENSION } from '@voxa/vocabulary';
+import { SidePanel } from '@/components/side-panel';
 import { brand, neutral, status, surface } from '@/lib/tokens';
 
 interface GridSettingsPanelProps {
@@ -27,18 +28,7 @@ export function GridSettingsPanel({
   const cells = nextRows * nextColumns;
 
   return (
-    <aside
-      role="dialog"
-      aria-label={t('title')}
-      style={{
-        width: 300,
-        background: surface.section,
-        color: neutral.textSubtle,
-        borderLeft: `1px solid ${neutral.borderSubtle}`,
-        padding: 16,
-        overflowY: 'auto',
-      }}
-    >
+    <SidePanel label={t('title')} width={333} onClose={onClose}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('title')}</h2>
         <button type="button" onClick={onClose} style={btnStyle}>
@@ -92,7 +82,7 @@ export function GridSettingsPanel({
       >
         {t('apply')}
       </button>
-    </aside>
+    </SidePanel>
   );
 }
 

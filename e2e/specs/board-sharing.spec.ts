@@ -172,6 +172,37 @@ test('a link opens the board for one person, once, and removing them ends it', a
   for (const page of [owner, guest, again]) await page.context().close();
 });
 
+test('on a phone the panel takes the whole screen, and turning the phone keeps the link', async ({ browser }) => {
+  const owner = await signIn(browser, OWNER_ID, BOARD_ID);
+  const upright = { width: 390, height: 844 };
+  await owner.setViewportSize(upright);
+  await owner.goto(`${BASE_URL}/app`);
+  await expect(word(owner)).toContainText('agua', { timeout: 30_000 });
+  await owner.getByLabel(ui('communicator.teamRole')).selectOption('editor');
+  const share = owner.getByRole('button', { name: ui('communicator.share', { exact: true }) });
+  await share.click();
+
+  const panel = owner.locator('[data-voxa-share]');
+  expect(await panel.boundingBox()).toEqual({ x: 0, y: 0, ...upright });
+  await panel.getByRole('button', { name: ui('sharing.createLink') }).click();
+  const link = panel.getByLabel(ui('sharing.linkReady'));
+  const made = await link.inputValue();
+  expect(made).toContain('/join#');
+  await expectNoSeriousViolations(owner);
+
+  await owner.setViewportSize({ width: upright.height, height: upright.width });
+  await expect(panel).toHaveCSS('position', 'static');
+  await expect(link).toHaveValue(made);
+  await owner.setViewportSize(upright);
+  await expect(panel).toHaveCSS('position', 'fixed');
+  await expect(link).toHaveValue(made);
+
+  await owner.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(share).toBeFocused();
+  await owner.context().close();
+});
+
 test('signed out, the join page asks to sign in and keeps the link for this tab', async ({ browser }) => {
   const page = await (await browser.newContext({ locale: 'es-MX' })).newPage();
   await page.goto(`${BASE_URL}/join#${'a'.repeat(43)}`);

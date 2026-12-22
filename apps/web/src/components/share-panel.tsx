@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { useAppDialog } from '@/components/app-dialog';
+import { SidePanel } from '@/components/side-panel';
 import {
   createShareLink,
   loadSharing,
@@ -122,7 +123,7 @@ export function SharePanel({ boardId, opensOthers, onClose }: SharePanelProps): 
   const blocked = role === 'editor' && editorsFull && !onlyForEditors;
 
   return (
-    <aside role="dialog" aria-label={t('title')} data-voxa-share="" style={panelStyle}>
+    <SidePanel label={t('title')} width={340} onClose={onClose} data-voxa-share="">
       {dialogs.dialog}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: '1rem' }}>{t('title')}</h2>
@@ -242,7 +243,7 @@ export function SharePanel({ boardId, opensOthers, onClose }: SharePanelProps): 
           ) : null}
         </>
       ) : null}
-    </aside>
+    </SidePanel>
   );
 }
 
@@ -299,17 +300,6 @@ function PeopleList<P extends { id: string }>({
     </section>
   );
 }
-
-const panelStyle: React.CSSProperties = {
-  width: 340,
-  maxWidth: '100%',
-  boxSizing: 'border-box',
-  background: surface.section,
-  color: neutral.textSubtle,
-  borderLeft: `1px solid ${neutral.borderSubtle}`,
-  padding: 16,
-  overflowY: 'auto',
-};
 
 const noteStyle: React.CSSProperties = {
   margin: '0 0 12px',
