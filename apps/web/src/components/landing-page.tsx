@@ -228,7 +228,7 @@ export function LandingPage({ offers }: { offers: PlanOffers }): React.ReactNode
                 {t('priceFrom')} {clinicFrom}
                 <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: neutral.muted }}>{t('pricePerMonth')}</span>
               </p>
-              <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.8125rem' }}>
+              <p style={{ margin: '0 0 8px', color: neutral.muted, fontSize: '0.8125rem' }}>
                 {t('priceClinicDetail', {
                   // Net parts: IVA is applied to the whole total, then ceiled.
                   base: formatMxn(offers.clinic.baseMonthly),
@@ -236,6 +236,7 @@ export function LandingPage({ offers }: { offers: PlanOffers }): React.ReactNode
                   minSeats: offers.clinic.minSeats,
                 })}
               </p>
+              <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.8125rem' }}>{t('seatMeaning')}</p>
               <p style={{ margin: '0 0 16px', color: neutral.muted, fontSize: '0.9375rem' }}>{t('instBody')}</p>
               <ul style={{ margin: '0 0 20px', paddingLeft: 18, color: neutral.textSecondary, lineHeight: 1.7, fontSize: '0.9375rem' }}>
                 <li>{t('instLi1')}</li>

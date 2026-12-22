@@ -20,6 +20,7 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 - One table says what each plan includes, and the API, the landing and Settings read it. The plan descriptions no longer name what does not differ between plans (usage reports, word suggestions) or does not exist («profiles»).
 - Settings shows the account's plan and can pick up a new one at once.
 - The Family plan is MX$129 a month and MX$1,290 a year with IVA (it was MX$231 and MX$2,203), as soon as the billing catalogue publishes it.
+- The institutional plan's card says what a seat is: each person on the team with a Voxa permission. The people the organization serves and their families take none.
 
 ### On a phone
 
