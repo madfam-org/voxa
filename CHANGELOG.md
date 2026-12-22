@@ -33,6 +33,10 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 - The landing says, after the plans, that the clinical review is pending and what is waiting for it. No review has happened (ruling R89).
 - `@voxa/clinical-review` writes the packet a credentialed speech-language pathologist would review: every core word, tapped message, suggestion and Spanish symbol keyword as it ships, with room for a decision on each.
 
+### Dependencies
+
+- Current releases of the packages under the API server (`hono`, `@hono/node-server` 2, `@hono/node-ws`, `ws`) and under the mobile and build tooling. The `shadcn` command-line tool, which nothing used, is no longer installed.
+
 ### Operations docs and tests
 
 - API releases are rehearsed on the pull request, in place of the retired staging: the image production runs and the new one side by side, through the migration, a rolling update, live edits between the two, a rollback and a restored backup, on throwaway services with synthetic data (`release-rehearsal.yml`).
