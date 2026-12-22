@@ -765,7 +765,8 @@
     "eventCreated": "Tableau créé",
     "eventImportObf": "Vocabulaire OBF importé",
     "eventImportObz": "Paquet OBZ importé",
-    "eventSaved": "Vocabulaire enregistré (v{version})"
+    "eventSaved": "Vocabulaire enregistré (v{version})",
+    "formerUser": "une personne qui a supprimé ses données"
   },
   "recordedMedia": {
     "title": "Voix enregistrée",
@@ -914,5 +915,31 @@
     "unchanged": "Votre forfait n’a pas changé. Si vous venez de payer, cela peut prendre quelques minutes ; sinon, écrivez à hola@madfam.io.",
     "changed": "C’est fait : votre forfait est maintenant {plan}.",
     "failed": "Votre forfait n’a pas pu être vérifié. Vérifiez votre connexion et réessayez."
+  },
+  "deleteData": {
+    "title": "Supprimer mes données Voxa",
+    "intro": "Retire de nos serveurs vos tableaux et ce que Voxa conserve sur vous.",
+    "start": "Voir ce qui est supprimé",
+    "loading": "Vérification…",
+    "loadFailed": "Impossible de vérifier ce que Voxa conserve sur vous. Vérifiez votre connexion et réessayez.",
+    "pinPrompt": "Saisissez le code PIN d’édition pour continuer",
+    "pinWrong": "Ce code PIN n’est pas correct.",
+    "deleted": "Supprimé",
+    "boards": "{count, plural, one {Votre tableau, avec ses photos, ses enregistrements et son historique.} other {Vos {count} tableaux, avec leurs photos, leurs enregistrements et leur historique.}}",
+    "sharedBoards": "{count, plural, one {Une autre personne utilise aussi l’un d’eux et ne le verra plus.} other {D’autres personnes utilisent aussi {count} d’entre eux et ne les verront plus.}}",
+    "account": "Vos choix de confidentialité, vos réglages synchronisés et votre décompte d’utilisation.",
+    "sharedWithThem": "{count, plural, one {Votre accès à un tableau partagé avec vous.} other {Votre accès à {count} tableaux partagés avec vous.}}",
+    "kept": "Non supprimé",
+    "organizationBoards": "{count, plural, one {Un tableau créé dans votre organisation : il lui appartient.} other {{count} tableaux créés dans votre organisation : ils lui appartiennent.}}",
+    "contributions": "Ce que vous avez ajouté aux tableaux d’autres personnes. Cela y reste sans votre identifiant ; si vous ne le souhaitez pas, supprimez-le d’abord de ces tableaux.",
+    "plan": "Votre compte Janua et votre forfait. Si vous payez un forfait, résiliez-le séparément, car ceci n’arrête pas le paiement. Pour obtenir de l’aide, écrivez à hola@madfam.io.",
+    "device": "Les réglages d’accès de cet appareil, pour que le communicateur continue de fonctionner.",
+    "final": "Cette action est irréversible. Pour garder un tableau, exportez-le d’abord. Les sauvegardes sont renouvelées par cycles : ce que vous supprimez en disparaît à la fin du cycle.",
+    "word": "SUPPRIMER",
+    "confirmLabel": "Saisissez {word} pour confirmer",
+    "mismatch": "Saisissez {word} exactement comme affiché.",
+    "confirm": "Supprimer mes données",
+    "deleting": "Suppression…",
+    "failed": "Nous n’avons pas pu confirmer la suppression de vos données. Réessayez ; recommencer est sans danger."
   }
 }

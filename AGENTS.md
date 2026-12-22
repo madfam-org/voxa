@@ -132,7 +132,8 @@ pnpm build
 - Playwright: `pnpm test:e2e:smoke`, `pnpm test:e2e:a11y`,
   `pnpm test:e2e:offline`, `pnpm test:e2e:access`, `pnpm test:e2e:voices`,
   `pnpm test:e2e:first-run`, `pnpm test:e2e:session`, `pnpm test:e2e:live`,
-  `pnpm test:e2e:settings-sync`, `pnpm test:e2e:sharing`, `pnpm --filter @voxa/e2e test:import`,
+  `pnpm test:e2e:settings-sync`, `pnpm test:e2e:sharing`, `pnpm test:e2e:delete-data`,
+  `pnpm --filter @voxa/e2e test:import`,
   `pnpm test:e2e:staging`, `pnpm test:e2e:staging:signed-in` (the five
   signed-in specs, one worker; the daily smoke runs it). Authenticated specs skip themselves without
   `JANUA_TEST_EMAIL`/`JANUA_TEST_PASSWORD` (or `VOXA_TEST_ACCESS_TOKEN`).
@@ -419,6 +420,18 @@ pnpm build
     plan travels in the token. Tested in `apps/web/src/lib/plan-offers.test.ts`
     and `auth-session.test.ts`; `scripts/launch/verify-prod-prices.mjs` checks
     production daily.
+
+23. **A person can delete everything about them, from Settings, at once.**
+    `DELETE /v1/me/data` (`apps/api/src/lib/personal-data.ts`) deletes the
+    person's own boards and all that hangs from them, their consents and trail,
+    their synced settings, their usage counts and their place on shared boards,
+    in one transaction. Boards of an organization stay with it, and what the
+    person added to other people's boards stays there under `FORMER_USER_ID`:
+    never delete words another person speaks with. The person comes from the
+    token only. A new column that names a person must be handled there:
+    `personal-data.test.ts` fails until it is, and `me-data.pg.test.ts` reads
+    every row of every table for the deleted id. The screen says what it does not
+    touch (the Janua account and the plan, which keeps charging).
 
 ## Guards
 

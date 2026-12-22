@@ -29,6 +29,13 @@ export interface BoardStore {
   exportObfBoard(boardId: string): Promise<string>;
   exportObzBoard(boardId: string): Promise<Uint8Array>;
   deleteBoard(boardId: string, actorUserId: string, role: TeamRole, actorOrgId?: string): Promise<void>;
+  /**
+   * File store only: deletes the person's own boards, takes their name off the
+   * boards of their organization, and writes `formerUserId` where their id was
+   * in the history. PostgreSQL does it with everything else in one transaction
+   * (src/lib/personal-data.ts).
+   */
+  forgetPerson?(userId: string, formerUserId: string): Promise<{ deleted: string[]; kept: string[] }>;
   appendSyncEvents(events: SyncEvent[]): Promise<void>;
   getRecentEvents(boardId: BoardId, sinceVersion?: number): Promise<SyncEvent[]>;
   ensureSeeded?(): Promise<void>;

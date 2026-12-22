@@ -156,6 +156,22 @@ export function createFileBoardStore(initialState?: StoreState): BoardStore {
       persist();
     },
 
+    async forgetPerson(userId: string, formerUserId: string) {
+      const owned = Object.values(state.boards).filter((board) => board.ownerUserId === userId);
+      const deleted = owned.filter((board) => !board.orgId).map((board) => board.id as string);
+      const kept = owned.filter((board) => board.orgId).map((board) => board.id as string);
+      for (const boardId of deleted) applyDeleteBoard(state.boards, boardId);
+      for (const boardId of kept) {
+        const { ownerUserId: _owner, ...board } = state.boards[boardId]!;
+        state.boards[boardId] = board;
+      }
+      state.events = state.events
+        .filter((event) => !deleted.includes(event.boardId as string))
+        .map((event) => (event.actorUserId === userId ? { ...event, actorUserId: formerUserId } : event));
+      persist();
+      return { deleted, kept };
+    },
+
     async appendSyncEvents(events: SyncEvent[]) {
       assertSyncEventBatch(events);
       for (const event of events) recordEvent(event);

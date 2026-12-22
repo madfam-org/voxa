@@ -23,7 +23,8 @@ export interface ActivationSummary {
   byButton: Array<{ buttonId: string; count: number }>;
 }
 
-const fileActivations: ActivationInput[] = [];
+/** The file driver keeps who pressed beside each event, as the table does. */
+const fileActivations: Array<ActivationInput & { userId: string }> = [];
 
 export async function recordActivation(
   databaseUrl: string | undefined,
@@ -33,7 +34,7 @@ export async function recordActivation(
   const recordedAt = input.recordedAt ?? new Date().toISOString();
 
   if (!databaseUrl || getStoreDriver() !== 'postgres') {
-    fileActivations.push({ ...input, recordedAt });
+    fileActivations.push({ ...input, recordedAt, userId });
     return;
   }
 
@@ -65,6 +66,15 @@ export async function deleteActivations(
   const { db } = getSharedDb(databaseUrl);
   const result = await db.delete(activationEvents).where(eq(activationEvents.boardId, boardId));
   return result.count;
+}
+
+/** File driver: forgets what this person pressed, and all of the deleted boards. */
+export function deleteActivationsBy(userId: string, deletedBoardIds: readonly string[]): void {
+  const kept = fileActivations.filter(
+    (event) => event.userId !== userId && !deletedBoardIds.includes(event.boardId),
+  );
+  fileActivations.length = 0;
+  fileActivations.push(...kept);
 }
 
 export async function getActivationSummary(
@@ -125,5 +135,5 @@ export function resetFileActivationsForTests(): void {
 
 /** Test helper: what the file driver recorded (copies). */
 export function fileActivationsForTests(): ActivationInput[] {
-  return fileActivations.map((event) => ({ ...event }));
+  return fileActivations.map(({ userId: _userId, ...event }) => event);
 }

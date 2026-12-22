@@ -222,6 +222,14 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
           VOXA_E2E_API_URL: http://localhost:4000
+      - name: Deleting one's data from Settings (typed word, sign-out, axe)
+        # e2e/specs/delete-my-data.spec.ts: Settings says what goes and what
+        # stays, a wrong word deletes nothing, the right one deletes the board on
+        # the API, empties the browser and signs out. Same local API port.
+        run: pnpm test:e2e:delete-data
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          VOXA_E2E_API_URL: http://localhost:4000
       - name: Settings sync between devices (opt-in; two contexts, consent off sends nothing, axe)
         # e2e/specs/settings-sync.spec.ts: with the settings_sync consent on, a
         # scan speed changed in one browser context appears in another after a

@@ -766,7 +766,8 @@
     "eventCreated": "Tablero creado",
     "eventImportObf": "Vocabulario OBF importado",
     "eventImportObz": "Paquete OBZ importado",
-    "eventSaved": "Vocabulario guardado (v{version})"
+    "eventSaved": "Vocabulario guardado (v{version})",
+    "formerUser": "una persona que borró sus datos"
   },
   "recordedMedia": {
     "title": "Voz grabada",
@@ -915,5 +916,31 @@
     "unchanged": "Tu plan sigue igual. Si acabas de pagar, puede tardar unos minutos; si no cambia, escribe a hola@madfam.io.",
     "changed": "Listo: tu plan ahora es {plan}.",
     "failed": "No se pudo consultar tu plan. Revisa tu conexión y vuelve a intentarlo."
+  },
+  "deleteData": {
+    "title": "Borrar mis datos de Voxa",
+    "intro": "Quita de nuestros servidores tus tableros y lo que Voxa guarda de ti.",
+    "start": "Ver qué se borra",
+    "loading": "Consultando…",
+    "loadFailed": "No se pudo consultar qué guarda Voxa de ti. Revisa tu conexión y vuelve a intentarlo.",
+    "pinPrompt": "Escribe el PIN de editor para continuar",
+    "pinWrong": "Ese PIN no es correcto.",
+    "deleted": "Se borra",
+    "boards": "{count, plural, one {Tu tablero, con sus fotos, grabaciones e historial.} other {Tus {count} tableros, con sus fotos, grabaciones e historial.}}",
+    "sharedBoards": "{count, plural, one {Uno lo usa también otra persona, que dejará de verlo.} other {{count} los usan también otras personas, que dejarán de verlos.}}",
+    "account": "Tus opciones de privacidad, tus ajustes sincronizados y tu conteo de uso.",
+    "sharedWithThem": "{count, plural, one {Tu acceso a un tablero que te compartieron.} other {Tu acceso a {count} tableros que te compartieron.}}",
+    "kept": "No se borra",
+    "organizationBoards": "{count, plural, one {Un tablero que hiciste en tu organización: le pertenece a ella.} other {{count} tableros que hiciste en tu organización: le pertenecen a ella.}}",
+    "contributions": "Lo que agregaste a tableros de otras personas. Se queda ahí sin tu identificador; si no lo quieres, bórralo antes en esos tableros.",
+    "plan": "Tu cuenta de Janua y tu plan. Si pagas un plan, cancélalo aparte, porque esto no detiene el cobro. Para ayuda, escribe a hola@madfam.io.",
+    "device": "Los ajustes de acceso de este dispositivo, para que el comunicador siga funcionando.",
+    "final": "No se puede deshacer. Si quieres conservar un tablero, expórtalo antes. Las copias de respaldo se renuevan por ciclos: lo que borras desaparece de ellas al cumplirse el ciclo.",
+    "word": "BORRAR",
+    "confirmLabel": "Escribe {word} para confirmar",
+    "mismatch": "Escribe {word} tal como aparece.",
+    "confirm": "Borrar mis datos",
+    "deleting": "Borrando…",
+    "failed": "No pudimos confirmar que se borraran tus datos. Vuelve a intentarlo; repetirlo no hace daño."
   }
 }

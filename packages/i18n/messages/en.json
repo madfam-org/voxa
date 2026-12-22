@@ -765,7 +765,8 @@
     "eventCreated": "Board created",
     "eventImportObf": "Imported OBF vocabulary",
     "eventImportObz": "Imported OBZ bundle",
-    "eventSaved": "Saved vocabulary (v{version})"
+    "eventSaved": "Saved vocabulary (v{version})",
+    "formerUser": "someone who deleted their data"
   },
   "recordedMedia": {
     "title": "Recorded speech",
@@ -914,5 +915,31 @@
     "unchanged": "Your plan is still the same. If you just paid, it can take a few minutes; if it does not change, write to hola@madfam.io.",
     "changed": "Done: your plan is now {plan}.",
     "failed": "Your plan could not be checked. Check your connection and try again."
+  },
+  "deleteData": {
+    "title": "Delete my Voxa data",
+    "intro": "Removes your boards, and what Voxa keeps about you, from our servers.",
+    "start": "See what is deleted",
+    "loading": "Checking…",
+    "loadFailed": "We could not check what Voxa keeps about you. Check your connection and try again.",
+    "pinPrompt": "Enter the editor PIN to continue",
+    "pinWrong": "That PIN is not correct.",
+    "deleted": "Deleted",
+    "boards": "{count, plural, one {Your board, with its photos, recordings and history.} other {Your {count} boards, with their photos, recordings and history.}}",
+    "sharedBoards": "{count, plural, one {Someone else also uses one of them and will no longer see it.} other {Other people also use {count} of them and will no longer see them.}}",
+    "account": "Your privacy choices, your synced settings and your usage counts.",
+    "sharedWithThem": "{count, plural, one {Your access to a board shared with you.} other {Your access to {count} boards shared with you.}}",
+    "kept": "Not deleted",
+    "organizationBoards": "{count, plural, one {A board you made in your organization: it belongs to the organization.} other {{count} boards you made in your organization: they belong to the organization.}}",
+    "contributions": "What you added to other people’s boards. It stays there without your identifier; if you do not want that, delete it from those boards first.",
+    "plan": "Your Janua account and your plan. If you pay for a plan, cancel it separately, because this does not stop the charge. For help, write to hola@madfam.io.",
+    "device": "The access settings on this device, so the communicator keeps working.",
+    "final": "This cannot be undone. If you want to keep a board, export it first. Backups are renewed in cycles: what you delete leaves them when the cycle ends.",
+    "word": "DELETE",
+    "confirmLabel": "Type {word} to confirm",
+    "mismatch": "Type {word} exactly as shown.",
+    "confirm": "Delete my data",
+    "deleting": "Deleting…",
+    "failed": "We could not confirm that your data was deleted. Try again; repeating it does no harm."
   }
 }

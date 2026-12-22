@@ -86,6 +86,10 @@ is used, withdrawn or found expired.
   token (`apps/api/src/lib/entitlement.ts`).
 - `sync_events` keeps the newest 5,000 events per board.
 
+## Deleting a person's data
+
+`GET /v1/me/data` answers how many boards would be deleted and how many stay; `DELETE /v1/me/data` deletes, for the signed-in person only and in one transaction: their own boards (history, usage counts, media, members and links go by cascade), `consents`, `consent_events`, `user_settings`, `ws_tickets`, their `activation_events`, their `board_members` rows and the `board_invites` they made. Boards with an `org_id` stay with `owner_user_id` empty, managed by the organization's editors. On boards that stay, `sync_events.actor_user_id` and `media_assets.owner_user_id` become `former-user`.
+
 ## Migrations
 
 Schema lives in `apps/api/src/db/schema.ts`. SQL migrations are in `apps/api/drizzle/migrations/`.

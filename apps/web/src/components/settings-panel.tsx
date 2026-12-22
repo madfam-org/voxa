@@ -34,6 +34,7 @@ import {
 } from '@/lib/editor-pin';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrivacySettingsSection } from '@/components/consent-choices';
+import { DeleteDataSection } from '@/components/delete-data-section';
 import { PlanSection } from '@/components/plan-section';
 import { SettingsSyncSection } from '@/components/settings-sync-section';
 import type { SettingsSyncControl } from '@/hooks/use-settings-sync';
@@ -543,6 +544,8 @@ export function SettingsPanel({
           ) : null}
         </section>
       ) : null}
+
+      {signedIn ? <DeleteDataSection dialogs={dialogs} /> : null}
     </aside>
   );
 }

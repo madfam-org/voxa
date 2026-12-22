@@ -5,6 +5,10 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 
 ## [Unreleased]
 
+### Deleting one's data
+
+- Settings has «Borrar mis datos de Voxa»: it says what goes and what stays with the account's own numbers, asks for a typed word (and the editor PIN when the tablet has one), deletes it on the server, empties the browser and signs out (`GET/DELETE /v1/me/data`). Boards of an organization stay with it, and what the person added to other people's boards stays there without their id. The Janua account and the plan are not touched.
+
 ### Plans and prices
 
 - The landing reads prices from the billing catalogue and offers the checkout only while the billing service sells the plan; until then paid plans book a call, as before. A daily check fails when the landing, its fallback copy or a plan's limits differ from the catalogue.

@@ -580,3 +580,20 @@ export function forgetBoardSharing(databaseUrl: string | undefined, boardId: str
     invites: state.invites.filter((i) => i.boardId !== boardId),
   });
 }
+
+/**
+ * File driver: takes a person out of sharing when they delete their data.
+ * Returns the boards they no longer reach.
+ */
+export function forgetPersonInSharing(userId: string, deletedBoardIds: readonly string[]): string[] {
+  const state = loadFile(Date.now());
+  const stays = ({ boardId }: { boardId: string }) => !deletedBoardIds.includes(boardId);
+  const members = state.members.filter(stays);
+  saveFile({
+    members: members
+      .filter((m) => m.userId !== userId)
+      .map((m) => (m.addedBy === userId ? { ...m, addedBy: undefined } : m)),
+    invites: state.invites.filter((i) => stays(i) && i.createdBy !== userId),
+  });
+  return members.filter((m) => m.userId === userId).map((m) => m.boardId);
+}

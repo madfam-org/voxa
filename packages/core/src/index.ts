@@ -156,6 +156,9 @@ export interface SyncEvent {
   payload?: Record<string, unknown>;
 }
 
+/** Stands where the account id of a person who deleted their data was. */
+export const FORMER_USER_ID = 'former-user';
+
 export interface BoardUpdateResult {
   board: Board;
   event: SyncEvent;
