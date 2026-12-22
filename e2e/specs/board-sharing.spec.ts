@@ -18,6 +18,7 @@ const OWNER_ID = 'e2e-share-owner';
 const GUEST_ID = 'e2e-share-guest';
 const BOARD_ID = 'e2e-share-board';
 const BOARD_NAME = 'Tablero de casa';
+const PRIVATE_BOARD_ID = 'e2e-share-private';
 const SELECTED_BOARD_KEY = 'voxa-selected-board-id';
 
 test.describe.configure({ mode: 'serial' });
@@ -37,33 +38,42 @@ test.beforeAll(async () => {
     });
     expect(consent.status).toBe(200);
   }
-  const created = await fetch(`${API_URL}/v1/boards`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${tokens.get(OWNER_ID)}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const wordAt = (id: string, label: string, column: number, extra = {}) => ({
+    kind: 'analytic',
+    id,
+    label,
+    speechText: label,
+    locale: 'es-MX',
+    position: { row: 0, column },
+    locked: false,
+    ...extra,
+  });
+  const boards = [
+    { id: PRIVATE_BOARD_ID, name: 'Tablero privado', buttons: [wordAt('private-word', 'secreto', 0)] },
+    {
       id: BOARD_ID,
       name: BOARD_NAME,
-      profileId: 'default',
-      version: 1,
-      updatedAt: new Date().toISOString(),
-      grid: {
-        rows: 1,
-        columns: 2,
-        buttons: [
-          {
-            kind: 'analytic',
-            id: 'share-word',
-            label: 'agua',
-            speechText: 'agua',
-            locale: 'es-MX',
-            position: { row: 0, column: 0 },
-            locked: false,
-          },
-        ],
-      },
-    }),
-  });
-  expect(created.status).toBe(201);
+      buttons: [
+        wordAt('share-word', 'agua', 0),
+        wordAt('share-folder', 'más', 1, { navigateToBoardId: PRIVATE_BOARD_ID }),
+      ],
+    },
+  ];
+  for (const { id, name, buttons } of boards) {
+    const created = await fetch(`${API_URL}/v1/boards`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokens.get(OWNER_ID)}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id,
+        name,
+        profileId: 'default',
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        grid: { rows: 1, columns: 2, buttons },
+      }),
+    });
+    expect(created.status).toBe(201);
+  }
 });
 
 test.afterAll(async () => {
@@ -104,6 +114,8 @@ test('a link opens the board for one person, once, and removing them ends it', a
 
   const panel = owner.locator('[data-voxa-share]');
   await expect(panel.getByText(ui('sharing.membersEmpty'))).toBeVisible();
+  // One of its buttons opens another board, which is shared separately.
+  await expect(panel.getByText(ui('sharing.opensOthers'))).toBeVisible();
   await panel.getByLabel(ui('sharing.labelField')).fill('Tablet del salón');
   await panel.getByRole('button', { name: ui('sharing.createLink') }).click();
   const link = await panel.getByLabel(ui('sharing.linkReady')).inputValue();
@@ -124,6 +136,10 @@ test('a link opens the board for one person, once, and removing them ends it', a
   expect(urls.filter((url) => url.split('#')[0]!.includes(secret))).toEqual([]);
   // Shared to use: the editor cannot be switched on.
   await expect(guest.getByLabel(ui('communicator.teamRole'))).toBeDisabled();
+  // A button that leads to a board nobody shared leaves the person where they were.
+  await guest.locator('[data-voxa-button-id="share-folder"]').click();
+  await expect(guest.getByText(ui('sync.boardNotShared'))).toBeVisible();
+  await expect(word(guest)).toContainText('agua');
 
   // Used up: a second visit to the same link says so.
   const again = await signIn(browser, OWNER_ID);
@@ -143,6 +159,15 @@ test('a link opens the board for one person, once, and removing them ends it', a
     headers: { Authorization: `Bearer ${tokens.get(GUEST_ID)}` },
   });
   expect(refused.status).toBe(403);
+
+  // The open page hears of it: the board leaves the screen and the device.
+  await expect(guest.getByText(ui('sync.accessEnded'))).toBeVisible({ timeout: 15_000 });
+  await expect(word(guest)).toHaveCount(0);
+  const kept = await guest.evaluate((id) => {
+    const copies = Object.entries({ ...localStorage }).filter(([key, value]) => `${key}${value}`.includes(id));
+    return copies.map(([key]) => key);
+  }, BOARD_ID);
+  expect(kept).toEqual([]);
 
   for (const page of [owner, guest, again]) await page.context().close();
 });

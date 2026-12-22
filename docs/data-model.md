@@ -56,7 +56,7 @@ Unique index on `(board_id, user_id)`; index on `user_id` (boards shared with me
 
 Links not used yet (migration `0010_board_sharing`). A link works once, for seven
 days; only the SHA-256 of its secret is stored. The row is deleted when the link
-is used, withdrawn or found expired.
+is used or withdrawn, and a few hours after it expires at the latest.
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -78,7 +78,11 @@ is used, withdrawn or found expired.
   if they were made an editor. Members never delete or share it, read its audit
   trail or its usage report (`resolveBoardAccess` in
   `apps/api/src/lib/board-sharing.ts`). `GET /v1/boards` answers what the caller
-  may do with each board beside the list (`access`: `manage`, `edit`, `read`).
+  may do with each board beside the list (`access`: `manage`, `edit`, `read`);
+  a board carries `ownerUserId` and `orgId` only for people who manage it.
+- The plan's editor limit applies when a link is made and when it is used. Moving
+  to a smaller plan removes nobody, and a link outlives the right of whoever made
+  it for up to its seven days (withdraw it, or remove the person).
 - `owner_user_id` and `org_id` come from the token at creation and never change
   through updates or imports.
 - Any signed-in user may create boards; creation respects the plan's

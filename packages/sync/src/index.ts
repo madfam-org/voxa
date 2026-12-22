@@ -2,7 +2,7 @@ import type { Board, BoardUpdateResult, StarterTemplateId, SyncEvent, TeamRole }
 import { VoxaSyncError } from './errors.js';
 import { buildBoardSyncWsUrl } from './ws-url.js';
 
-export { VoxaSyncError, isVersionConflictError } from './errors.js';
+export { VoxaSyncError, isBoardAccessEnded, isVersionConflictError } from './errors.js';
 export { buildBoardSyncWsUrl } from './ws-url.js';
 
 export interface VoxaClientOptions {
@@ -65,6 +65,11 @@ async function throwApiError(res: Response, fallback: string): Promise<never> {
 
 export type BoardAccessLevel = 'manage' | 'edit' | 'read';
 
+/** Close code of a WebSocket whose person may not open the board (any more). */
+const BOARD_REFUSED = 4403;
+/** From this attempt on, reconnecting waits the longest (30 seconds). */
+const SLOWEST_ATTEMPT = 5;
+
 export class VoxaClient {
   private ws: WebSocket | null = null;
 
@@ -78,7 +83,9 @@ export class VoxaClient {
     const res = await fetch(this.url(`/v1/boards/${boardId}`), {
       headers: teamHeaders(this.options),
     });
-    if (!res.ok) throw new Error(`Failed to load board: ${res.status}`);
+    if (!res.ok) {
+      await throwApiError(res, 'Failed to load board');
+    }
     return res.json() as Promise<Board>;
   }
 
@@ -229,11 +236,16 @@ export class VoxaClient {
    * the socket closes (network loss, or the API closing it at the access
    * token's expiry) it reconnects with a new ticket, backing off up to 30
    * seconds; it stops when the caller is no longer signed in (401/403).
+   *
+   * When the API closes it because this account may not open the board (4403),
+   * `onRefused` runs, so the caller can ask for the board and learn whether it
+   * lost it; retries go on at the slowest pace until the caller disconnects.
    */
   connectBoardSync(
     boardId: string,
     onEvent: (event: SyncEvent) => void,
     onStatus?: (status: 'connected' | 'disconnected') => void,
+    onRefused?: () => void,
   ): () => void {
     let disposed = false;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -242,7 +254,7 @@ export class VoxaClient {
 
     const scheduleRetry = () => {
       if (disposed) return;
-      const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5));
+      const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, SLOWEST_ATTEMPT));
       attempt += 1;
       retryTimer = setTimeout(() => void open(), delay);
     };
@@ -270,10 +282,14 @@ export class VoxaClient {
         attempt = 0;
         onStatus?.('connected');
       };
-      ws.onclose = () => {
+      ws.onclose = (event) => {
         if (this.ws === ws) this.ws = null;
         if (disposed) return;
         onStatus?.('disconnected');
+        if (event.code === BOARD_REFUSED) {
+          attempt = SLOWEST_ATTEMPT;
+          onRefused?.();
+        }
         scheduleRetry();
       };
       ws.onmessage = (msg) => {

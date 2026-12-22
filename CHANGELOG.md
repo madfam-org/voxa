@@ -16,6 +16,8 @@ capability: [docs/capabilities.md](./docs/capabilities.md).
 - Whoever manages a board can share it by link, to use it or to use and edit it. The link works once, for seven days; Voxa sends nothing and asks for no email. The panel shows who has the board, by a word the person who shared wrote, and ends it at any time. A child or a relative opens it from their own account; someone it was shared with can leave it (`/v1/boards/:id/sharing|invites|members`, `/v1/board-invites`, migration `0010_board_sharing`).
 - The plans' `team:N` now limits something: people who may edit one account's boards, the owner included (free 1, Family 3, institutional unlimited). People who only use a shared board never count.
 - The audit trail and the usage report stay with whoever manages the board.
+- When a board stops being shared with someone, it leaves their screen and their device; offline, an expired sign-in or a server error keep it. Live connections ask once a minute whether they still may read the board (`VOXA_WS_ACCESS_CHECK_MS`, default 60000), so this also holds without Redis.
+- Deleting a board also deletes the copy this device kept and closes the live connections to it.
 
 ### Operations docs and tests
 

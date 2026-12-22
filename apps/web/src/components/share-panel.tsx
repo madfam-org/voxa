@@ -22,6 +22,8 @@ const ROLES: readonly MemberRole[] = ['communicator', 'editor'];
 
 interface SharePanelProps {
   boardId: string;
+  /** The board has buttons that open other boards, which are shared one by one. */
+  opensOthers: boolean;
   onClose: () => void;
 }
 
@@ -29,7 +31,7 @@ interface SharePanelProps {
  * Share the board on screen: make a single-use link, see who has the board,
  * stop sharing. For people who manage the board (the API refuses others).
  */
-export function SharePanel({ boardId, onClose }: SharePanelProps): React.ReactNode {
+export function SharePanel({ boardId, opensOthers, onClose }: SharePanelProps): React.ReactNode {
   const t = useTranslations('sharing');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -116,7 +118,8 @@ export function SharePanel({ boardId, onClose }: SharePanelProps): React.ReactNo
 
   const editors = sharing?.editors;
   const editorsFull = editors?.limit != null && editors.used >= editors.limit;
-  const blocked = role === 'editor' && editorsFull;
+  const onlyForEditors = role === 'editor' && editorsFull && (editors?.onOtherBoards ?? 0) > 0;
+  const blocked = role === 'editor' && editorsFull && !onlyForEditors;
 
   return (
     <aside role="dialog" aria-label={t('title')} data-voxa-share="" style={panelStyle}>
@@ -128,6 +131,7 @@ export function SharePanel({ boardId, onClose }: SharePanelProps): React.ReactNo
         </button>
       </div>
       <p style={noteStyle}>{t('description')}</p>
+      {opensOthers ? <p style={noteStyle}>{t('opensOthers')}</p> : null}
 
       <form
         onSubmit={(event) => {
@@ -161,6 +165,12 @@ export function SharePanel({ boardId, onClose }: SharePanelProps): React.ReactNo
         {blocked ? (
           <p role="status" style={{ ...noteStyle, color: status.warning }}>
             {t('editorLimit', { limit: editors!.limit! })} <Link href="/#pricing" style={{ color: brand.link }}>{t('seePlans')}</Link>
+          </p>
+        ) : null}
+
+        {onlyForEditors ? (
+          <p role="status" style={noteStyle}>
+            {t('editorLimitOthers')}
           </p>
         ) : null}
 

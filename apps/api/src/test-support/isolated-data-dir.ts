@@ -21,6 +21,10 @@ process.env.VOXA_DATA_DIR = dataDir;
 // behaviour override these variables themselves.
 process.env.VOXA_DEV_AUTH ??= 'true';
 
+// A live connection asks again whether its person reaches the board every
+// minute; tests that wait for it cannot (src/ws/access-watch.ts).
+process.env.VOXA_WS_ACCESS_CHECK_MS ??= '200';
+
 process.on('exit', () => {
   rmSync(dataDir, { recursive: true, force: true });
 });

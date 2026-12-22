@@ -13,6 +13,7 @@ export type BoardAccess = 'manage' | 'edit' | 'read';
 export interface EditorAccessInput {
   boardId: string;
   boardOwnerUserId?: string;
+  boardOrgId?: string;
   /** Unknown until the board list loads, or offline. */
   boardAccess?: BoardAccess;
   isAuthenticated: boolean;
@@ -43,10 +44,15 @@ export function isTrustedEditorSession(input: EditorAccessInput): boolean {
 
 /**
  * Editor mode can be switched on for this board at all: never on the demo
- * board, nor on one shared with this account only to use.
+ * board, nor on one shared with this account only to use. While the board list
+ * is unknown (offline), the board itself answers: the API names its owner or
+ * organization only to people who manage it, so a copy with neither was shared
+ * with this account and waits for the list.
  */
 export function editorModeAllowed(input: EditorAccessInput): boolean {
-  return input.boardId !== DEMO_BOARD_ID && input.boardAccess !== 'read';
+  if (input.boardId === DEMO_BOARD_ID) return false;
+  if (input.boardAccess) return input.boardAccess !== 'read';
+  return Boolean(input.boardOwnerUserId || input.boardOrgId);
 }
 
 /** The signed-in account may save edits to this board. */

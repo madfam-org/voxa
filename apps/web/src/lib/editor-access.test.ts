@@ -89,6 +89,13 @@ describe('editor access', () => {
     assert.equal(managesBoard(input), false);
   });
 
+  it('without the board list, only a board the copy says is the account’s own or its organization’s is edited', () => {
+    assert.equal(editorModeAllowed(familyUser('board-shared')), false);
+    assert.equal(editorModeAllowed({ ...familyUser('board-shared'), boardAccess: 'edit' }), true);
+    assert.equal(editorModeAllowed({ ...familyUser('board-own', 'family-1'), isAuthenticated: false }), true);
+    assert.equal(editorModeAllowed({ ...familyUser('board-org'), boardOrgId: 'clinic' }), true);
+  });
+
   it('manages what the API says, and falls back to ownership before the list loads', () => {
     assert.equal(managesBoard({ ...familyUser('board-x', 'someone'), boardAccess: 'manage' }), true);
     assert.equal(managesBoard(familyUser('board-own', 'family-1')), true);
