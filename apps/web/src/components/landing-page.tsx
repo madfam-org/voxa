@@ -20,6 +20,9 @@ const card: React.CSSProperties = {
   padding: 24,
 };
 
+/** What is waiting for review, item by item, and how the review is recorded. */
+const CLINICAL_REVIEW_URL = 'https://github.com/madfam-org/voxa/blob/main/docs/launch/SLP_SIGNOFF.md';
+
 const FEATURE_KEYS = ['motor', 'cvi', 'voices', 'ai', 'obf', 'offline', 'janua'] as const;
 
 export function LandingPage(): React.ReactNode {
@@ -230,6 +233,17 @@ export function LandingPage(): React.ReactNode {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* What a buyer has to know before choosing Voxa for someone (ruling R89). */}
+      <section style={{ ...section, paddingBottom: 0, maxWidth: 760 }}>
+        <h2 style={{ margin: '0 0 12px', fontSize: '1.25rem' }}>{t('clinicalTitle')}</h2>
+        <p style={{ margin: 0, color: neutral.textSecondary, lineHeight: 1.6 }}>
+          {t('clinicalBody')}{' '}
+          <a href={CLINICAL_REVIEW_URL} style={{ color: brand.link }} rel="noopener">
+            {t('clinicalLink')}
+          </a>
+        </p>
       </section>
 
       {/* Conversion footer CTA */}
