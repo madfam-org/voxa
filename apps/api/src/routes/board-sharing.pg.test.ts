@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import { closeSharedDb, getSharedDb } from '../db/client.js';
-import { acceptInvite, createInvite, editorSeatsUsed } from '../lib/board-sharing.js';
+import {
+  acceptInvite,
+  createInvite,
+  editorSeats,
+  INVITE_TTL_MS,
+  purgeExpiredInvites,
+} from '../lib/board-sharing.js';
 import { getStore, initStore } from '../store/index.js';
 import { boardSharingCases } from '../test-support/board-sharing-cases.js';
 import { startTestTokenIssuer, type TestTokenIssuer } from '../test-support/janua-tokens.js';
@@ -52,7 +58,7 @@ describe('sharing a board on PostgreSQL', { skip }, () => {
       ),
     );
     assert.equal(results.filter((r) => r.ok).length, 1);
-    assert.equal(await editorSeatsUsed(testDatabaseUrl, ownerUserId), 2);
+    assert.deepEqual(await editorSeats(testDatabaseUrl, ownerUserId, boardId), { used: 2, onOtherBoards: 0 });
   });
 
   it('one link opened by two people at once lets one of them in', async () => {
@@ -73,6 +79,24 @@ describe('sharing a board on PostgreSQL', { skip }, () => {
     );
     assert.equal(results.filter((r) => r.ok).length, 1);
     assert.equal(results.filter((r) => !r.ok && r.problem === 'NOT_FOUND').length, 2);
+  });
+
+  it('deletes the links nobody used in time, and only those', async () => {
+    const ownerUserId = `owner-${randomUUID()}`;
+    const boardId = await ownedBoard(ownerUserId);
+    const input = { boardId, ownerUserId, role: 'communicator' as const, createdBy: ownerUserId, editorLimit: 1 };
+    const now = Date.now();
+    const old = await createInvite(testDatabaseUrl, { ...input, label: 'vencido' }, now - INVITE_TTL_MS - 1000);
+    // Making another link also tidies up, so the good one is made as if earlier.
+    const good = await createInvite(testDatabaseUrl, { ...input, label: 'vigente' }, now - INVITE_TTL_MS + 60_000);
+    assert.ok(old.ok && good.ok);
+    const { client } = getSharedDb(testDatabaseUrl!);
+    const labels = async () =>
+      (await client<Array<{ label: string }>>`
+        select label from board_invites where board_id = ${boardId} order by expires_at`).map((row) => row.label);
+    assert.deepEqual(await labels(), ['vencido', 'vigente']);
+    assert.ok((await purgeExpiredInvites(testDatabaseUrl!, now)) >= 1);
+    assert.deepEqual(await labels(), ['vigente']);
   });
 
   it('stores the link only as a hash', async () => {

@@ -15,16 +15,28 @@ import {
   forgetBoardSharing,
   membershipsOf,
   resolveBoardAccess,
+  type BoardAccess,
 } from '../lib/board-sharing.js';
 import { maxBoardCount, resolveEntitlement } from '../lib/entitlement.js';
 import { saveMediaAsset } from '../lib/media-store.js';
 import { isImportFormat, MAX_IMPORT_BYTES, planImport, type ImportPlan } from '../store/board-import.js';
 import { getStore } from '../store/index.js';
-import { broadcastBoardEvent } from '../ws/sync-hub.js';
+import { broadcastBoardEvent, disconnectFromBoard } from '../ws/sync-hub.js';
 import { errorMessage, unwrapDbError } from '../lib/db-errors.js';
 import { isObfImportError } from '@voxa/obf';
 
 class BoardLimitError extends Error {}
+
+/**
+ * A board as this person may see it: only people who manage it learn whose it is
+ * and which organization's. Clients rely on it: a copy without either is one
+ * that was shared with the account (`isBoardAccessEnded` in `@voxa/sync`).
+ */
+function visibleBoard(board: Board, access: BoardAccess): Board {
+  if (access === 'manage') return board;
+  const { ownerUserId: _owner, orgId: _org, ...content } = board;
+  return content;
+}
 
 export const boardRoutes = new Hono();
 
@@ -47,7 +59,10 @@ boardRoutes.get('/', async (c) => {
       boardAccessFor(board, { userId, role, orgId }, shared.get(board.id as string)),
     ]),
   );
-  return c.json({ boards, access });
+  return c.json({
+    boards: boards.map((board) => visibleBoard(board, access[board.id as string]!)),
+    access,
+  });
 });
 
 boardRoutes.get('/templates/list', async (c) => {
@@ -78,12 +93,13 @@ boardRoutes.get('/:boardId/audit', async (c) => {
 boardRoutes.get('/:boardId', async (c) => {
   const boardId = c.req.param('boardId');
   const { userId, role, orgId } = c.get('team');
+  // The codes tell a client that the API itself refused this board, not a proxy
+  // or a firewall on the way: only then does it drop a copy shared with it.
   const board = await getStore().getBoard(boardId);
-  if (!board) return c.json({ error: 'Board not found' }, 404);
-  if ((await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId })) === 'none') {
-    return c.json({ error: 'Forbidden' }, 403);
-  }
-  return c.json(board);
+  if (!board) return c.json({ error: 'Board not found', code: 'BOARD_NOT_FOUND' }, 404);
+  const access = await resolveBoardAccess(process.env.DATABASE_URL, board, { userId, role, orgId });
+  if (access === 'none') return c.json({ error: 'Forbidden', code: 'BOARD_FORBIDDEN' }, 403);
+  return c.json(visibleBoard(board, access));
 });
 
 boardRoutes.post('/', async (c) => {
@@ -162,7 +178,7 @@ boardRoutes.put('/:boardId', async (c) => {
       forceMotorPlanning: body.forceMotorPlanning,
     });
     broadcastBoardEvent(result.event);
-    return c.json(result);
+    return c.json({ ...result, board: visibleBoard(result.board, access) });
   } catch (err) {
     const error = unwrapDbError(err) as Error & {
       status?: number;
@@ -195,6 +211,7 @@ boardRoutes.delete('/:boardId', async (c) => {
   try {
     await getStore().deleteBoard(boardId, userId, role, orgId);
     forgetBoardSharing(process.env.DATABASE_URL, boardId);
+    disconnectFromBoard(boardId);
     return c.body(null, 204);
   } catch (err) {
     const error = unwrapDbError(err) as Error & { status?: number };

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { getSharedDb, type DbHandle } from '../db/client.js';
+import { purgeExpiredInvites } from './board-sharing.js';
 import { errorMessage } from './db-errors.js';
 
 /** Opted-in utterance text is kept this many days, then cleared. */
@@ -65,8 +66,9 @@ export function purgeIntervalMsFromEnv(
 }
 
 /**
- * Starts the periodic purge on the shared pool (PostgreSQL only). Returns a
- * stop function for graceful shutdown. Failures are logged without query
+ * Starts the periodic purge on the shared pool (PostgreSQL only): opted-in text
+ * past its retention period, and sharing links nobody used. Returns a stop
+ * function for graceful shutdown. Failures are logged without query
  * parameters (invariant 4) and retried on the next tick.
  */
 export function startUtteranceRetentionTimer(databaseUrl: string): () => void {
@@ -80,6 +82,11 @@ export function startUtteranceRetentionTimer(databaseUrl: string): () => void {
       }
     } catch (err) {
       console.error(`Utterance text retention purge failed: ${errorMessage(err)}`);
+    }
+    try {
+      await purgeExpiredInvites(databaseUrl);
+    } catch (err) {
+      console.error(`Expired sharing links purge failed: ${errorMessage(err)}`);
     }
   };
   const first = setTimeout(() => void run(), 60_000);

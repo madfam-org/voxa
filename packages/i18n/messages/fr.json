@@ -637,7 +637,9 @@
     "saveQueued": "Enregistrement en attente — synchronisation au retour de la connexion",
     "motorPlanRejected": "Non enregistré : ce changement déplace un bouton verrouillé (plan moteur). Seul un administrateur peut lever un verrou ; sinon, déverrouillez d'abord le bouton. Le tableau a été rechargé depuis le serveur.",
     "saveRejected": "Non enregistré : le serveur a refusé ce changement ({detail}). Il ne sera pas réessayé.",
-    "pendingDroppedOtherAccount": "Des modifications hors ligne faites avec un autre compte sur cet appareil ont été supprimées sans être envoyées."
+    "pendingDroppedOtherAccount": "Des modifications hors ligne faites avec un autre compte sur cet appareil ont été supprimées sans être envoyées.",
+    "accessEnded": "Ce tableau n’est plus partagé avec vous : il a été retiré de cet appareil. Si vous en avez besoin, demandez un nouveau lien à la personne qui l’a partagé.",
+    "boardNotShared": "Ce tableau n’est pas partagé avec vous ou n’existe plus. Vous restez sur le précédent."
   },
   "pwa": {
     "installApp": "Installer l'app",
@@ -834,6 +836,7 @@
   "sharing": {
     "title": "Partager le tableau",
     "description": "Créez un lien et remettez-le à qui vous voulez. Voxa n’envoie aucun courriel et ne demande l’adresse de personne.",
+    "opensOthers": "Ce tableau a des boutons qui ouvrent d’autres tableaux. Partagez aussi chacun d’eux, sinon ces boutons ne les ouvriront pas.",
     "roleLegend": "Que pourra faire la personne ?",
     "roles": {
       "communicator": "Utiliser le tableau",
@@ -862,6 +865,7 @@
     "withdrawNamed": "Annuler le lien pour {name}",
     "editorsUsed": "{used} des {limit} éditeurs de votre forfait, vous compris.",
     "editorLimit": "{limit, plural, one {Votre forfait ne comprend que vous comme éditeur.} other {Votre forfait comprend {limit} éditeurs, vous compris, et ils sont tous pris.}}",
+    "editorLimitOthers": "Tous les éditeurs de votre forfait sont pris. Ce lien ne fonctionnera que pour une personne qui modifie déjà un autre de vos tableaux.",
     "seePlans": "Voir les forfaits",
     "loadFailed": "La liste n’a pas pu être chargée. Vérifiez votre connexion et rouvrez ce panneau.",
     "errors": {

@@ -62,6 +62,7 @@ export function MobileBoardScreen() {
     error,
     pendingSave,
     syncError,
+    accessNotice,
     setBoardId,
     retryPendingSave,
   } = useMobileSyncedBoard({ accessToken, userId });
@@ -441,6 +442,7 @@ export function MobileBoardScreen() {
       </View>
 
       {error ? <Text style={styles.banner}>{error}</Text> : null}
+      {accessNotice ? <Text style={styles.banner}>{accessNotice}</Text> : null}
 
       {syncStatus === 'offline' && !pendingSave ? (
         <View style={styles.offlineRow}>

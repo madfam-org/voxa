@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { createDemoBoard, DEMO_BOARD_ID, type Board, type SyncEvent } from '@voxa/core';
-import { createVoxaClient, isVersionConflictError } from '@voxa/sync';
+import { createVoxaClient, isBoardAccessEnded, isVersionConflictError } from '@voxa/sync';
 import {
   cacheBoard,
   clearPendingSave,
+  forgetCachedBoard,
   loadCachedBoard,
   loadPendingSave,
   loadSelectedBoardId,
@@ -34,6 +35,11 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
   const [bootstrapped, setBootstrapped] = useState(false);
   const boardRef = useRef(board);
   boardRef.current = board;
+  const boardIdRef = useRef(boardId);
+  boardIdRef.current = boardId;
+  const previousBoardIdRef = useRef<string>(DEMO_BOARD_ID);
+  /** Why the board asked for is not on screen; said until another board is opened. */
+  const [accessNotice, setAccessNotice] = useState<string | null>(null);
 
   const client = useMemo(
     () =>
@@ -100,8 +106,41 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
     }
   }, [applyVersionConflict, boardId, client, setBoard]);
 
+  /**
+   * After the API refused a board. One shared with this account that no longer is
+   * leaves this device; one never opened here (a button of a shared board leads to
+   * it) returns to the board the person was using. Answers false for any other
+   * failure, which keeps the copy on the device.
+   */
+  const settleRefusal = useCallback(async (refusedId: string, err: unknown): Promise<boolean> => {
+    const copy = await loadCachedBoard(refusedId);
+    // Two requests for the same board can be refused at once: settle it once.
+    if (boardIdRef.current !== refusedId) return true;
+    if (refusedId === DEMO_BOARD_ID || !isBoardAccessEnded(err, copy)) return false;
+    const nextId = copy ? DEMO_BOARD_ID : previousBoardIdRef.current;
+    boardIdRef.current = nextId;
+    setBoardIdState(nextId);
+    setAccessNotice(
+      copy
+        ? 'This board is no longer shared with you, so it was removed from this device.'
+        : 'That board is not shared with you, or no longer exists.',
+    );
+    await saveSelectedBoardId(nextId);
+    if (copy) {
+      setBoardState(createDemoBoard());
+      setPendingSave(false);
+      setBoardCatalog((prev) => prev.filter((item) => item.id !== refusedId));
+      await forgetCachedBoard(refusedId);
+      await clearPendingSave(refusedId);
+    }
+    return true;
+  }, []);
+
   const setBoardId = useCallback(
     async (nextId: string) => {
+      previousBoardIdRef.current = boardIdRef.current;
+      boardIdRef.current = nextId;
+      setAccessNotice(null);
       setBoardIdState(nextId);
       await saveSelectedBoardId(nextId);
       setSyncStatus('connecting');
@@ -118,7 +157,8 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
         setSyncStatus('live');
         setError(null);
         await flushPendingSave();
-      } catch {
+      } catch (err) {
+        if (await settleRefusal(nextId, err)) return;
         setSyncStatus('offline');
         setError(
           cached ? 'Offline — using cached board' : 'Could not load board — using demo',
@@ -127,7 +167,7 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
         await refreshPendingFlag();
       }
     },
-    [client, flushPendingSave, refreshPendingFlag],
+    [client, flushPendingSave, refreshPendingFlag, settleRefusal],
   );
 
   useEffect(() => {
@@ -169,6 +209,18 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
     let cancelled = false;
     let disconnect: (() => void) | undefined;
 
+    /** Someone else changed the board, or the API closed this connection to it. */
+    const refresh = async () => {
+      try {
+        const fresh = await client.getBoard(boardId);
+        if (cancelled) return;
+        setBoardState(fresh);
+        await cacheBoard(fresh, boardId);
+      } catch (err) {
+        if (!cancelled) await settleRefusal(boardId, err);
+      }
+    };
+
     void (async () => {
       setSyncStatus('connecting');
       try {
@@ -179,8 +231,8 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
         setSyncStatus('live');
         setError(null);
         await flushPendingSave();
-      } catch {
-        if (cancelled) return;
+      } catch (err) {
+        if (cancelled || (await settleRefusal(boardId, err))) return;
         const cached = await loadCachedBoard(boardId);
         if (cached) setBoardState(cached);
         setSyncStatus('offline');
@@ -194,18 +246,13 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
         boardId,
         async (event: SyncEvent) => {
           if (options.userId && event.actorUserId === options.userId) return;
-          try {
-            const fresh = await client.getBoard(boardId);
-            setBoardState(fresh);
-            await cacheBoard(fresh, boardId);
-          } catch {
-            /* keep cache */
-          }
+          await refresh();
         },
         (status) => {
           setSyncStatus(status === 'connected' ? 'live' : 'offline');
           if (status === 'connected') void flushPendingSave();
         },
+        () => void refresh(),
       );
     })();
 
@@ -213,7 +260,7 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
       cancelled = true;
       disconnect?.();
     };
-  }, [boardId, bootstrapped, client, flushPendingSave, refreshPendingFlag]);
+  }, [boardId, bootstrapped, client, flushPendingSave, options.userId, refreshPendingFlag, settleRefusal]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -230,6 +277,7 @@ export function useMobileSyncedBoard(options: UseMobileSyncedBoardOptions = {}) 
     error,
     pendingSave,
     syncError,
+    accessNotice,
     setBoard,
     setBoardId,
     retryPendingSave: flushPendingSave,

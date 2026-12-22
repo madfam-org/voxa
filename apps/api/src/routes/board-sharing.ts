@@ -3,7 +3,7 @@ import { DEMO_BOARD_ID, type Board } from '@voxa/core';
 import {
   acceptInvite,
   createInvite,
-  editorSeatsUsed,
+  editorSeats,
   findInvite,
   isMemberRole,
   listSharing,
@@ -75,13 +75,20 @@ boardSharingRoutes.get('/:boardId/sharing', async (c) => {
   if ('refusal' in found) return found.refusal;
   const { board } = found;
   const team = c.get('team');
-  const { members, invites } = await listSharing(databaseUrl(), board.id as string);
+  const boardId = board.id as string;
+  const [{ members, invites }, seats] = await Promise.all([
+    listSharing(databaseUrl(), boardId),
+    editorSeats(databaseUrl(), board.ownerUserId ?? team.userId, boardId),
+  ]);
+  const limit = maxTeamEditors(resolveEntitlement(team));
   return c.json({
     members: members.map(publicMember),
     invites: invites.map(publicInvite),
     editors: {
-      used: await editorSeatsUsed(databaseUrl(), board.ownerUserId ?? team.userId),
-      limit: publicLimit(maxTeamEditors(resolveEntitlement(team))),
+      // A link for someone who already edits another board waits without taking a seat.
+      used: Math.min(seats.used, limit),
+      limit: publicLimit(limit),
+      onOtherBoards: seats.onOtherBoards,
     },
   });
 });

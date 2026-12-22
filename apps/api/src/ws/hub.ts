@@ -39,9 +39,13 @@ export function presenceCount(boardId: string): number {
   return count;
 }
 
-/** Closes this person's connections to one board (4403), when it stops being shared with them. */
-export function disconnectFromBoard(boardId: string, userId: string): void {
+/**
+ * Closes the connections to one board (4403): this person's, when it stops being
+ * shared with them, or everybody's when no person is named (it was deleted).
+ */
+export function disconnectFromBoard(boardId: string, userId?: string): void {
   for (const client of clients) {
-    if (client.boardId === boardId && client.userId === userId) client.close?.(4403, 'Forbidden');
+    if (client.boardId !== boardId) continue;
+    if (userId === undefined || client.userId === userId) client.close?.(4403, 'Forbidden');
   }
 }

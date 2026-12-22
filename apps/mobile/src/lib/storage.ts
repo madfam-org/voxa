@@ -27,6 +27,10 @@ export async function loadCachedBoard(boardId?: string): Promise<Board | null> {
   }
 }
 
+export async function forgetCachedBoard(boardId: string): Promise<void> {
+  await AsyncStorage.removeItem(cacheKey(boardId));
+}
+
 export async function queuePendingSave(board: Board, boardId?: string): Promise<void> {
   await AsyncStorage.setItem(pendingKey(boardId ?? (board.id as string)), JSON.stringify(board));
 }
