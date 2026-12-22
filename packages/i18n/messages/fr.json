@@ -712,7 +712,7 @@
         },
         {
           "title": "Sécurité",
-          "content": "Nous maintenons au minimum : le chiffrement en transit et au repos ; un accès par rôles avec le moindre privilège nécessaire ; un registre des changements des tableaux ; des sauvegardes périodiques avec vérification de restauration ; une séparation logique entre les données de chaque organisation ; et la gestion des vulnérabilités. Nous ne réduirons pas ces mesures tant que nous traitons vos données."
+          "content": "Nous maintenons au minimum : le chiffrement en transit ; un accès par rôles avec le moindre privilège nécessaire ; un registre des changements des tableaux ; des sauvegardes périodiques ; une séparation logique entre les données de chaque organisation ; et la gestion des vulnérabilités. Nous ne réduirons pas ces mesures tant que nous traitons vos données."
         },
         {
           "title": "En cas de violation",

@@ -82,6 +82,16 @@ describe('legal pages', () => {
     }
   });
 
+  it('promises an organization only the measures there is evidence for', () => {
+    for (const locale of ['es', 'en', 'fr'] as const) {
+      assert.doesNotMatch(
+        textOf(legal[locale].organizations),
+        /en reposo|at rest|au repos|verificación de restauración|verified restores|vérification de restauration/,
+        `${locale}: show the evidence first, then add the measure here and in the text`,
+      );
+    }
+  });
+
   it('states the pending clinical review, and none of the old untrue terms', () => {
     assert.match(textOf(legal.es.terms), /ninguna especialista en lenguaje con cédula los ha revisado/);
     assert.match(textOf(legal.es.organizations), /Ninguna especialista en lenguaje con cédula ha revisado/);
