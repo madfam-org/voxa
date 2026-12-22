@@ -730,7 +730,7 @@
         },
         {
           "title": "Security",
-          "content": "We maintain at least: encryption in transit and at rest; role-based access with the least privilege needed; a record of changes to boards; regular backups with verified restores; logical separation between organizations’ data; and vulnerability management. We will not reduce these measures while we handle your data."
+          "content": "We maintain at least: encryption in transit; role-based access with the least privilege needed; a record of changes to boards; regular backups; logical separation between organizations’ data; and vulnerability management. We will not reduce these measures while we handle your data."
         },
         {
           "title": "If there is a breach",

@@ -731,7 +731,7 @@
         },
         {
           "title": "Seguridad",
-          "content": "Mantenemos, como mínimo: cifrado en tránsito y en reposo; control de acceso por roles con el menor privilegio necesario; registro de cambios en los tableros; respaldos periódicos con verificación de restauración; separación lógica entre los datos de cada organización, y gestión de vulnerabilidades. No reduciremos estas medidas mientras tratemos tus datos."
+          "content": "Mantenemos, como mínimo: cifrado en tránsito; control de acceso por roles con el menor privilegio necesario; registro de cambios en los tableros; respaldos periódicos; separación lógica entre los datos de cada organización, y gestión de vulnerabilidades. No reduciremos estas medidas mientras tratemos tus datos."
         },
         {
           "title": "Si hay una vulneración",
