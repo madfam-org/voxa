@@ -4,8 +4,8 @@
   "service": "voxa",
   "owner": "voxa",
   "coverage": "partial",
-  "source_revision": "85ed544912caab701aa3085c8808f49a5deb653b",
-  "observed_at": "2026-12-09T13:17:36+00:00",
+  "source_revision": "6dc9be02f0abd37466e1be25328485727cd178b4",
+  "observed_at": "2026-12-28T08:40:07+00:00",
   "capabilities": [
     {
       "id": "create-board",
@@ -13,7 +13,7 @@
       "job": "Crear un tablero propio para organizar vocabulario de comunicación aumentativa y alternativa.",
       "audience": "product_users",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/boards.ts",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/boards.ts#L105-L145",
       "surfaces": [
         {
           "kind": "api",
@@ -21,7 +21,8 @@
           "action": "write",
           "access": "authenticated",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/boards.ts"
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/boards.ts#L105-L145",
+          "setup": "El servicio asigna la propiedad a la cuenta que lo crea y comprueba el límite de tableros del plan."
         }
       ],
       "offers": []
@@ -32,7 +33,7 @@
       "job": "Abrir el editor del tablero para cambiar su contenido.",
       "audience": "product_users",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/edit/page.tsx",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/web/src/lib/editor-access.ts#L52-L62",
       "surfaces": [
         {
           "kind": "browser",
@@ -40,7 +41,9 @@
           "action": "write",
           "access": "board_owner",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/edit/page.tsx"
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/web/src/app/%5Blocale%5D/app/edit/page.tsx#L1-L4",
+          "first_action": "Abre en el editor un tablero propio que puedas modificar.",
+          "setup": "El tablero de demostración es de solo lectura."
         }
       ],
       "offers": []
@@ -51,7 +54,7 @@
       "job": "Acceder al tablero para componer un mensaje con sus botones.",
       "audience": "product_users",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/page.tsx",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/web/src/components/board-screen.tsx#L336",
       "surfaces": [
         {
           "kind": "browser",
@@ -59,7 +62,8 @@
           "action": "read",
           "access": "board_user",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/web/src/app/%5Blocale%5D/app/page.tsx"
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/web/src/app/%5Blocale%5D/app/page.tsx#L1-L4",
+          "first_action": "Selecciona los botones del tablero para componer el mensaje."
         }
       ],
       "offers": []
@@ -70,7 +74,7 @@
       "job": "Buscar símbolos del catálogo Mulberry por texto e idioma para un tablero.",
       "audience": "product_users",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/symbols.ts",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/symbols.ts#L15-L28",
       "surfaces": [
         {
           "kind": "api",
@@ -78,7 +82,8 @@
           "action": "read",
           "access": "authenticated",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/apps/api/src/routes/symbols.ts"
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/symbols.ts#L15-L28",
+          "setup": "Usa q para la búsqueda y locale para el idioma. Conserva la atribución de Mulberry."
         }
       ],
       "offers": []
@@ -89,7 +94,7 @@
       "job": "Convertir el tablero a Open Board Format para intercambiarlo.",
       "audience": "product_users",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/packages/obf/src/export.ts",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/packages/obf/src/export.ts#L203-L209",
       "surfaces": [
         {
           "kind": "sdk",
@@ -97,7 +102,86 @@
           "action": "read",
           "access": "local_sdk",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/voxa/blob/85ed544912caab701aa3085c8808f49a5deb653b/packages/obf/src/export.ts"
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/packages/obf/src/export.ts#L203-L209",
+          "setup": "Usa la biblioteca local de Open Board Format 0.1."
+        },
+        {
+          "kind": "api",
+          "entry": "GET https://voxa-api.madfam.io/v1/boards/{boardId}/export/obf",
+          "action": "read",
+          "access": "authenticated",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/boards.ts#L345-L358",
+          "setup": "Requiere una cuenta autenticada y acceso al tablero elegido."
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "starter-templates",
+      "label": "Consultar plantillas de tablero",
+      "job": "Revisar las plantillas disponibles y sus dimensiones antes de crear un tablero.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/packages/core/src/starter-boards.ts#L75-L84",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET https://voxa-api.madfam.io/v1/boards/templates/list",
+          "action": "read",
+          "access": "authenticated",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/boards.ts#L68-L70",
+          "setup": "Usa el identificador de la plantilla elegida al crear el tablero. El vocabulario de las cuadrículas progresivas sigue pendiente de revisión clínica."
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "export-obz",
+      "label": "Exportar un tablero en un paquete OBZ",
+      "job": "Obtener un paquete de Open Board Format con su manifiesto y los archivos que incluya la exportación.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/packages/obf/src/obz.ts#L219-L221",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET https://voxa-api.madfam.io/v1/boards/{boardId}/export/obz",
+          "action": "read",
+          "access": "authenticated",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/boards.ts#L322-L336",
+          "setup": "Requiere una cuenta autenticada y acceso al tablero elegido."
+        },
+        {
+          "kind": "sdk",
+          "entry": "voxaBoardToObz",
+          "action": "read",
+          "access": "local_sdk",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/packages/obf/src/obz.ts#L219-L221",
+          "setup": "Usa la biblioteca local para preparar un paquete de un tablero."
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "import-boards",
+      "label": "Importar tableros OBF u OBZ",
+      "job": "Crear tableros nuevos a partir de un archivo OBF o de un paquete OBZ. Los tableros existentes se conservan.",
+      "audience": "product_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/store/board-import.ts#L113-L115",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "POST https://voxa-api.madfam.io/v1/boards/import/{format}",
+          "action": "write",
+          "access": "authenticated",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/voxa/blob/6dc9be02f0abd37466e1be25328485727cd178b4/apps/api/src/routes/boards.ts#L237-L244",
+          "setup": "Usa obf u obz y solo archivos que puedas importar. Los tableros nuevos pertenecen a la cuenta que importa y cuentan para el límite del plan."
         }
       ],
       "offers": []
