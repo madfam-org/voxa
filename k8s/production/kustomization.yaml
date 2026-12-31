@@ -21,7 +21,7 @@ labels:
     enclii.dev/managed-by: switchyard
 
 images:
-- digest: sha256:39b5166cf60d1170d22c35ddf218eba3fe63c71b31f8edb9d6c7e8f3993d4367
+- digest: sha256:9f78be583b0dd0b6dfef6611562e81a7dea9a26c8b3f916cfefff1452a2cdc76
   name: voxa-api
   newName: ghcr.io/madfam-org/voxa/voxa-api
 - digest: sha256:8d515c46d135f74bad6fd0c5851c0815065ff7c1552dbb860c99c5b9803f8985
