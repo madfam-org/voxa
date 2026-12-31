@@ -474,12 +474,12 @@
     },
     "privacy": {
       "title": "Privacy notice",
-      "lastUpdated": "22 December 2026",
+      "lastUpdated": "31 December 2026",
       "intro": "This notice explains which personal data Voxa handles, why, who it is shared with and how to exercise your rights, under Mexico’s Federal Law on the Protection of Personal Data Held by Private Parties. Voxa is an augmentative and alternative communication tool: it is not a clinical record and does not replace one.",
       "sections": [
         {
           "title": "Who is responsible for your data",
-          "content": "The controller is Innovaciones MADFAM S.A.S. de C.V. (“MADFAM”), a Mexican company with its address at Río Pánuco 101, Col. Vista Hermosa, C.P. 62290, Cuernavaca, Morelos, Mexico, which operates Voxa. Our personal data department answers your requests at privacy@madfam.io. When a school, clinic or centre contracts Voxa for its team, that organization is the controller of the data of the people it serves, and MADFAM handles it on its behalf: the organization’s own privacy notice applies too, and the rules that bind us are in the Terms for organizations."
+          "content": "The controller is Innovaciones MADFAM S.A.S. de C.V. (“MADFAM”), a Mexican company with its address in Cuernavaca, Morelos, Mexico, which operates Voxa. Our personal data department answers your requests at privacy@madfam.io. When a school, clinic or centre contracts Voxa for its team, that organization is the controller of the data of the people it serves, and MADFAM handles it on its behalf: the organization’s own privacy notice applies too, and the rules that bind us are in the Terms for organizations."
         },
         {
           "title": "Which data we handle",

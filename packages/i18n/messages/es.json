@@ -475,12 +475,12 @@
     },
     "privacy": {
       "title": "Aviso de privacidad",
-      "lastUpdated": "22 de diciembre de 2026",
+      "lastUpdated": "31 de diciembre de 2026",
       "intro": "Este aviso explica qué datos personales trata Voxa, para qué, con quién se comparten y cómo ejercer tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares vigente. Voxa es una herramienta de comunicación aumentativa y alternativa: no es un expediente clínico ni lo sustituye.",
       "sections": [
         {
           "title": "Quién responde por tus datos",
-          "content": "El responsable es Innovaciones MADFAM S.A.S. de C.V. («MADFAM»), sociedad mexicana con domicilio en Río Pánuco 101, Col. Vista Hermosa, C.P. 62290, Cuernavaca, Morelos, México, que opera Voxa. Nuestro departamento de datos personales atiende tus solicitudes en privacy@madfam.io. Cuando una escuela, una clínica o un centro contrata Voxa para su equipo, esa organización es la responsable de los datos de las personas a las que atiende, y MADFAM los trata por su cuenta: en ese caso aplica también el aviso de privacidad de la organización, y las reglas que nos obligan están en los Términos para organizaciones."
+          "content": "El responsable es Innovaciones MADFAM S.A.S. de C.V. («MADFAM»), sociedad mexicana con domicilio en Cuernavaca, Morelos, México, que opera Voxa. Nuestro departamento de datos personales atiende tus solicitudes en privacy@madfam.io. Cuando una escuela, una clínica o un centro contrata Voxa para su equipo, esa organización es la responsable de los datos de las personas a las que atiende, y MADFAM los trata por su cuenta: en ese caso aplica también el aviso de privacidad de la organización, y las reglas que nos obligan están en los Términos para organizaciones."
         },
         {
           "title": "Qué datos tratamos",
