@@ -7,7 +7,6 @@ resources:
 - namespace.yaml
 - network-policies.yaml
 - pod-disruption-budgets.yaml
-- signature-policyexception.yaml
 - voxa-api-deployment.yaml
 - voxa-api-runtime-externalsecret.yaml
 - voxa-api-service.yaml
